@@ -1406,7 +1406,7 @@
         }
         #titleScreen .menu-layout {
           grid-template-columns: 1fr;
-          gap: 10px;
+          gap: 10px; 
         }
         #titleScreen .menu-main-column,
         #titleScreen .menu-side-column {
@@ -1487,26 +1487,23 @@
           flex-direction: column;
         }
       }
-      @media (min-width: 1360px) and (min-height: 860px) {
-        #game {
-          transform: scale(0.75);
-        }
-        #hud {
-          top: 14px;
-          left: 20px;
-          right: 20px;
-          padding: 8px 18px;
-          font-size: 16px;
-        }
-        #hud button {
-          padding: 6px 13px;
-          font-size: 13px;
-        }
-        #multiplier {
-          padding: 4px 10px;
-          font-size: 14px;
-        }
-      }
+@media (min-width: 1360px) and (min-height: 860px) {
+  #hud {
+    top: 14px;
+    left: 20px;
+    right: 20px;
+    padding: 8px 18px;
+    font-size: 16px;
+  }
+  #hud button {
+    padding: 6px 13px;
+    font-size: 13px;
+  }
+  #multiplier {
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+}
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
