@@ -2940,15 +2940,6 @@ function isNightLightPocket(x, y) {
 
 function drawNightGlowRims() {
   const pulse = 0.65 + 0.35 * Math.sin(game.elapsedTime * 7)
-  if (game.zenTime > 0) {
-    ctx.save()
-    ctx.translate(cursorX, cursorY)
-    traceCursorBox(cursorBox.w * getBoxWidthMultiplier(), cursorBox.h)
-    ctx.strokeStyle = `rgba(255, 207, 111, ${0.72 + pulse * 0.25})`
-    ctx.lineWidth = 3
-    ctx.stroke()
-    ctx.restore()
-  }
   for (let i = 0; i < game.objects.length; i++) {
     const o = game.objects[i]
     if (o.dead) continue
