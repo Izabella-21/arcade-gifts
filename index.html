@@ -2,50 +2,238 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Two mini browser games made for friends & family. Pick a game and play!"
+    />
+    <meta name="theme-color" content="#e8decb" />
     <title>Izabella's Mini Arcade</title>
     <style>
-      body {
+      :root {
+        --bg: #e8decb;
+        --card: #f6f0e1;
+        --ink: #261b12;
+        --muted: #5c4938;
+        --border: #3a291d;
+        --rule: rgba(58, 41, 29, 0.16);
+        --sage: #1e6b52;
+        --paprika: #b84a27;
+        --font-serif: Georgia, "Times New Roman", serif;
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
         margin: 0;
+        padding: 0;
+      }
+      body {
         min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(
+            circle at 15% 10%,
+            rgba(201, 150, 50, 0.16),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 85% 90%,
+            rgba(184, 74, 39, 0.12),
+            transparent 45%
+          ),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        padding: 32px 24px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 880px;
+        margin: auto;
+      }
+      .hero {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      h1 {
+        font-family: var(--font-serif);
+        font-weight: 700;
+        font-size: clamp(32px, 5vw, 46px);
+        line-height: 1.15;
+        margin-bottom: 12px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 17px;
+        max-width: 44ch;
+        margin: 0 auto;
+      }
+      .games-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+      }
+      .game-card {
+        display: flex;
+        flex-direction: column;
+        padding: 30px;
+        border: 2px solid var(--border);
+        border-radius: 18px;
+        background: var(--card);
+        color: inherit;
+        text-decoration: none;
+        box-shadow: 6px 6px 0 var(--border);
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease,
+          background 0.16s ease;
+      }
+      .game-card:hover {
+        transform: translate(-3px, -3px);
+        background: #fbf6ea;
+      }
+      .card-pharmacy:hover {
+        box-shadow: 9px 9px 0 var(--sage);
+      }
+      .card-grill:hover {
+        box-shadow: 9px 9px 0 var(--paprika);
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .card-emoji {
         display: grid;
         place-items: center;
-        background: #1c1917;
-        color: #f9ead0;
-        font-family: Georgia, serif;
-        text-align: center;
+        width: 54px;
+        height: 54px;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        font-size: 28px;
       }
-      .cards {
+      .card-pharmacy .card-emoji {
+        background: #d8ede3;
+      }
+      .card-grill .card-emoji {
+        background: #f6dfd3;
+      }
+      .lang-pill {
+        padding: 4px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        background: var(--bg);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .game-card h2 {
+        font-family: var(--font-serif);
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      .game-card p {
+        color: var(--muted);
+        font-size: 15px;
+        margin-bottom: 26px;
+        flex: 1;
+      }
+      .play-btn {
         display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
+        align-items: center;
         justify-content: center;
-        margin-top: 24px;
+        gap: 8px;
+        width: 100%;
+        padding: 14px 20px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: #fffaf0;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 3px 0 var(--border);
+        transition: filter 0.15s;
       }
-      a {
-        padding: 20px 32px;
-        border: 2px solid #c9a227;
-        border-radius: 8px;
-        background: #292524;
-        color: #fde68a;
-        text-decoration: none;
-        font-size: 20px;
-        font-weight: bold;
-        transition: 0.2s;
+      .card-pharmacy .play-btn {
+        background: var(--sage);
       }
-      a:hover {
-        background: #c9a227;
-        color: #1c1917;
+      .card-grill .play-btn {
+        background: var(--paprika);
+      }
+      .game-card:hover .play-btn {
+        filter: brightness(1.08);
+      }
+      footer {
+        text-align: center;
+        margin-top: 48px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 700px) {
+        .games-grid {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        body {
+          padding: 28px 18px;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Izabella's Mini Arcade</h1>
-      <div class="cards">
-        <a href="./farmacia-diana/">💊 Farmacia Diana</a>
-        <a href="./grillops/">🥩 GrillOps: Production Feast</a>
-      </div>
+    <main class="shell">
+      <header class="hero">
+        <h1>Izabella’s Mini Arcade</h1>
+        <p class="subtitle">
+          Two small browser games made for people I love. Pick a world, beat the
+          high score, and play right in your browser.
+        </p>
+      </header>
+
+      <section class="games-grid" aria-label="Choose a game">
+        <a class="game-card card-pharmacy" href="./farmacia-diana/">
+          <div class="card-header">
+            <span class="card-emoji" aria-hidden="true">💊</span>
+            <span class="lang-pill">RO / EN</span>
+          </div>
+          <h2>Farmacia Diana</h2>
+          <p>
+            Catch the right supplies, dodge prescription hazards, and keep every
+            shift running smoothly.
+          </p>
+          <span class="play-btn">▶ Play Farmacia Diana</span>
+        </a>
+
+        <a class="game-card card-grill" href="./grillops/">
+          <div class="card-header">
+            <span class="card-emoji" aria-hidden="true">🥩</span>
+            <span class="lang-pill">RO / EN</span>
+          </div>
+          <h2>GrillOps</h2>
+          <p>
+            Catch mici, ceafă de porc, and green pipelines while dodging prod
+            bugs and 500 errors.
+          </p>
+          <span class="play-btn">▶ Play GrillOps</span>
+        </a>
+      </section>
+
+      <footer>
+        Made by Izabella ·
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </footer>
     </main>
   </body>
 </html>
