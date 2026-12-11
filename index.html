@@ -41,7 +41,6 @@
         --pink: #f43f5e;
         --mint: #34d399;
         --orange: #fb923c;
-        --cyan: #38bdf8;
         --font-pixel: "Press Start 2P", monospace;
         --font-sans: "Space Grotesk", system-ui, sans-serif;
       }
@@ -52,13 +51,13 @@
       }
       body {
         position: relative;
-        min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        overflow-x: hidden;
+        overflow-x: clip;
         background:
-          linear-gradient(rgba(20, 13, 24, 0.72), rgba(20, 13, 24, 0.84)),
+          linear-gradient(rgba(20, 13, 24, 0.72), rgba(20, 13, 24, 0.82)),
           radial-gradient(
             circle at 18% 14%,
             rgba(244, 63, 94, 0.25),
@@ -74,52 +73,35 @@
         color: var(--text);
         font-family: var(--font-sans);
         line-height: 1.6;
-        padding: 28px 24px 36px;
-        transition: filter 0.25s ease;
+        padding: 36px 24px;
       }
 
-      /* Toggleable CRT Scanlines & Vignette */
-      body.crt-on::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        background:
-          radial-gradient(
-            circle at center,
-            transparent 62%,
-            rgba(0, 0, 0, 0.45) 100%
-          ),
-          repeating-linear-gradient(
-            0deg,
-            rgba(0, 0, 0, 0.22) 0px,
-            rgba(0, 0, 0, 0.22) 1px,
-            transparent 1px,
-            transparent 3px
-          );
-        pointer-events: none;
-        z-index: 50;
-      }
-
-      /* Custom 90s Arcade Pointer on Fine/Mouse Pointers */
+      /* Custom 90s Pixel Pointer on Fine Pointers */
       @media (pointer: fine) {
         body,
         a,
-        button,
-        input {
+        button {
           cursor:
             url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2h3v2h2v2h2v2h2v2h2v2h2v2h-6v2h-2v2H8v2H5v-2H3V2z' fill='%23facc15' stroke='%23140d18' stroke-width='2'/%3E%3C/svg%3E")
               3 2,
             auto;
         }
-        body.cheat-active,
-        body.cheat-active a,
-        body.cheat-active button,
-        body.cheat-active input {
-          cursor:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2h3v2h2v2h2v2h2v2h2v2h2v2h-6v2h-2v2H8v2H5v-2H3V2z' fill='%2334d399' stroke='%23140d18' stroke-width='2'/%3E%3C/svg%3E")
-              3 2,
-            auto;
-        }
+      }
+
+      /* Subtle CRT Scanlines Overlay */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+        pointer-events: none;
+        z-index: 50;
       }
 
       .arcade-spark {
@@ -129,44 +111,12 @@
         pointer-events: none;
         z-index: 55;
         border-radius: 1px;
+        background: var(--gold);
+        box-shadow: 0 0 8px var(--gold);
         transform: translate(-50%, -50%) scale(1);
         transition:
           transform 0.36s ease-out,
           opacity 0.36s ease-out;
-      }
-
-      /* Degauss Wobble Animation */
-      @keyframes degaussShake {
-        0% {
-          transform: scale(1) skewX(0deg);
-          filter: hue-rotate(0deg) contrast(1);
-        }
-        20% {
-          transform: scale(1.015) skewX(2deg);
-          filter: hue-rotate(90deg) contrast(1.4);
-        }
-        45% {
-          transform: scale(0.99) skewX(-2deg);
-          filter: hue-rotate(-90deg) contrast(1.3);
-        }
-        70% {
-          transform: scale(1.005) skewX(1deg);
-          filter: hue-rotate(35deg) contrast(1.15);
-        }
-        100% {
-          transform: scale(1) skewX(0deg);
-          filter: hue-rotate(0deg) contrast(1);
-        }
-      }
-      body.degaussing {
-        animation: degaussShake 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      /* Konami / Cheat Party Mode */
-      body.cheat-active .coin-banner {
-        border-color: var(--mint);
-        color: var(--mint);
-        box-shadow: 0 0 22px rgba(52, 211, 153, 0.45);
       }
 
       .shell {
@@ -177,75 +127,20 @@
         margin: auto;
       }
 
-      /* Top Arcade Console Bar */
-      .arcade-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 10px 16px;
-        margin-bottom: 28px;
-        border: 2px solid rgba(250, 204, 21, 0.35);
-        border-radius: 10px;
-        background: rgba(15, 10, 22, 0.78);
-        backdrop-filter: blur(4px);
-        font-family: var(--font-pixel);
-        font-size: 9px;
-      }
-      .score-readout {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        color: var(--text);
-      }
-      .score-readout span b {
-        color: var(--gold);
-      }
-      .console-controls {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .retro-chip-btn {
-        padding: 6px 10px;
-        border: 1.5px solid rgba(255, 255, 255, 0.25);
-        border-radius: 6px;
-        background: rgba(31, 21, 38, 0.9);
-        color: var(--text);
-        font-family: var(--font-pixel);
-        font-size: 8px;
-        cursor: pointer;
-        transition:
-          transform 0.1s ease,
-          border-color 0.15s ease,
-          color 0.15s ease;
-      }
-      .retro-chip-btn:hover {
-        border-color: var(--gold);
-        color: var(--gold);
-        transform: translateY(-1px);
-      }
-      .retro-chip-btn.is-on {
-        border-color: var(--mint);
-        color: var(--mint);
-      }
-
       /* Retro Arcade Header */
       .hero {
         text-align: center;
-        margin-bottom: 32px;
+        margin-bottom: 44px;
       }
       .coin-banner {
         display: inline-flex;
         align-items: center;
         gap: 10px;
         padding: 8px 16px;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
         border: 2px solid var(--gold);
         border-radius: 6px;
-        background: rgba(250, 204, 21, 0.12);
+        background: rgba(250, 204, 21, 0.1);
         color: var(--gold);
         font-family: var(--font-pixel);
         font-size: 10px;
@@ -260,6 +155,15 @@
           visibility: hidden;
         }
       }
+      @keyframes cartFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
       h1 {
         font-family: var(--font-pixel);
         font-size: clamp(24px, 4.2vw, 40px);
@@ -268,12 +172,12 @@
         text-shadow:
           0 4px 0 #881337,
           0 0 24px rgba(244, 63, 94, 0.55);
-        margin-bottom: 14px;
+        margin-bottom: 18px;
       }
       .subtitle {
         color: var(--muted);
-        font-size: 16px;
-        max-width: 50ch;
+        font-size: 17px;
+        max-width: 48ch;
         margin: 0 auto;
       }
 
@@ -282,18 +186,19 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 28px;
-        margin-bottom: 28px;
+        margin-bottom: 32px;
       }
       .game-card {
         position: relative;
         display: flex;
         flex-direction: column;
-        padding: 26px;
-        border: 2px solid rgba(255, 255, 255, 0.18);
+        padding: 28px;
+        border: 2px solid rgba(255, 255, 255, 0.16);
         border-radius: 16px;
         background: var(--panel);
         color: inherit;
         text-decoration: none;
+        touch-action: manipulation;
         box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
         transition:
           transform 0.18s ease,
@@ -301,17 +206,24 @@
           box-shadow 0.2s ease,
           background 0.2s ease;
       }
-      .game-card:hover {
+      .game-card:hover,
+      .game-card:focus-visible {
         transform: translateY(-6px);
         background: var(--panel-hover);
       }
-      .card-pharmacy:hover {
+      .game-card:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .card-pharmacy:hover,
+      .card-pharmacy:focus-visible {
         border-color: var(--mint);
         box-shadow:
           0 0 28px rgba(52, 211, 153, 0.32),
           0 16px 36px rgba(0, 0, 0, 0.5);
       }
-      .card-grill:hover {
+      .card-grill:hover,
+      .card-grill:focus-visible {
         border-color: var(--orange);
         box-shadow:
           0 0 28px rgba(251, 146, 60, 0.35),
@@ -321,8 +233,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 20px;
-        padding-bottom: 12px;
+        margin-bottom: 22px;
+        padding-bottom: 14px;
         border-bottom: 2px dashed rgba(255, 255, 255, 0.12);
       }
       .slot-label {
@@ -358,6 +270,10 @@
         height: 48px;
         flex: 0 0 auto;
         border-radius: 10px;
+        animation: cartFloat 3.6s ease-in-out infinite;
+      }
+      .card-grill .card-badge {
+        animation-delay: -1.8s;
       }
       .card-badge svg {
         width: 26px;
@@ -381,14 +297,14 @@
       .game-card p {
         color: var(--muted);
         font-size: 15px;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
         flex: 1;
       }
       .feature-pills {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-bottom: 22px;
+        margin-bottom: 24px;
       }
       .feature-pills span {
         padding: 4px 10px;
@@ -405,7 +321,7 @@
         justify-content: center;
         gap: 10px;
         width: 100%;
-        padding: 15px 18px;
+        padding: 16px 18px;
         border-radius: 10px;
         color: #140d18;
         font-family: var(--font-pixel);
@@ -423,7 +339,8 @@
         background: var(--gold);
         box-shadow: 0 4px 0 #9a3412;
       }
-      .game-card:hover .play-btn {
+      .game-card:hover .play-btn,
+      .game-card:focus-visible .play-btn {
         filter: brightness(1.08);
         transform: translateY(-1px);
       }
@@ -436,7 +353,7 @@
         padding: 18px 22px;
         border: 1.5px solid rgba(255, 255, 255, 0.14);
         border-radius: 12px;
-        background: rgba(31, 21, 38, 0.72);
+        background: rgba(31, 21, 38, 0.65);
         text-align: center;
       }
       .perk-item strong {
@@ -450,31 +367,11 @@
         font-size: 13px;
         color: var(--muted);
       }
-      .cheat-toast {
-        position: fixed;
-        bottom: 22px;
-        left: 50%;
-        transform: translateX(-50%) translateY(120%);
-        z-index: 60;
-        padding: 12px 18px;
-        border: 2px solid var(--gold);
-        border-radius: 8px;
-        background: #091845;
-        color: var(--gold);
-        font-family: var(--font-pixel);
-        font-size: 9px;
-        text-align: center;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-        transition: transform 0.25s ease;
-      }
-      .cheat-toast.is-visible {
-        transform: translateX(-50%) translateY(0);
-      }
       footer {
         position: relative;
         z-index: 1;
         text-align: center;
-        margin-top: 36px;
+        margin-top: 44px;
         color: var(--muted);
         font-size: 13px;
       }
@@ -490,57 +387,32 @@
           grid-template-columns: 1fr;
         }
         body {
-          padding: 20px 16px 28px;
+          padding: 28px 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
-  <body class="crt-on">
+</html>
+<body>
     <main class="shell">
-      <div
-        class="arcade-topbar"
-        role="region"
-        aria-label="Arcade cabinet controls"
-      >
-        <div class="score-readout">
-          <span>1UP <b id="topScoreDisplay">01250</b></span>
-          <span>CREDITS <b id="creditsCount">02</b></span>
-        </div>
-        <div class="console-controls">
-          <button type="button" class="retro-chip-btn" id="insertCoinBtn">
-            + INSERT COIN
-          </button>
-          <button
-            type="button"
-            class="retro-chip-btn is-on"
-            id="crtToggleBtn"
-            aria-pressed="true"
-          >
-            CRT: ON
-          </button>
-          <button type="button" class="retro-chip-btn" id="degaussBtn">
-            DEGAUSS
-          </button>
-          <button
-            type="button"
-            class="retro-chip-btn is-on"
-            id="sfxToggleBtn"
-            aria-pressed="true"
-          >
-            SFX: ON
-          </button>
-        </div>
-      </div>
-
       <header class="hero">
         <div class="coin-banner">
           <span class="blink">▶</span>
-          <span id="marqueeStatus">1UP · FREE PLAY · READY</span>
+          <span>1UP · FREE PLAY · READY</span>
         </div>
         <h1>IZABELLA’S<br />MINI ARCADE</h1>
         <p class="subtitle">
-          Two handcrafted retro browser games made for people I love. Select a
-          cartridge, beat the high score, and play right in your browser.
+          Two handcrafted retro browser games made for people I love. Pick a
+          cartridge and play right in your browser.
         </p>
       </header>
 
@@ -622,8 +494,8 @@
           <span>60s rush or endless run</span>
         </div>
         <div class="perk-item">
-          <strong>SECRET CODE</strong>
-          <span>Try ↑ ↑ ↓ ↓ ← → ← → B A</span>
+          <strong>NO INSTALL</strong>
+          <span>Instant play in any browser</span>
         </div>
       </section>
 
@@ -638,33 +510,17 @@
       </footer>
     </main>
 
-    <div class="cheat-toast" id="cheatToast" role="status" aria-live="polite">
-      ★ 90S CHEAT UNLOCKED: TURBO ARCADE MODE! ★
-    </div>
-
     <script>
       (() => {
-        let sfxEnabled = true;
-        let credits = 2;
-        let audioCtx = null;
-
-        function getCtx() {
-          if (!sfxEnabled) return null;
-          const AudioCtor = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtor) return null;
-          if (!audioCtx) audioCtx = new AudioCtor();
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          return audioCtx;
-        }
-
         const reducedMotion = window.matchMedia(
           "(prefers-reduced-motion: reduce)",
         ).matches;
         const finePointer = window.matchMedia("(pointer: fine)").matches;
+        if (!finePointer || reducedMotion) return;
+
         let lastSparkTime = 0;
 
-        function spawnSpark(x, y, color = "#facc15", dx = 0, dy = -14) {
-          if (reducedMotion) return;
+        function spawnSpark(x, y, color = "#facc15", dx = 0, dy = -12) {
           const spark = document.createElement("span");
           spark.className = "arcade-spark";
           spark.style.left = `${x}px`;
@@ -677,180 +533,31 @@
             spark.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`;
             spark.style.opacity = "0";
           });
+
           setTimeout(() => spark.remove(), 380);
         }
 
-        if (finePointer && !reducedMotion) {
-          document.addEventListener("pointermove", (e) => {
-            if (e.pointerType !== "mouse") return;
-            const now = performance.now();
-            if (now - lastSparkTime < 45) return;
-            lastSparkTime = now;
-            const color = document.body.classList.contains("cheat-active")
-              ? "#34d399"
+        document.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const now = performance.now();
+          if (now - lastSparkTime < 50) return;
+          lastSparkTime = now;
+
+          const overPharmacy = e.target?.closest?.(".card-pharmacy");
+          const overGrill = e.target?.closest?.(".card-grill");
+          const color = overPharmacy
+            ? "#34d399"
+            : overGrill
+              ? "#fb923c"
               : "#facc15";
-            spawnSpark(
-              e.clientX,
-              e.clientY,
-              color,
-              (Math.random() - 0.5) * 10,
-              -10 - Math.random() * 10,
-            );
-          });
-        }
 
-        function burstAroundButton(btn, color) {
-          if (!btn || reducedMotion) return;
-          const rect = btn.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const count = 10;
-          for (let i = 0; i < count; i++) {
-            const angle = (i / count) * Math.PI * 2;
-            spawnSpark(
-              cx,
-              cy,
-              color,
-              Math.cos(angle) * 28,
-              Math.sin(angle) * 28,
-            );
-          }
-        }
-
-        insertCoinBtn.addEventListener("click", () => {
-          burstAroundButton(insertCoinBtn, "#facc15");
-        });
-
-        degaussBtn.addEventListener("click", () => {
-          burstAroundButton(degaussBtn, "#38bdf8");
-        });
-
-        function tone(
-          freq,
-          duration = 0.08,
-          type = "square",
-          gainVal = 0.05,
-          delay = 0,
-        ) {
-          const ctx = getCtx();
-          if (!ctx) return;
-          const start = ctx.currentTime + delay;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(gainVal, start);
-          gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
-          osc.connect(gain).connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + duration + 0.01);
-        }
-
-        function playCoinSound() {
-          tone(987.77, 0.07, "square", 0.05, 0);
-          tone(1318.51, 0.18, "square", 0.05, 0.07);
-        }
-
-        function playBlipSound() {
-          tone(660, 0.045, "square", 0.035, 0);
-        }
-
-        function playDegaussSound() {
-          const ctx = getCtx();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(150, now);
-          osc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.connect(gain).connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.46);
-        }
-
-        function playCheatFanfare() {
-          [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
-            tone(n, 0.09, "square", 0.05, idx * 0.075);
-          });
-        }
-
-        const creditsEl = document.getElementById("creditsCount");
-        const insertCoinBtn = document.getElementById("insertCoinBtn");
-        const crtToggleBtn = document.getElementById("crtToggleBtn");
-        const degaussBtn = document.getElementById("degaussBtn");
-        const sfxToggleBtn = document.getElementById("sfxToggleBtn");
-        const marqueeStatus = document.getElementById("marqueeStatus");
-        const cheatToast = document.getElementById("cheatToast");
-
-        insertCoinBtn.addEventListener("click", () => {
-          credits = Math.min(99, credits + 1);
-          creditsEl.textContent = String(credits).padStart(2, "0");
-          playCoinSound();
-        });
-
-        crtToggleBtn.addEventListener("click", () => {
-          const isOn = document.body.classList.toggle("crt-on");
-          crtToggleBtn.classList.toggle("is-on", isOn);
-          crtToggleBtn.setAttribute("aria-pressed", String(isOn));
-          crtToggleBtn.textContent = isOn ? "CRT: ON" : "CRT: OFF";
-          playBlipSound();
-        });
-
-        degaussBtn.addEventListener("click", () => {
-          document.body.classList.remove("degaussing");
-          void document.body.offsetWidth;
-          document.body.classList.add("degaussing");
-          playDegaussSound();
-        });
-
-        sfxToggleBtn.addEventListener("click", () => {
-          sfxEnabled = !sfxEnabled;
-          sfxToggleBtn.classList.toggle("is-on", sfxEnabled);
-          sfxToggleBtn.setAttribute("aria-pressed", String(sfxEnabled));
-          sfxToggleBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
-          if (sfxEnabled) playBlipSound();
-        });
-
-        // Konami code listener
-        const konamiSeq = [
-          "ArrowUp",
-          "ArrowUp",
-          "ArrowDown",
-          "ArrowDown",
-          "ArrowLeft",
-          "ArrowRight",
-          "ArrowLeft",
-          "ArrowRight",
-          "KeyB",
-          "KeyA",
-        ];
-        let konamiPos = 0;
-        let toastTimer = null;
-
-        function triggerCheatMode() {
-          document.body.classList.add("cheat-active");
-          marqueeStatus.textContent = "1UP · CHEAT UNLOCKED · TURBO";
-          playCheatFanfare();
-          cheatToast.classList.add("is-visible");
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => {
-            cheatToast.classList.remove("is-visible");
-          }, 3200);
-        }
-
-        document.addEventListener("keydown", (e) => {
-          if (e.code === konamiSeq[konamiPos]) {
-            konamiPos += 1;
-            if (konamiPos === konamiSeq.length) {
-              konamiPos = 0;
-              triggerCheatMode();
-            }
-          } else {
-            konamiPos = e.code === konamiSeq[0] ? 1 : 0;
-          }
+          spawnSpark(
+            e.clientX,
+            e.clientY,
+            color,
+            (Math.random() - 0.5) * 10,
+            -10 - Math.random() * 10,
+          );
         });
       })();
     </script>
