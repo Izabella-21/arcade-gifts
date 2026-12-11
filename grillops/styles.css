@@ -1504,6 +1504,21 @@
     font-size: 14px;
   }
 }
+@media (min-width: 1280px) and (min-height: 760px) {
+        .difficulty-card-heading strong {
+          font-size: 15.5px;
+        }
+        .difficulty-card-mood {
+          padding-left: 22px;
+          font-size: 14px;
+          line-height: 1.35;
+        }
+        #difficultyHint,
+        .mode-tip {
+          font-size: 14px;
+          line-height: 1.4;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,

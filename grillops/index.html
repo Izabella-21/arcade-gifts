@@ -35,7 +35,6 @@
           type="button"
           data-mute-toggle
           data-compact="true"
-
           aria-label="Oprește sunetul"
           aria-pressed="false"
         >
@@ -69,7 +68,6 @@
             data-lang="ro"
             aria-label="Română"
             aria-pressed="true"
-
           >
             RO
           </button>
@@ -79,7 +77,6 @@
             data-lang="en"
             aria-label="English"
             aria-pressed="false"
-
           >
             EN
           </button>
@@ -166,7 +163,7 @@
                       ></span
                     >
                     <span class="difficulty-card-mood" data-i18n="diffEasyMood"
-                      >Nightly Build · ritm lejer</span
+                      >Nightly Build · ritm relaxat</span
                     >
                   </span>
                 </label>
@@ -188,7 +185,7 @@
                     <span
                       class="difficulty-card-mood"
                       data-i18n="diffNormalMood"
-                      >Daily Standup · echilibrată</span
+                      >Daily Standup · echilibrat și gustos</span
                     >
                   </span>
                 </label>
@@ -203,7 +200,7 @@
                       ></span
                     >
                     <span class="difficulty-card-mood" data-i18n="diffHardMood"
-                      >Fără rollback · ritm alert</span
+                      >Fără rollback · foc continuu</span
                     >
                   </span>
                 </label>
@@ -220,7 +217,7 @@
                     <span
                       class="difficulty-card-mood"
                       data-i18n="diffChristmasMood"
-                      >Festivă · fripturi & bere</span
+                      >Ediție de sărbătoare · fripturi &amp; bere</span
                     >
                   </span>
                 </label>
@@ -231,11 +228,15 @@
                 <strong id="modePace">Echilibrat</strong>
               </div>
               <p id="difficultyHint">
-                Ritm echilibrat într-o zi plină de deploy-uri și grătar.
+                Ritm echilibrat într-o zi plină de deploy-uri, mici și ceafă pe
+                grătar.
               </p>
               <p class="mode-tip">
                 <b data-i18n="modeTipLabel">Sfat:</b>
-                <span id="modeTip">Păstrează grătarul în mișcare.</span>
+                <span id="modeTip"
+                  >Ține grătarul în mișcare și nu lăsa bug-urile să se așeze la
+                  masă.</span
+                >
               </p>
             </section>
             <div class="menu-actions">
@@ -256,24 +257,24 @@
               <summary data-i18n="howToSummary">Cum se joacă</summary>
               <div class="how-to-content">
                 <p data-i18n="howToMove">
-                  Mișcă mouse-ul sau degetul pentru a ghida grătarul de servere.
+                  Mișcă mouse-ul sau degetul ca să înghiți doar bunătățile.
                 </p>
                 <ul>
                   <li data-i18n="howToCatch">
-                    Prinde preparatele, containerele Docker și bonusurile pentru
+                    Prinde bunătățile, containerele Docker și bonusurile pentru
                     puncte.
                   </li>
                   <li data-i18n="howToAvoid">
-                    Evită broccoli-ul aburit și erorile 500: fiecare îți ia o
+                    Ferește-te de Prod Bug și erorile 500: fiecare îți ia o
                     viață și 25 de puncte.
                   </li>
                   <li data-i18n="howToPowerup">
-                    Ai 3 vieți și 60 de secunde. Bere sau Berea Artizanală
+                    Ai 3 vieți și 60 de secunde. Berea sau berea artizanală îți
                     dublează punctele timp de 5 secunde.
                   </li>
                 </ul>
                 <p data-i18n="howToPause">
-                  Apasă Pauză sau P/Escape pentru a opri ori relua tura.
+                  Apasă Pauză sau P/Esc ca să tragi sufletul și să reiei tura.
                 </p>
               </div>
             </details>
@@ -785,11 +786,7 @@
                     class="bonus-icon"
                     aria-hidden="true"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-
-                    >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
                       <defs>
                         <linearGradient
                           id="cakeBaseGrad"
@@ -853,7 +850,9 @@
                       />
                     </svg>
                   </span>
-                  <span id="bonusHealthLegendName" data-i18n="bonusChocolateCake"
+                  <span
+                    id="bonusHealthLegendName"
+                    data-i18n="bonusChocolateCake"
                     >Tort de Ciocolată</span
                   >
                   <b id="bonusHealthLegendPoints">+35</b>
@@ -1103,7 +1102,9 @@
                     </text>
                   </svg>
                   <span>
-                    <span data-i18n="hazardServerOutage">Server Outage / 500</span>
+                    <span data-i18n="hazardServerOutage"
+                      >Server Outage / 500</span
+                    >
                     <b data-i18n="hazardPenalty">-25 și o viață</b>
                   </span>
                 </div>
@@ -1113,7 +1114,6 @@
               class="mute-button"
               type="button"
               data-mute-toggle
-
               aria-pressed="false"
             >
               <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1136,7 +1136,7 @@
       >
         <h1 id="pauseTitle" data-i18n="pauseTitle">Tura e în pauză</h1>
         <p class="subtitle" data-i18n="pauseSubtitle">
-          Trage aer în piept. Grătarul și deploy-urile mai pot aștepta un minut.
+          Trage aer în piept. Grătarul și deploy-urile mai pot aștepta un pic.
         </p>
         <div class="menu-actions">
           <button
@@ -1155,7 +1155,7 @@
           </button>
         </div>
         <p class="hint" data-i18n="pauseHint">
-          Apasă P sau Esc pentru a continua.
+          Apasă P sau Esc ca să intri înapoi în pâine.
         </p>
       </div>
 
