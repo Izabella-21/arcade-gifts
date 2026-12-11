@@ -5,23 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Two mini browser games made for friends & family. Pick a game and play!"
+      content="Two handcrafted retro browser arcade games by Izabella Molnar. Pick a cartridge and play instantly!"
     />
-    <meta name="theme-color" content="#e8decb" />
-    <title>Izabella's Mini Arcade</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Izabella’s Mini Arcade" />
+    <meta
+      property="og:description"
+      content="Two handcrafted retro browser games made for people I love. Play Farmacia Diana or GrillOps right in your browser!"
+    />
+    <meta property="og:url" content="https://github.io" />
+    <meta property="og:image" content="https://github.io" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#140d18" />
+    <title>Izabella’s Mini Arcade</title>
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
     <style>
       :root {
-        --bg: #e8decb;
-        --card: #f6f0e1;
-        --ink: #261b12;
-        --muted: #5c4938;
-        --border: #3a291d;
-        --rule: rgba(58, 41, 29, 0.16);
-        --sage: #1e6b52;
-        --paprika: #b84a27;
-        --font-serif: Georgia, "Times New Roman", serif;
-        --font-sans:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --bg: #140d18;
+        --panel: #1f1526;
+        --panel-hover: #291c33;
+        --text: #fff8eb;
+        --muted: #cbb8d6;
+        --gold: #facc15;
+        --pink: #f43f5e;
+        --mint: #34d399;
+        --orange: #fb923c;
+        --font-pixel: "Press Start 2P", monospace;
+        --font-sans: "Space Grotesk", system-ui, sans-serif;
       }
       * {
         box-sizing: border-box;
@@ -29,160 +41,291 @@
         padding: 0;
       }
       body {
+        position: relative;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        overflow-x: hidden;
         background:
+          /* 1. Soft dark tint so text and neon cards stay readable */
+          linear-gradient(rgba(20, 13, 24, 0.72), rgba(20, 13, 24, 0.82)),
+          /* 2. Warm arcade glow accents */
           radial-gradient(
-            circle at 15% 10%,
-            rgba(201, 150, 50, 0.16),
+              circle at 18% 14%,
+              rgba(244, 63, 94, 0.25),
+              transparent 45%
+            ),
+          radial-gradient(
+            circle at 82% 16%,
+            rgba(250, 204, 21, 0.2),
             transparent 45%
           ),
-          radial-gradient(
-            circle at 85% 90%,
-            rgba(184, 74, 39, 0.12),
-            transparent 45%
-          ),
+          /* 3. Background image from your root assets/ folder */
+          url("./assets/arcade-bg.jpg") center / cover no-repeat fixed,
           var(--bg);
-        color: var(--ink);
+        color: var(--text);
         font-family: var(--font-sans);
         line-height: 1.6;
-        padding: 32px 24px;
+        padding: 36px 24px;
+      }
+
+      /* Subtle CRT Scanlines Overlay */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+        pointer-events: none;
+        z-index: 50;
       }
       .shell {
+        position: relative;
+        z-index: 1;
         width: 100%;
-        max-width: 880px;
+        max-width: 980px;
         margin: auto;
       }
+      /* Retro Arcade Header */
       .hero {
         text-align: center;
-        margin-bottom: 40px;
+        margin-bottom: 44px;
+      }
+      .coin-banner {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        margin-bottom: 22px;
+        border: 2px solid var(--gold);
+        border-radius: 6px;
+        background: rgba(250, 204, 21, 0.1);
+        color: var(--gold);
+        font-family: var(--font-pixel);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+      }
+      .blink {
+        animation: blink 1.1s steps(2, start) infinite;
+      }
+      @keyframes blink {
+        to {
+          visibility: hidden;
+        }
       }
       h1 {
-        font-family: var(--font-serif);
-        font-weight: 700;
-        font-size: clamp(32px, 5vw, 46px);
-        line-height: 1.15;
-        margin-bottom: 12px;
+        font-family: var(--font-pixel);
+        font-size: clamp(24px, 4.2vw, 40px);
+        line-height: 1.35;
+        color: #fff8eb;
+        text-shadow:
+          0 4px 0 #881337,
+          0 0 24px rgba(244, 63, 94, 0.55);
+        margin-bottom: 18px;
       }
       .subtitle {
         color: var(--muted);
         font-size: 17px;
-        max-width: 44ch;
+        max-width: 48ch;
         margin: 0 auto;
       }
+      /* Arcade Cartridge Cards */
       .games-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 28px;
+        margin-bottom: 32px;
       }
       .game-card {
+        position: relative;
         display: flex;
         flex-direction: column;
-        padding: 30px;
-        border: 2px solid var(--border);
-        border-radius: 18px;
-        background: var(--card);
+        padding: 28px;
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        border-radius: 16px;
+        background: var(--panel);
         color: inherit;
         text-decoration: none;
-        box-shadow: 6px 6px 0 var(--border);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
         transition:
-          transform 0.16s ease,
-          box-shadow 0.16s ease,
-          background 0.16s ease;
+          transform 0.18s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          background 0.2s ease;
       }
       .game-card:hover {
-        transform: translate(-3px, -3px);
-        background: #fbf6ea;
+        transform: translateY(-6px);
+        background: var(--panel-hover);
       }
       .card-pharmacy:hover {
-        box-shadow: 9px 9px 0 var(--sage);
+        border-color: var(--mint);
+        box-shadow:
+          0 0 28px rgba(52, 211, 153, 0.32),
+          0 16px 36px rgba(0, 0, 0, 0.5);
       }
       .card-grill:hover {
-        box-shadow: 9px 9px 0 var(--paprika);
+        border-color: var(--orange);
+        box-shadow:
+          0 0 28px rgba(251, 146, 60, 0.35),
+          0 16px 36px rgba(0, 0, 0, 0.5);
       }
-      .card-header {
+      .card-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 18px;
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+        border-bottom: 2px dashed rgba(255, 255, 255, 0.12);
       }
-      .card-emoji {
+      .slot-label {
+        font-family: var(--font-pixel);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+      }
+      .card-pharmacy .slot-label {
+        color: var(--mint);
+      }
+      .card-grill .slot-label {
+        color: var(--orange);
+      }
+      .lang-tag {
+        padding: 5px 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.28);
+        color: var(--text);
+        font-family: var(--font-pixel);
+        font-size: 9px;
+      }
+      .card-title-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .card-badge {
         display: grid;
         place-items: center;
-        width: 54px;
-        height: 54px;
-        border: 1.5px solid var(--border);
-        border-radius: 14px;
-        font-size: 28px;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 auto;
+        border-radius: 10px;
       }
-      .card-pharmacy .card-emoji {
-        background: #d8ede3;
+      .card-badge svg {
+        width: 26px;
+        height: 26px;
       }
-      .card-grill .card-emoji {
-        background: #f6dfd3;
+      .card-pharmacy .card-badge {
+        background: rgba(52, 211, 153, 0.16);
+        border: 1.5px solid var(--mint);
+        color: var(--mint);
       }
-      .lang-pill {
-        padding: 4px 10px;
-        border: 1px solid var(--rule);
-        border-radius: 999px;
-        background: var(--bg);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--muted);
+      .card-grill .card-badge {
+        background: rgba(251, 146, 60, 0.18);
+        border: 1.5px solid var(--orange);
+        color: var(--orange);
       }
       .game-card h2 {
-        font-family: var(--font-serif);
-        font-size: 26px;
-        margin-bottom: 10px;
+        font-family: var(--font-pixel);
+        font-size: 17px;
+        line-height: 1.4;
       }
       .game-card p {
         color: var(--muted);
         font-size: 15px;
-        margin-bottom: 26px;
+        margin-bottom: 22px;
         flex: 1;
+      }
+      .feature-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .feature-pills span {
+        padding: 4px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.25);
+        color: #f3e8ff;
+        font-size: 12px;
+        font-weight: 500;
       }
       .play-btn {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 10px;
         width: 100%;
-        padding: 14px 20px;
-        border: 2px solid var(--border);
-        border-radius: 12px;
-        color: #fffaf0;
-        font-size: 16px;
-        font-weight: 700;
-        box-shadow: 0 3px 0 var(--border);
-        transition: filter 0.15s;
+        padding: 16px 18px;
+        border-radius: 10px;
+        color: #140d18;
+        font-family: var(--font-pixel);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        transition:
+          transform 0.12s ease,
+          filter 0.12s ease;
       }
       .card-pharmacy .play-btn {
-        background: var(--sage);
+        background: var(--mint);
+        box-shadow: 0 4px 0 #065f46;
       }
       .card-grill .play-btn {
-        background: var(--paprika);
+        background: var(--gold);
+        box-shadow: 0 4px 0 #9a3412;
       }
       .game-card:hover .play-btn {
         filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+      /* Retro Status Bar */
+      .perks-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        padding: 18px 22px;
+        border: 1.5px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        background: rgba(31, 21, 38, 0.65);
+        text-align: center;
+      }
+      .perk-item strong {
+        display: block;
+        font-family: var(--font-pixel);
+        font-size: 10px;
+        color: var(--gold);
+        margin-bottom: 6px;
+      }
+      .perk-item span {
+        font-size: 13px;
+        color: var(--muted);
       }
       footer {
+        position: relative;
+        z-index: 1;
         text-align: center;
-        margin-top: 48px;
+        margin-top: 44px;
         color: var(--muted);
         font-size: 13px;
       }
       footer a {
-        color: var(--ink);
-        font-weight: 600;
+        color: var(--gold);
+        font-weight: 700;
         text-decoration: underline;
-        text-underline-offset: 3px;
+        text-underline-offset: 4px;
       }
-      @media (max-width: 700px) {
-        .games-grid {
+      @media (max-width: 740px) {
+        .games-grid,
+        .perks-strip {
           grid-template-columns: 1fr;
-          gap: 22px;
         }
         body {
           padding: 28px 18px;
@@ -193,45 +336,104 @@
   <body>
     <main class="shell">
       <header class="hero">
-        <h1>Izabella’s Mini Arcade</h1>
+        <div class="coin-banner">
+          <span class="blink">▶</span>
+          <span>1UP · FREE PLAY · READY</span>
+        </div>
+        <h1>IZABELLA’S<br />MINI ARCADE</h1>
         <p class="subtitle">
-          Two small browser games made for people I love. Pick a world, beat the
-          high score, and play right in your browser.
+          Two handcrafted retro browser games made for people I love. Select a
+          cartridge, beat the high score, and play right in your browser.
         </p>
       </header>
 
-      <section class="games-grid" aria-label="Choose a game">
+      <section class="games-grid" aria-label="Select a cartridge">
         <a class="game-card card-pharmacy" href="./farmacia-diana/">
-          <div class="card-header">
-            <span class="card-emoji" aria-hidden="true">💊</span>
-            <span class="lang-pill">RO / EN</span>
+          <div class="card-top">
+            <span class="slot-label">CART 01</span>
+            <span class="lang-tag">RO / EN</span>
           </div>
-          <h2>Farmacia Diana</h2>
+          <div class="card-title-row">
+            <span class="card-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 4v16M4 12h16"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </span>
+            <h2>FARMACIA DIANA</h2>
+          </div>
           <p>
             Catch the right supplies, dodge prescription hazards, and keep every
-            shift running smoothly.
+            shift running smoothly from morning to night.
           </p>
-          <span class="play-btn">▶ Play Farmacia Diana</span>
+          <div class="feature-pills">
+            <span>4 Shift Modes</span>
+            <span>2× Coffee Boost</span>
+            <span>Shift Badges</span>
+          </div>
+          <span class="play-btn">▶ PRESS START</span>
         </a>
 
         <a class="game-card card-grill" href="./grillops/">
-          <div class="card-header">
-            <span class="card-emoji" aria-hidden="true">🥩</span>
-            <span class="lang-pill">RO / EN</span>
+          <div class="card-top">
+            <span class="slot-label">CART 02</span>
+            <span class="lang-tag">RO / EN</span>
           </div>
-          <h2>GrillOps</h2>
+          <div class="card-title-row">
+            <span class="card-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3c2.5 3.5 5 5.8 5 9.5a5 5 0 0 1-10 0C7 9.8 8.8 7.5 10 6c0 2 1.2 3 2 3 0-2.5-.5-4.2 0-6Z"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="square"
+                />
+                <path
+                  d="M5 19h14"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </span>
+            <h2>GRILLOPS</h2>
+          </div>
           <p>
             Catch mici, ceafă de porc, and green pipelines while dodging prod
-            bugs and 500 errors.
+            bugs and 500 outages to keep uptime at 100%.
           </p>
-          <span class="play-btn">▶ Play GrillOps</span>
+          <div class="feature-pills">
+            <span>4 Deploy Shifts</span>
+            <span>60s &amp; Endless</span>
+            <span>Chiptune FX</span>
+          </div>
+          <span class="play-btn">▶ PRESS START</span>
         </a>
       </section>
 
+      <section class="perks-strip" aria-label="Arcade specs">
+        <div class="perk-item">
+          <strong>CONTROLS</strong>
+          <span>Mouse or touch screen</span>
+        </div>
+        <div class="perk-item">
+          <strong>GAME MODES</strong>
+          <span>60s rush or endless run</span>
+        </div>
+        <div class="perk-item">
+          <strong>NO INSTALL</strong>
+          <span>Instant play in any browser</span>
+        </div>
+      </section>
+
       <footer>
-        Made by Izabella Molnar·
+        MADE BY IZABELLA MOLNAR ·
         <a href="https://github.com" target="_blank" rel="noopener noreferrer"
-          >GitHub</a
+          >GITHUB</a
         >
       </footer>
     </main>
