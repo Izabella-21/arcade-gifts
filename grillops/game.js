@@ -1044,6 +1044,16 @@ function playGameOverSound() {
 function primeAudioContext() {
   getAudioContext()
 }
+function ensureAudioUnlocked() {
+  const ctx = getAudioContext()
+  if (ctx && ctx.state === "suspended") {
+    ctx.resume().catch(() => { })
+  }
+}
+
+function primeAudioContext() {
+  ensureAudioUnlocked()
+}
 document.addEventListener("pointerdown", primeAudioContext, {
   once: true,
 })
@@ -1065,12 +1075,14 @@ function updateMuteButtons() {
     button.title = aria
   })
 }
+
 // Optional: remember mute state across reloads
 isMuted = localStorage.getItem("grillOpsMuted") === "true"
 
 function toggleMute() {
   isMuted = !isMuted
   localStorage.setItem("grillOpsMuted", String(isMuted))
+  if (!isMuted) ensureAudioUnlocked()
   if (masterGain && audioCtx) {
     masterGain.gain.setTargetAtTime(
       isMuted ? 0 : 0.36,
@@ -1912,8 +1924,10 @@ function getRank(score) {
   return strings.ranks[index]
 }
 // ===== Cursor (BBQ grill / server rack plate) tracking =====
-let cursorX = W / 2,
-  cursorY = H / 2
+let cursorX = W * 0.5
+let cursorY = H * 0.85
+let prevCursorX = null
+const TOUCH_VERTICAL_OFFSET = 28 // Keeps the catch mouth visible above a finger on touch screens
 let cursorBox = { w: 110, h: 70 } // grill size
 let cursorHatSway = 0,
   cursorHatBob = 0
@@ -1944,15 +1958,28 @@ canvas.addEventListener("mousemove", (e) => {
     (e.clientY - r.top) * (H / r.height),
   )
 })
-function moveCursorToTouch(e) {
-  e.preventDefault()
-  const t = e.touches[0] || e.changedTouches[0]
-  if (!t) return
+
+
+function moveCursorToTouch(event) {
+  if (!event) return
+  if (typeof event.preventDefault === "function") event.preventDefault()
+  const touch =
+    (event.touches && event.touches[0]) ||
+    (event.changedTouches && event.changedTouches[0]) ||
+    event
+  if (!touch || typeof touch.clientX !== "number") return
   const r = canvas.getBoundingClientRect()
-  setCursorPosition(
-    Math.max(0, Math.min(W, (t.clientX - r.left) * (W / r.width))),
-    Math.max(0, Math.min(H, (t.clientY - r.top) * (H / r.height))),
-  )
+  if (!r.width || !r.height) return
+  const scaleX = W / r.width
+  const scaleY = H / r.height
+  const rawX = (touch.clientX - r.left) * scaleX
+  const rawY =
+    (touch.clientY - r.top) * scaleY - TOUCH_VERTICAL_OFFSET * scaleY
+  cursorX = Math.max(0, Math.min(W, rawX))
+  cursorY = Math.max(0, Math.min(H, rawY))
+  if (prevCursorX === null) {
+    prevCursorX = cursorX
+  }
 }
 canvas.addEventListener("touchstart", moveCursorToTouch, {
   passive: false,
@@ -1979,8 +2006,8 @@ window.addEventListener("resize", () => {
       object.y *= scaleY
     })
   }
-  cursorX = W / 2
-  cursorY = H * 0.88
+  cursorX = Math.max(0, Math.min(W, cursorX * scaleX))
+  cursorY = Math.max(0, Math.min(H, cursorY * scaleY))
 })
 
 // Check if object is inside cursor box
@@ -2441,6 +2468,7 @@ function spawnObject() {
 }
 
 function startGame() {
+  ensureAudioUnlocked()
   const selectedDifficulty = document.querySelector(
     'input[name="difficulty"]:checked',
   )?.value
@@ -2726,7 +2754,9 @@ function loop(now) {
       o.x += o.vx * frameScale
     }
     o.y += o.vy * frameScale
-    o.rot += o.rotSpeed * frameScale
+    if (!prefersReducedMotion) {
+      o.rot += o.rotSpeed * frameScale
+    }
 
     if (o.y > H + 60) o.dead = true
   }
@@ -3071,8 +3101,10 @@ function draw() {
     ctx.translate(o.x, o.y)
     ctx.rotate(o.rot)
 
-    o.wobble += o.wobbleSpeed
-    ctx.translate(Math.sin(o.wobble) * 3, 0)
+    if (!prefersReducedMotion) {
+      o.wobble += o.wobbleSpeed
+      ctx.translate(Math.sin(o.wobble) * 3, 0)
+    }
 
     const path = getShapePath(o.kind, o.r)
 
