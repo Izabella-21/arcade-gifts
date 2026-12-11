@@ -29,14 +29,32 @@ html {
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse at 82% 7%, rgba(52, 94, 93, 0.22), transparent 34rem),
     radial-gradient(ellipse at 7% 38%, rgba(93, 68, 51, 0.12), transparent 34rem),
     var(--page);
   color: var(--ink);
   line-height: 1.55;
+}
+
+.primary-link,
+.project-card,
+.site-nav a {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body::before {

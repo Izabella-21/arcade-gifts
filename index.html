@@ -100,6 +100,41 @@
         z-index: 50;
       }
 
+      /* Custom 90s Arcade Pointer on Fine/Mouse Pointers */
+      @media (pointer: fine) {
+        body,
+        a,
+        button,
+        input {
+          cursor:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2h3v2h2v2h2v2h2v2h2v2h2v2h-6v2h-2v2H8v2H5v-2H3V2z' fill='%23facc15' stroke='%23140d18' stroke-width='2'/%3E%3C/svg%3E")
+              3 2,
+            auto;
+        }
+        body.cheat-active,
+        body.cheat-active a,
+        body.cheat-active button,
+        body.cheat-active input {
+          cursor:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2h3v2h2v2h2v2h2v2h2v2h2v2h-6v2h-2v2H8v2H5v-2H3V2z' fill='%2334d399' stroke='%23140d18' stroke-width='2'/%3E%3C/svg%3E")
+              3 2,
+            auto;
+        }
+      }
+
+      .arcade-spark {
+        position: fixed;
+        width: 7px;
+        height: 7px;
+        pointer-events: none;
+        z-index: 55;
+        border-radius: 1px;
+        transform: translate(-50%, -50%) scale(1);
+        transition:
+          transform 0.36s ease-out,
+          opacity 0.36s ease-out;
+      }
+
       /* Degauss Wobble Animation */
       @keyframes degaussShake {
         0% {
@@ -621,6 +656,74 @@
           if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
           return audioCtx;
         }
+
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const finePointer = window.matchMedia("(pointer: fine)").matches;
+        let lastSparkTime = 0;
+
+        function spawnSpark(x, y, color = "#facc15", dx = 0, dy = -14) {
+          if (reducedMotion) return;
+          const spark = document.createElement("span");
+          spark.className = "arcade-spark";
+          spark.style.left = `${x}px`;
+          spark.style.top = `${y}px`;
+          spark.style.background = color;
+          spark.style.boxShadow = `0 0 8px ${color}`;
+          document.body.appendChild(spark);
+
+          requestAnimationFrame(() => {
+            spark.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`;
+            spark.style.opacity = "0";
+          });
+          setTimeout(() => spark.remove(), 380);
+        }
+
+        if (finePointer && !reducedMotion) {
+          document.addEventListener("pointermove", (e) => {
+            if (e.pointerType !== "mouse") return;
+            const now = performance.now();
+            if (now - lastSparkTime < 45) return;
+            lastSparkTime = now;
+            const color = document.body.classList.contains("cheat-active")
+              ? "#34d399"
+              : "#facc15";
+            spawnSpark(
+              e.clientX,
+              e.clientY,
+              color,
+              (Math.random() - 0.5) * 10,
+              -10 - Math.random() * 10,
+            );
+          });
+        }
+
+        function burstAroundButton(btn, color) {
+          if (!btn || reducedMotion) return;
+          const rect = btn.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const count = 10;
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2;
+            spawnSpark(
+              cx,
+              cy,
+              color,
+              Math.cos(angle) * 28,
+              Math.sin(angle) * 28,
+            );
+          }
+        }
+
+        insertCoinBtn.addEventListener("click", () => {
+          burstAroundButton(insertCoinBtn, "#facc15");
+        });
+
+        degaussBtn.addEventListener("click", () => {
+          burstAroundButton(degaussBtn, "#38bdf8");
+        });
 
         function tone(
           freq,
