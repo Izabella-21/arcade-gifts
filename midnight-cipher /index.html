@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Midnight Cipher Sudoku in Izabella’s Mini Arcade. Solve classified 9x9 logic grids inside a 90s X-Files, UFO, and paranoid conspiracy dossier."
+    />
+    <meta name="theme-color" content="#090e0d" />
+    <title>Midnight Cipher · Izabella’s Mini Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-level="easy" data-mistakes="0">
+    <div class="archive-backdrop" id="archiveBackdrop" aria-hidden="true"></div>
+    <div class="sanctum-vignette" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <a class="back-link" href="../">← ARCADE</a>
+        <div class="cart-pill">CART 03 · X-FILE // UFO</div>
+        <div class="audio-controls">
+          <button
+            type="button"
+            class="bgm-btn"
+            id="bgmToggleBtn"
+            aria-pressed="false"
+          >
+            BGM: OFF
+          </button>
+          <button
+            type="button"
+            class="sfx-btn is-on"
+            id="sfxToggleBtn"
+            aria-pressed="true"
+          >
+            SFX: ON
+          </button>
+        </div>
+      </header>
+
+      <section class="title-block">
+        <p class="eyebrow">🛸 CASE FILE #909 · THE TRUTH IS OUT THERE · 👽</p>
+        <h1>MIDNIGHT CIPHER</h1>
+        <p class="subtitle">
+          Decode each 9×9 anomaly grid so every row, column, and 3×3 sector
+          holds digits 1–9. Trust no one.
+        </p>
+      </section>
+
+      <section class="hud-bar" aria-label="Dossier controls and status">
+        <div
+          class="difficulty-group"
+          role="group"
+          aria-label="Case clearance level"
+        >
+          <button type="button" class="diff-btn is-active" data-diff="easy">
+            NOVICE
+          </button>
+          <button type="button" class="diff-btn" data-diff="medium">
+            INITIATE
+          </button>
+          <button type="button" class="diff-btn" data-diff="hard">
+            GRANDMASTER
+          </button>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-box">
+            <span class="stat-label">CLEARANCE</span>
+            <strong id="clearanceVal">NOVICE</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">MISTAKES</span>
+            <strong id="mistakesVal">0 / 3</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TIME</span>
+            <strong id="timerVal">00:00</strong>
+          </div>
+          <button type="button" class="new-btn" id="newGameBtn">
+            NEW DOSSIER
+          </button>
+        </div>
+      </section>
+
+      <section class="play-area">
+        <div class="board-wrap">
+          <div class="board-frame-header" aria-hidden="true">
+            <span class="frame-code">X-FILE // 909</span>
+            <span class="frame-line"></span>
+            <span class="frame-clearance">EYES ONLY</span>
+          </div>
+
+          <div
+            class="sudoku-board"
+            id="sudokuBoard"
+            role="grid"
+            aria-label="9 by 9 anomaly grid"
+          ></div>
+
+          <div class="board-frame-footer" aria-hidden="true">
+            <span class="frame-tick"></span>
+            <span class="frame-coord">SECTOR 09 · GRID LOCK</span>
+            <span class="frame-tick"></span>
+          </div>
+
+          <div
+            class="overlay-card is-hidden"
+            id="statusOverlay"
+            role="dialog"
+            aria-live="polite"
+          >
+            <span class="overlay-badge" id="overlayBadge"
+              >FILE DECLASSIFIED</span
+            >
+            <h2 id="overlayTitle">TRUTH VERIFIED!</h2>
+            <p id="overlayText">Decoded in 00:00 with 0 anomalies.</p>
+            <button type="button" class="primary-btn" id="overlayActionBtn">
+              ▶ NEXT CASE
+            </button>
+          </div>
+        </div>
+
+        <aside class="controls-panel" aria-label="Keypad and field tools">
+          <div class="sigil-header">
+            <span class="sigil-eye" aria-hidden="true">📡</span>
+            <span class="sigil-caption">BASEMENT TAPE · TRUST NO ONE</span>
+          </div>
+
+          <div class="tools-row">
+            <button type="button" class="tool-btn" id="undoBtn">
+              <span class="tool-icon">↶</span>
+              <span>UNDO</span>
+            </button>
+            <button type="button" class="tool-btn" id="eraseBtn">
+              <span class="tool-icon">⌫</span>
+              <span>ERASE</span>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              id="notesBtn"
+              aria-pressed="false"
+            >
+              <span class="tool-icon">✎</span>
+              <span id="notesLabel">NOTES: OFF</span>
+            </button>
+            <button type="button" class="tool-btn" id="hintBtn">
+              <span class="tool-icon">◈</span>
+              <span id="hintLabel">REVEAL (3)</span>
+            </button>
+          </div>
+
+          <div class="numpad" id="numpad" aria-label="Number keypad">
+            <button type="button" class="num-btn" data-num="1">1</button>
+            <button type="button" class="num-btn" data-num="2">2</button>
+            <button type="button" class="num-btn" data-num="3">3</button>
+            <button type="button" class="num-btn" data-num="4">4</button>
+            <button type="button" class="num-btn" data-num="5">5</button>
+            <button type="button" class="num-btn" data-num="6">6</button>
+            <button type="button" class="num-btn" data-num="7">7</button>
+            <button type="button" class="num-btn" data-num="8">8</button>
+            <button type="button" class="num-btn" data-num="9">9</button>
+          </div>
+
+          <p class="key-hint">
+            Keys: <strong>1–9</strong> to enter, <strong>N</strong> for notes,
+            <strong>Backspace</strong> to erase, <strong>Arrows</strong> to scan
+            cells.
+          </p>
+        </aside>
+      </section>
+
+      <section class="dossier-footer" aria-label="Case file transmission">
+        <div class="dossier-meta">
+          <div class="dossier-tag">
+            <span class="dossier-pulse" aria-hidden="true">◉</span>
+            <span>CASE LOG // MISTAKE INTERCEPT</span>
+          </div>
+          <span class="dossier-stamp">CLASSIFIED // EYES ONLY</span>
+        </div>
+        <div class="archive-note" id="archiveStatusNote">
+          'You see a pattern emerging here, Scully?' — Fox Mulder (The X-Files)
+        </div>
+      </section>
+    </main>
+
+    <audio
+      id="bgmAudio"
+      src="./assets/woods-mystery.mp3"
+      loop
+      preload="metadata"
+    ></audio>
+    <script src="./game.js"></script>
+  </body>
+</html>
