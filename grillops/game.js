@@ -529,20 +529,20 @@ const I18N = {
 function loadSavedLanguage() {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    return saved && I18N[saved] ? saved : "ro"
+    return saved && I18N[saved] ? saved : "en"
   } catch {
-    return "ro"
+    return "en"
   }
 }
 let currentLanguage = loadSavedLanguage()
 function getStrings() {
-  return I18N[currentLanguage] || I18N.ro
+  return I18N[currentLanguage] || I18N.en
 }
 function getItemLabel(item) {
   return getStrings().items[item.kind] || item.label
 }
 function getDifficultyText(key) {
-  return getStrings().difficulties[key] || I18N.ro.difficulties[key]
+  return getStrings().difficulties[key] || I18N.en.difficulties[key]
 }
 function updatePauseButtonLabel() {
   const strings = getStrings()

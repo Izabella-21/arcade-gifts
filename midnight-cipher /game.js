@@ -1,54 +1,15 @@
 (() => {
+    const I18N = window.CIPHER_I18N || {}
+    let currentLang = "en"
+
+    function getPack() {
+        return I18N[currentLang] || I18N.en || {}
+    }
+
     const DIFFICULTY_CLUES = {
         easy: 42,
         medium: 34,
         hard: 27,
-    }
-
-    const CLEARANCE_LABELS = {
-        easy: "NOVICE",
-        medium: "INITIATE",
-        hard: "GRANDMASTER",
-    }
-
-    const CASE_DOSSIERS = {
-        easy: [
-            { code: "X-FILE // 909", subtitle: "FOREST ANOMALY · MISTY RIDGE" },
-            { code: "X-FILE // 412", subtitle: "PERIMETER TRACE · PINE GROVE" },
-            { code: "X-FILE // 774", subtitle: "LOW-BAND ECHO · NIGHT WATCH" },
-        ],
-        medium: [
-            { code: "X-FILE // 218", subtitle: "BASEMENT ARCHIVE · RED STRING" },
-            { code: "X-FILE // 605", subtitle: "REEL INTERCEPT · TAPED LOGS" },
-            { code: "X-FILE // 831", subtitle: "CIPHER LOCK · SUB-LEVEL 02" },
-        ],
-        hard: [
-            { code: "X-FILE // 001", subtitle: "RADAR ARRAY · STORM SECTOR" },
-            { code: "X-FILE // 999", subtitle: "BLACK SITE · SIGNAL JAMMED" },
-            { code: "X-FILE // 51-B", subtitle: "DEEP TELEMETRY · HIGH ALERT" },
-        ],
-    }
-
-    // Optional wallpaper paths per difficulty tier or mistake count.
-    // Drop matching images in ./assets/ (or leave missing to keep the X-Files/UFO backdrop).
-    const WALLPAPER_BY_MISTAKES = {
-        0: null,
-        1: null,
-        2: null,
-        3: null,
-    }
-
-    const WALLPAPER_BY_LEVEL = {
-        easy: "./assets/lvl1-woods.jpg",
-        medium: "./assets/lvl2-archive.jpg",
-        hard: "./assets/lvl3-radar.jpg",
-    }
-
-    const ARCHIVE_NOTES = {
-        0: "'You see a pattern emerging here, Scully?' — Fox Mulder (The X-Files)",
-        1: "'The truth is out there, but so are lies.' — Dana Scully (The X-Files)",
-        2: "'A lie, Mr. Mulder, is most convincingly hidden between two truths.' — Deep Throat (The X-Files)",
-        3: "'You just made the worst mistake of your life, Agent Mulder.' — Cmdr. Henderson (The X-Files)",
     }
 
     const boardEl = document.getElementById("sudokuBoard")
@@ -70,6 +31,7 @@
     const notesLabel = document.getElementById("notesLabel")
     const hintBtn = document.getElementById("hintBtn")
     const hintLabel = document.getElementById("hintLabel")
+    const langBtn = document.getElementById("langToggleBtn")
     const bgmAudio = document.getElementById("bgmAudio")
     const bgmBtn = document.getElementById("bgmToggleBtn")
     const sfxBtn = document.getElementById("sfxToggleBtn")
@@ -85,6 +47,7 @@
 
     let difficulty = "easy"
     let activeCaseIndex = 0
+    let lastEndState = null // null | "win" | "loss"
     let solution = []
     let grid = []
     let given = []
@@ -102,6 +65,12 @@
     let bgmTimer = null
     let bgmStep = 0
     let audioCtx = null
+
+    function getClearanceName(level) {
+        const pack = getPack()
+        const labels = pack.diffLabels || {}
+        return labels[level] || level.toUpperCase()
+    }
 
     function ensureAudio() {
         const AudioCtor = window.AudioContext || window.webkitAudioContext
@@ -171,15 +140,24 @@
         bgmTimer = null
     }
 
-    function setCipherBgm(play) {
-        bgmPlaying = play
-        stopSynthBgm()
-
+    function syncAudioButtons() {
+        const pack = getPack()
         if (bgmBtn) {
             bgmBtn.classList.toggle("is-playing", bgmPlaying)
             bgmBtn.setAttribute("aria-pressed", String(bgmPlaying))
-            bgmBtn.textContent = bgmPlaying ? "BGM: ON" : "BGM: OFF"
+            bgmBtn.textContent = bgmPlaying ? (pack.bgmOn || "BGM: ON") : (pack.bgmOff || "BGM: OFF")
         }
+        if (sfxBtn) {
+            sfxBtn.classList.toggle("is-on", sfxEnabled)
+            sfxBtn.setAttribute("aria-pressed", String(sfxEnabled))
+            sfxBtn.textContent = sfxEnabled ? (pack.sfxOn || "SFX: ON") : (pack.sfxOff || "SFX: OFF")
+        }
+    }
+
+    function setCipherBgm(play) {
+        bgmPlaying = play
+        stopSynthBgm()
+        syncAudioButtons()
 
         if (!bgmPlaying) {
             if (bgmAudio) {
@@ -205,7 +183,11 @@
     }
 
     function applyCaseDossier(level, rotate = false) {
-        const pool = CASE_DOSSIERS[level] || CASE_DOSSIERS.easy
+        const pack = getPack()
+        const dossiers = pack.dossiers || {}
+        const pool = dossiers[level] || dossiers.easy || [
+            { code: "X-FILE // 909", subtitle: "FOREST ANOMALY · MISTY RIDGE" },
+        ]
         if (rotate) {
             activeCaseIndex = (activeCaseIndex + 1) % pool.length
         } else {
@@ -214,18 +196,23 @@
         const entry = pool[activeCaseIndex]
 
         if (caseEyebrowEl) {
-            caseEyebrowEl.textContent = `🛸 ${entry.code} · ${entry.subtitle} · 👽`
+            const prefix = pack.eyebrowPrefix || "🛸"
+            const suffix = pack.eyebrowSuffix || "👽"
+            caseEyebrowEl.textContent = `${prefix} ${entry.code} · ${entry.subtitle} · ${suffix}`
         }
         if (frameCaseCodeEl) {
             frameCaseCodeEl.textContent = entry.code
         }
         if (dossierStampEl) {
             dossierStampEl.textContent =
-                level === "hard" ? "TOP SECRET // MAJESTIC" : "CLASSIFIED // EYES ONLY"
+                level === "hard"
+                    ? (pack.stampHard || "TOP SECRET // MAJESTIC")
+                    : (pack.stampNormal || "CLASSIFIED // EYES ONLY")
         }
     }
 
     function triggerSignalSpike() {
+        const pack = getPack()
         if (boardWrapEl) {
             boardWrapEl.classList.remove("is-signal-spike")
             void boardWrapEl.offsetWidth
@@ -241,33 +228,105 @@
         }
 
         if (caseLogTagEl) {
-            caseLogTagEl.textContent = "CASE LOG // ANOMALY SPIKE DETECTED"
+            caseLogTagEl.textContent = pack.logSpike || "CASE LOG // ANOMALY SPIKE DETECTED"
         }
     }
 
     /* Level & Mistake Theme Hooks */
     function syncThemeState() {
+        const pack = getPack()
         const clampedMistakes = Math.min(mistakes, 3)
         document.body.dataset.level = difficulty
         document.body.dataset.mistakes = String(clampedMistakes)
 
         if (clearanceEl) {
-            clearanceEl.textContent = CLEARANCE_LABELS[difficulty] || difficulty.toUpperCase()
+            clearanceEl.textContent = getClearanceName(difficulty)
         }
         if (archiveNoteEl) {
-            archiveNoteEl.textContent =
-                ARCHIVE_NOTES[clampedMistakes] || ARCHIVE_NOTES[0]
+            const quotes = pack.quotes || {}
+            archiveNoteEl.textContent = quotes[clampedMistakes] || quotes[0] || ""
         }
         if (caseLogTagEl && !gameOver && clampedMistakes === 0) {
-            caseLogTagEl.textContent = "CASE LOG // MISTAKE INTERCEPT"
+            caseLogTagEl.textContent = pack.logIntercept || "CASE LOG // MISTAKE INTERCEPT"
         }
+    }
 
-        const chosenWall =
-            WALLPAPER_BY_MISTAKES[clampedMistakes] || WALLPAPER_BY_LEVEL[difficulty]
-        if (archiveBackdrop) {
-            archiveBackdrop.style.backgroundImage = chosenWall
-                ? `url("${chosenWall}")`
-                : "none"
+    function applyStaticLanguage() {
+        const pack = getPack()
+        document.documentElement.lang = pack.htmlLang || "en"
+        if (pack.pageTitle) document.title = pack.pageTitle
+
+        const metaDesc = document.querySelector('meta[name="description"]')
+        if (metaDesc && pack.metaDesc) metaDesc.setAttribute("content", pack.metaDesc)
+
+        const backLink = document.getElementById("backLink")
+        const cartPill = document.getElementById("cartPill")
+        const gameTitle = document.getElementById("gameTitle")
+        const gameSubtitle = document.getElementById("gameSubtitle")
+        const hudBar = document.getElementById("hudBar")
+        const diffGroup = document.getElementById("difficultyGroup")
+        const clearanceLabel = document.getElementById("clearanceLabel")
+        const mistakesLabel = document.getElementById("mistakesLabel")
+        const timerLabel = document.getElementById("timerLabel")
+        const frameClearance = document.getElementById("frameClearance")
+        const frameCoord = document.getElementById("frameCoord")
+        const controlsPanel = document.getElementById("controlsPanel")
+        const sigilCaption = document.getElementById("sigilCaption")
+        const undoLabel = document.getElementById("undoLabel")
+        const eraseLabel = document.getElementById("eraseLabel")
+        const keyHint = document.getElementById("keyHint")
+        const dossierFooter = document.getElementById("dossierFooter")
+
+        if (backLink && pack.backLink) backLink.textContent = pack.backLink
+        if (cartPill && pack.cartPill) cartPill.textContent = pack.cartPill
+        if (langBtn) {
+            if (pack.langBtn) langBtn.textContent = pack.langBtn
+            if (pack.langTitle) langBtn.title = pack.langTitle
+            langBtn.setAttribute("aria-pressed", String(currentLang === "ro"))
+        }
+        if (gameTitle && pack.gameTitle) gameTitle.textContent = pack.gameTitle
+        if (gameSubtitle && pack.gameSubtitle) gameSubtitle.textContent = pack.gameSubtitle
+        if (hudBar && pack.hudAria) hudBar.setAttribute("aria-label", pack.hudAria)
+        if (diffGroup && pack.diffGroupAria) diffGroup.setAttribute("aria-label", pack.diffGroupAria)
+        if (clearanceLabel && pack.clearanceLabel) clearanceLabel.textContent = pack.clearanceLabel
+        if (mistakesLabel && pack.mistakesLabel) mistakesLabel.textContent = pack.mistakesLabel
+        if (timerLabel && pack.timerLabel) timerLabel.textContent = pack.timerLabel
+        if (newGameBtn && pack.newGameBtn) newGameBtn.textContent = pack.newGameBtn
+        if (frameClearance && pack.frameClearance) frameClearance.textContent = pack.frameClearance
+        if (boardEl && pack.boardAria) boardEl.setAttribute("aria-label", pack.boardAria)
+        if (frameCoord && pack.frameCoord) frameCoord.textContent = pack.frameCoord
+        if (controlsPanel && pack.controlsAria) controlsPanel.setAttribute("aria-label", pack.controlsAria)
+        if (sigilCaption && pack.sigilCaption) sigilCaption.textContent = pack.sigilCaption
+        if (undoLabel && pack.undoLabel) undoLabel.textContent = pack.undoLabel
+        if (eraseLabel && pack.eraseLabel) eraseLabel.textContent = pack.eraseLabel
+        if (numpadEl && pack.numpadAria) numpadEl.setAttribute("aria-label", pack.numpadAria)
+        if (keyHint && pack.keyHintHtml) keyHint.innerHTML = pack.keyHintHtml
+        if (dossierFooter && pack.footerAria) dossierFooter.setAttribute("aria-label", pack.footerAria)
+
+        diffBtns.forEach((btn) => {
+            const lvl = btn.dataset.diff
+            if (lvl) btn.textContent = getClearanceName(lvl)
+        })
+
+        syncAudioButtons()
+        applyCaseDossier(difficulty, false)
+        syncThemeState()
+        updateHud()
+
+        if (lastEndState === "win") {
+            showCaseSummary({
+                won: true,
+                elapsedText: formatTime(seconds),
+                mistakesCount: mistakes,
+                maxMistakes: 3,
+            })
+        } else if (lastEndState === "loss") {
+            showCaseSummary({
+                won: false,
+                elapsedText: formatTime(seconds),
+                mistakesCount: mistakes,
+                maxMistakes: 3,
+            })
         }
     }
 
@@ -418,6 +477,7 @@
         hintsLeft = 3
         seconds = 0
         gameOver = false
+        lastEndState = null
         selected = { r: 0, c: 0 }
 
         statusOverlay.classList.add("is-hidden")
@@ -431,18 +491,24 @@
     }
 
     function updateHud() {
+        const pack = getPack()
         mistakesEl.textContent = `${mistakes} / 3`
-        hintLabel.textContent = `REVEAL (${hintsLeft})`
+        hintLabel.textContent = `${pack.hintPrefix || "REVEAL"} (${hintsLeft})`
         notesBtn.classList.toggle("is-active", notesMode)
         notesBtn.setAttribute("aria-pressed", String(notesMode))
-        notesLabel.textContent = notesMode ? "NOTES: ON" : "NOTES: OFF"
+        notesLabel.textContent = notesMode
+            ? (pack.notesOn || "NOTES: ON")
+            : (pack.notesOff || "NOTES: OFF")
 
         const counts = Array(10).fill(0)
-        for (let r = 0; r < 9; r++) {
-            for (let c = 0; c < 9; c++) {
-                const val = grid[r][c]
-                if (val >= 1 && val <= 9 && val === solution[r][c]) {
-                    counts[val]++
+        if (Array.isArray(grid) && grid.length === 9 && Array.isArray(solution) && solution.length === 9) {
+            for (let r = 0; r < 9; r++) {
+                if (!Array.isArray(grid[r]) || !Array.isArray(solution[r])) continue
+                for (let c = 0; c < 9; c++) {
+                    const val = grid[r][c]
+                    if (val >= 1 && val <= 9 && val === solution[r][c]) {
+                        counts[val]++
+                    }
                 }
             }
         }
@@ -450,11 +516,15 @@
             const n = Number(btn.dataset.num)
             const isDone = counts[n] >= 9
             btn.classList.toggle("is-complete", isDone)
-            btn.setAttribute("aria-label", isDone ? `${n} verified on grid` : `Enter ${n}`)
+            const labelFn = isDone ? pack.digitVerified : pack.digitEnter
+            if (typeof labelFn === "function") {
+                btn.setAttribute("aria-label", labelFn(n))
+            }
         })
     }
 
     function renderBoard() {
+        if (!boardEl || !Array.isArray(grid) || grid.length !== 9 || !Array.isArray(solution) || solution.length !== 9) return
         boardEl.innerHTML = ""
         const selVal = grid[selected.r][selected.c]
         const selBoxR = Math.floor(selected.r / 3)
@@ -527,27 +597,53 @@
 
     function showCaseSummary({ won, elapsedText, mistakesCount, maxMistakes = 3 }) {
         if (!statusOverlay) return
+        const pack = getPack()
+        lastEndState = won ? "win" : "loss"
         statusOverlay.classList.remove("is-hidden")
         statusOverlay.classList.toggle("is-loss", !won)
 
         if (overlayBadge) {
-            overlayBadge.textContent = won ? "FILE DECLASSIFIED" : "COVER BLOWN"
+            overlayBadge.textContent = won
+                ? (pack.winBadge || "FILE DECLASSIFIED")
+                : (pack.lossBadge || "COVER BLOWN")
         }
         if (overlayTitle) {
-            overlayTitle.textContent = won ? "TRUTH VERIFIED!" : "FILE BURNED"
+            overlayTitle.textContent = won
+                ? (pack.winTitle || "TRUTH VERIFIED!")
+                : (pack.lossTitle || "FILE BURNED")
         }
         if (overlayText) {
-            overlayText.textContent = won
-                ? `Solved ${CLEARANCE_LABELS[difficulty]} in ${elapsedText} with ${mistakesCount} mistake${mistakesCount === 1 ? "" : "s"}. The truth is in the grid.`
-                : `${mistakesCount}/${maxMistakes} anomalies compromised the case file in ${elapsedText}. Open a fresh dossier to try again.`
+            if (won && typeof pack.winText === "function") {
+                const word = mistakesCount === 1
+                    ? (pack.mistakeSingular || "mistake")
+                    : (pack.mistakePlural || "mistakes")
+                overlayText.textContent = pack.winText({
+                    clearance: getClearanceName(difficulty),
+                    time: elapsedText,
+                    mistakes: mistakesCount,
+                    word,
+                })
+            } else if (!won && typeof pack.lossText === "function") {
+                overlayText.textContent = pack.lossText({
+                    mistakes: mistakesCount,
+                    maxMistakes,
+                    time: elapsedText,
+                })
+            } else {
+                overlayText.textContent = won
+                    ? `Solved ${getClearanceName(difficulty)} in ${elapsedText} with ${mistakesCount} mistakes.`
+                    : `${mistakesCount}/${maxMistakes} anomalies compromised the case file in ${elapsedText}.`
+            }
         }
         if (overlayActionBtn) {
-            overlayActionBtn.textContent = won ? "▶ NEXT CASE" : "↻ RETRY DOSSIER"
+            overlayActionBtn.textContent = won
+                ? (pack.nextCaseBtn || "▶ NEXT CASE")
+                : (pack.retryBtn || "↻ RETRY DOSSIER")
         }
         if (caseLogTagEl) {
             caseLogTagEl.textContent = won
-                ? "CASE LOG // TRANSMISSION VERIFIED"
-                : "CASE LOG // CONTAINMENT BREACHED"
+                ? (pack.logWin || "CASE LOG // TRANSMISSION VERIFIED")
+                : (pack.logLoss || "CASE LOG // CONTAINMENT BREACHED")
         }
     }
 
@@ -681,6 +777,13 @@
     }
 
     /* Event Bindings */
+    if (langBtn) {
+        langBtn.addEventListener("click", () => {
+            currentLang = currentLang === "en" ? "ro" : "en"
+            applyStaticLanguage()
+        })
+    }
+
     diffBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
             difficulty = btn.dataset.diff
@@ -724,9 +827,7 @@
 
     sfxBtn.addEventListener("click", () => {
         sfxEnabled = !sfxEnabled
-        sfxBtn.classList.toggle("is-on", sfxEnabled)
-        sfxBtn.setAttribute("aria-pressed", String(sfxEnabled))
-        sfxBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF"
+        syncAudioButtons()
         if (sfxEnabled) playRawTone(659.25, 0.07, "triangle", 0.024)
     })
 
@@ -764,4 +865,5 @@
     })
 
     startNewGame({ rotateCase: false })
+    applyStaticLanguage()
 })()

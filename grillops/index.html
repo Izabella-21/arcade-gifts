@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -35,13 +35,13 @@
           type="button"
           data-mute-toggle
           data-compact="true"
-          aria-label="Oprește sunetul"
+          aria-label="Mute"
           aria-pressed="false"
         >
           🔊
         </button>
         <button id="pauseButton" type="button" data-game-action="pause">
-          Pauză <span class="key-hint">(P)</span>
+          Pause <span class="key-hint">(P)</span>
         </button>
       </div>
       <canvas id="bgCanvas" width="1000" height="800"></canvas>
@@ -64,19 +64,19 @@
         >
           <button
             type="button"
-            class="lang-button is-active"
+            class="lang-button"
             data-lang="ro"
             aria-label="Română"
-            aria-pressed="true"
+            aria-pressed="false"
           >
             RO
           </button>
           <button
             type="button"
-            class="lang-button"
+            class="lang-button is-active"
             data-lang="en"
             aria-label="English"
-            aria-pressed="false"
+            aria-pressed="true"
           >
             EN
           </button>
@@ -85,11 +85,11 @@
           id="fullscreenButton"
           type="button"
           data-game-action="fullscreen"
-          aria-label="Deschide jocul pe tot ecranul"
+          aria-label="Full screen"
           data-i18n-aria-label="fullscreenAria"
         >
           <span aria-hidden="true">⛶</span>
-          <span data-i18n="fullscreenBtn">Ecran Complet</span>
+          <span data-i18n="fullscreenBtn">Full screen</span>
         </button>
         <div class="menu-title-wrap">
           <h1 id="menuTitle">GrillOps: Production Feast</h1>

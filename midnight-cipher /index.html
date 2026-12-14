@@ -23,9 +23,18 @@
 
     <main class="shell">
       <header class="topbar">
-        <a class="back-link" href="../">← ARCADE</a>
-        <div class="cart-pill">CART 03 · X-FILE // UFO</div>
+        <a class="back-link" href="../" id="backLink">← ARCADE</a>
+        <div class="cart-pill" id="cartPill">CART 03 · X-FILE // UFO</div>
         <div class="audio-controls">
+          <button
+            type="button"
+            class="bgm-btn"
+            id="langToggleBtn"
+            aria-pressed="false"
+            title="Switch language between English and Romanian"
+          >
+            EN / RO
+          </button>
           <button
             type="button"
             class="bgm-btn"
@@ -49,16 +58,21 @@
         <p class="eyebrow" id="caseEyebrow">
           🛸 CASE FILE #909 · THE TRUTH IS OUT THERE · 👽
         </p>
-        <h1>MIDNIGHT CIPHER</h1>
-        <p class="subtitle">
+        <h1 id="gameTitle">MIDNIGHT CIPHER</h1>
+        <p class="subtitle" id="gameSubtitle">
           Decode each 9×9 anomaly grid so every row, column, and 3×3 sector
           holds digits 1–9. Trust no one.
         </p>
       </section>
 
-      <section class="hud-bar" aria-label="Dossier controls and status">
+      <section
+        class="hud-bar"
+        id="hudBar"
+        aria-label="Dossier controls and status"
+      >
         <div
           class="difficulty-group"
+          id="difficultyGroup"
           role="group"
           aria-label="Case clearance level"
         >
@@ -75,15 +89,15 @@
 
         <div class="stats-group">
           <div class="stat-box">
-            <span class="stat-label">CLEARANCE</span>
+            <span class="stat-label" id="clearanceLabel">CLEARANCE</span>
             <strong id="clearanceVal">NOVICE</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">MISTAKES</span>
+            <span class="stat-label" id="mistakesLabel">MISTAKES</span>
             <strong id="mistakesVal">0 / 3</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">TIME</span>
+            <span class="stat-label" id="timerLabel">TIME</span>
             <strong id="timerVal">00:00</strong>
           </div>
           <button type="button" class="new-btn" id="newGameBtn">
@@ -97,7 +111,7 @@
           <div class="board-frame-header" aria-hidden="true">
             <span class="frame-code" id="frameCaseCode">X-FILE // 909</span>
             <span class="frame-line"></span>
-            <span class="frame-clearance">EYES ONLY</span>
+            <span class="frame-clearance" id="frameClearance">EYES ONLY</span>
           </div>
 
           <div
@@ -109,7 +123,9 @@
 
           <div class="board-frame-footer" aria-hidden="true">
             <span class="frame-tick"></span>
-            <span class="frame-coord">SECTOR 09 · GRID LOCK</span>
+            <span class="frame-coord" id="frameCoord"
+              >SECTOR 09 · GRID LOCK</span
+            >
             <span class="frame-tick"></span>
           </div>
 
@@ -130,20 +146,26 @@
           </div>
         </div>
 
-        <aside class="controls-panel" aria-label="Keypad and field tools">
+        <aside
+          class="controls-panel"
+          id="controlsPanel"
+          aria-label="Keypad and field tools"
+        >
           <div class="sigil-header">
             <span class="sigil-eye" aria-hidden="true">📡</span>
-            <span class="sigil-caption">BASEMENT TAPE · TRUST NO ONE</span>
+            <span class="sigil-caption" id="sigilCaption"
+              >BASEMENT TAPE · TRUST NO ONE</span
+            >
           </div>
 
           <div class="tools-row">
             <button type="button" class="tool-btn" id="undoBtn">
               <span class="tool-icon">↶</span>
-              <span>UNDO</span>
+              <span id="undoLabel">UNDO</span>
             </button>
             <button type="button" class="tool-btn" id="eraseBtn">
               <span class="tool-icon">⌫</span>
-              <span>ERASE</span>
+              <span id="eraseLabel">ERASE</span>
             </button>
             <button
               type="button"
@@ -172,7 +194,7 @@
             <button type="button" class="num-btn" data-num="9">9</button>
           </div>
 
-          <p class="key-hint">
+          <p class="key-hint" id="keyHint">
             Keys: <strong>1–9</strong> to enter, <strong>N</strong> for notes,
             <strong>Backspace</strong> to erase, <strong>Arrows</strong> to scan
             cells.
@@ -180,7 +202,11 @@
         </aside>
       </section>
 
-      <section class="dossier-footer" aria-label="Case file transmission">
+      <section
+        class="dossier-footer"
+        id="dossierFooter"
+        aria-label="Case file transmission"
+      >
         <div class="dossier-meta">
           <div class="dossier-tag">
             <span class="dossier-pulse" aria-hidden="true">◉</span>
@@ -202,6 +228,229 @@
       loop
       preload="metadata"
     ></audio>
+    <script>
+      window.CIPHER_I18N = {
+        en: {
+          htmlLang: "en",
+          pageTitle: "Midnight Cipher · Izabella’s Mini Arcade",
+          metaDesc:
+            "Midnight Cipher Sudoku in Izabella’s Mini Arcade. Solve classified 9x9 logic grids inside a 90s X-Files, UFO, and paranoid conspiracy dossier.",
+          backLink: "← ARCADE",
+          cartPill: "CART 03 · X-FILE // UFO",
+          langBtn: "EN / RO",
+          langTitle: "Switch language between English and Romanian",
+          bgmOff: "BGM: OFF",
+          bgmOn: "BGM: ON",
+          sfxOn: "SFX: ON",
+          sfxOff: "SFX: OFF",
+          gameTitle: "MIDNIGHT CIPHER",
+          gameSubtitle:
+            "Decode each 9×9 anomaly grid so every row, column, and 3×3 sector holds digits 1–9. Trust no one.",
+          hudAria: "Dossier controls and status",
+          diffGroupAria: "Case clearance level",
+          diffLabels: {
+            easy: "NOVICE",
+            medium: "INITIATE",
+            hard: "GRANDMASTER",
+          },
+          clearanceLabel: "CLEARANCE",
+          mistakesLabel: "MISTAKES",
+          timerLabel: "TIME",
+          newGameBtn: "NEW DOSSIER",
+          frameClearance: "EYES ONLY",
+          boardAria: "9 by 9 anomaly grid",
+          frameCoord: "SECTOR 09 · GRID LOCK",
+          controlsAria: "Keypad and field tools",
+          sigilCaption: "BASEMENT TAPE · TRUST NO ONE",
+          undoLabel: "UNDO",
+          eraseLabel: "ERASE",
+          notesOff: "NOTES: OFF",
+          notesOn: "NOTES: ON",
+          hintPrefix: "REVEAL",
+          numpadAria: "Number keypad",
+          keyHintHtml:
+            "Keys: <strong>1–9</strong> to enter, <strong>N</strong> for notes, <strong>Backspace</strong> to erase, <strong>Arrows</strong> to scan cells.",
+          footerAria: "Case file transmission",
+          logIntercept: "CASE LOG // MISTAKE INTERCEPT",
+          logSpike: "CASE LOG // ANOMALY SPIKE DETECTED",
+          logWin: "CASE LOG // TRANSMISSION VERIFIED",
+          logLoss: "CASE LOG // CONTAINMENT BREACHED",
+          stampNormal: "CLASSIFIED // EYES ONLY",
+          stampHard: "TOP SECRET // MAJESTIC",
+          eyebrowPrefix: "🛸",
+          eyebrowSuffix: "👽",
+          dossiers: {
+            easy: [
+              {
+                code: "X-FILE // 909",
+                subtitle: "FOREST ANOMALY · MISTY RIDGE",
+              },
+              {
+                code: "X-FILE // 412",
+                subtitle: "PERIMETER TRACE · PINE GROVE",
+              },
+              {
+                code: "X-FILE // 774",
+                subtitle: "LOW-BAND ECHO · NIGHT WATCH",
+              },
+            ],
+            medium: [
+              {
+                code: "X-FILE // 218",
+                subtitle: "BASEMENT ARCHIVE · RED STRING",
+              },
+              {
+                code: "X-FILE // 605",
+                subtitle: "REEL INTERCEPT · TAPED LOGS",
+              },
+              { code: "X-FILE // 831", subtitle: "CIPHER LOCK · SUB-LEVEL 02" },
+            ],
+            hard: [
+              { code: "X-FILE // 001", subtitle: "RADAR ARRAY · STORM SECTOR" },
+              { code: "X-FILE // 999", subtitle: "BLACK SITE · SIGNAL JAMMED" },
+              {
+                code: "X-FILE // 51-B",
+                subtitle: "DEEP TELEMETRY · HIGH ALERT",
+              },
+            ],
+          },
+          quotes: {
+            0: "'You see a pattern emerging here, Scully?' — Fox Mulder (The X-Files)",
+            1: "'The truth is out there, but so are lies.' — Dana Scully (The X-Files)",
+            2: "'A lie, Mr. Mulder, is most convincingly hidden between two truths.' — Deep Throat (The X-Files)",
+            3: "'You just made the worst mistake of your life, Agent Mulder.' — Cmdr. Henderson (The X-Files)",
+          },
+          winBadge: "FILE DECLASSIFIED",
+          winTitle: "TRUTH VERIFIED!",
+          winText: ({ clearance, time, mistakes, word }) =>
+            `Solved ${clearance} in ${time} with ${mistakes} ${word}. The truth is in the grid.`,
+          mistakeSingular: "mistake",
+          mistakePlural: "mistakes",
+          lossBadge: "COVER BLOWN",
+          lossTitle: "FILE BURNED",
+          lossText: ({ mistakes, maxMistakes, time }) =>
+            `${mistakes}/${maxMistakes} anomalies compromised the case file in ${time}. Open a fresh dossier to try again.`,
+          nextCaseBtn: "▶ NEXT CASE",
+          retryBtn: "↻ RETRY DOSSIER",
+          digitVerified: (n) => `${n} verified on grid`,
+          digitEnter: (n) => `Enter ${n}`,
+        },
+        ro: {
+          htmlLang: "ro",
+          pageTitle: "Midnight Cipher · Mini Arcada lui Izabella",
+          metaDesc:
+            "Sudoku Midnight Cipher în Mini Arcada lui Izabella. Dezleagă grile logice 9×9 într-un dosar secret cu OZN-uri și conspirații din anii ’90.",
+          backLink: "← ARCADĂ",
+          cartPill: "CASETĂ 03 · X-FILE // OZN",
+          langBtn: "RO / EN",
+          langTitle: "Schimbă limba între engleză și română",
+          bgmOff: "MUZICĂ: OFF",
+          bgmOn: "MUZICĂ: ON",
+          sfxOn: "EFECTE: ON",
+          sfxOff: "EFECTE: OFF",
+          gameTitle: "MIDNIGHT CIPHER",
+          gameSubtitle:
+            "Descifrează fiecare grilă 9×9 astfel încât fiecare rând, coloană și bloc 3×3 să conțină cifrele 1–9. Nu te încrede în nimeni.",
+          hudAria: "Controale dosar și stare",
+          diffGroupAria: "Nivel de acces al dosarului",
+          diffLabels: {
+            easy: "NOVICE",
+            medium: "INIȚIAT",
+            hard: "MARE MAESTRU",
+          },
+          clearanceLabel: "ACCES",
+          mistakesLabel: "GREȘELI",
+          timerLabel: "TIMP",
+          newGameBtn: "DOSAR NOU",
+          frameClearance: "STRICT SECRET",
+          boardAria: "Grilă de anomalii 9 pe 9",
+          frameCoord: "SECTOR 09 · BLOCARE GRILĂ",
+          controlsAria: "Tastatură numerică și unelte",
+          sigilCaption: "BANDA DIN SUBSOL · NU TE ÎNCREDE ÎN NIMENI",
+          undoLabel: "ANULEAZĂ",
+          eraseLabel: "ȘTERGE",
+          notesOff: "NOTE: OFF",
+          notesOn: "NOTE: ON",
+          hintPrefix: "REVELĂ",
+          numpadAria: "Tastatură cifre",
+          keyHintHtml:
+            "Taste: <strong>1–9</strong> pentru cifre, <strong>N</strong> pentru note, <strong>Backspace</strong> pentru ștergere, <strong>Săgeți</strong> pentru navigare.",
+          footerAria: "Transmisie dosar de caz",
+          logIntercept: "JURNAL CAZ // INTERCEPTARE EROARE",
+          logSpike: "JURNAL CAZ // VÂRF DE ANOMALIE DETECTAT",
+          logWin: "JURNAL CAZ // TRANSMISIE VERIFICATĂ",
+          logLoss: "JURNAL CAZ // IZOLARE COMPROMISĂ",
+          stampNormal: "CONFIDENȚIAL // STRICT SECRET",
+          stampHard: "TOP SECRET // MAJESTIC",
+          eyebrowPrefix: "🛸",
+          eyebrowSuffix: "👽",
+          dossiers: {
+            easy: [
+              {
+                code: "X-FILE // 909",
+                subtitle: "ANOMALIE ÎN PĂDURE · CREASTA CEȚII",
+              },
+              {
+                code: "X-FILE // 412",
+                subtitle: "URMĂ PERIMETRALĂ · DUMBRAVA DE PINI",
+              },
+              {
+                code: "X-FILE // 774",
+                subtitle: "ECOU BANDĂ JOASĂ · GARDĂ DE NOAPTE",
+              },
+            ],
+            medium: [
+              {
+                code: "X-FILE // 218",
+                subtitle: "ARHIVA DIN SUBSOL · FIRUL ROȘU",
+              },
+              {
+                code: "X-FILE // 605",
+                subtitle: "INTERCEPTARE ROLĂ · ÎNREGISTRĂRI",
+              },
+              {
+                code: "X-FILE // 831",
+                subtitle: "LACĂT CIFRU · SUBNIVELUL 02",
+              },
+            ],
+            hard: [
+              {
+                code: "X-FILE // 001",
+                subtitle: "REȚEA RADAR · SECTOR FURTUNĂ",
+              },
+              {
+                code: "X-FILE // 999",
+                subtitle: "BAZĂ SECRETĂ · SEMNAL BRUIAT",
+              },
+              {
+                code: "X-FILE // 51-B",
+                subtitle: "TELEMETRIE ADÂNCĂ · ALERTĂ MAXIMĂ",
+              },
+            ],
+          },
+          quotes: {
+            0: "„Vezi un tipar aici, Scully?” — Fox Mulder (Dosarele X)",
+            1: "„Adevărul este acolo, dar la fel și minciunile.” — Dana Scully (Dosarele X)",
+            2: "„O minciună, domnule Mulder, este ascunsă cel mai convingător între două adevăruri.” — Deep Throat (Dosarele X)",
+            3: "„Tocmai ai făcut cea mai mare greșeală din viața ta, agent Mulder.” — Cmdr. Henderson (Dosarele X)",
+          },
+          winBadge: "DOSAR DECLASIFICAT",
+          winTitle: "ADEVĂR VERIFICAT!",
+          winText: ({ clearance, time, mistakes, word }) =>
+            `Ai rezolvat nivelul ${clearance} în ${time} cu ${mistakes} ${word}. Adevărul este în grilă.`,
+          mistakeSingular: "greșeală",
+          mistakePlural: "greșeli",
+          lossBadge: "ACOPERIRE COMPROMISĂ",
+          lossTitle: "DOSAR ARS",
+          lossText: ({ mistakes, maxMistakes, time }) =>
+            `${mistakes}/${maxMistakes} anomalii au compromis dosarul în ${time}. Deschide un dosar nou pentru a încerca din nou.`,
+          nextCaseBtn: "▶ CAZUL URMĂTOR",
+          retryBtn: "↻ REÎNCEARCĂ DOSARUL",
+          digitVerified: (n) => `${n} verificat pe grilă`,
+          digitEnter: (n) => `Introdu ${n}`,
+        },
+      };
+    </script>
     <script src="./game_theme_addons.js"></script>
     <script src="./game.js"></script>
   </body>
