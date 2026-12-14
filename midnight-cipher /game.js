@@ -11,6 +11,24 @@
         hard: "GRANDMASTER",
     }
 
+    const CASE_DOSSIERS = {
+        easy: [
+            { code: "X-FILE // 909", subtitle: "FOREST ANOMALY · MISTY RIDGE" },
+            { code: "X-FILE // 412", subtitle: "PERIMETER TRACE · PINE GROVE" },
+            { code: "X-FILE // 774", subtitle: "LOW-BAND ECHO · NIGHT WATCH" },
+        ],
+        medium: [
+            { code: "X-FILE // 218", subtitle: "BASEMENT ARCHIVE · RED STRING" },
+            { code: "X-FILE // 605", subtitle: "REEL INTERCEPT · TAPED LOGS" },
+            { code: "X-FILE // 831", subtitle: "CIPHER LOCK · SUB-LEVEL 02" },
+        ],
+        hard: [
+            { code: "X-FILE // 001", subtitle: "RADAR ARRAY · STORM SECTOR" },
+            { code: "X-FILE // 999", subtitle: "BLACK SITE · SIGNAL JAMMED" },
+            { code: "X-FILE // 51-B", subtitle: "DEEP TELEMETRY · HIGH ALERT" },
+        ],
+    }
+
     // Optional wallpaper paths per difficulty tier or mistake count.
     // Drop matching images in ./assets/ (or leave missing to keep the X-Files/UFO backdrop).
     const WALLPAPER_BY_MISTAKES = {
@@ -39,6 +57,12 @@
     const mistakesEl = document.getElementById("mistakesVal")
     const timerEl = document.getElementById("timerVal")
     const archiveNoteEl = document.getElementById("archiveStatusNote")
+    const caseEyebrowEl = document.getElementById("caseEyebrow")
+    const frameCaseCodeEl = document.getElementById("frameCaseCode")
+    const caseLogTagEl = document.getElementById("caseLogTag")
+    const dossierStampEl = document.getElementById("dossierStamp")
+    const boardWrapEl = document.querySelector(".board-wrap")
+    const dossierFooterEl = document.querySelector(".dossier-footer")
     const newGameBtn = document.getElementById("newGameBtn")
     const undoBtn = document.getElementById("undoBtn")
     const eraseBtn = document.getElementById("eraseBtn")
@@ -60,6 +84,7 @@
     const overlayActionBtn = document.getElementById("overlayActionBtn")
 
     let difficulty = "easy"
+    let activeCaseIndex = 0
     let solution = []
     let grid = []
     let given = []
@@ -179,6 +204,47 @@
         }
     }
 
+    function applyCaseDossier(level, rotate = false) {
+        const pool = CASE_DOSSIERS[level] || CASE_DOSSIERS.easy
+        if (rotate) {
+            activeCaseIndex = (activeCaseIndex + 1) % pool.length
+        } else {
+            activeCaseIndex = activeCaseIndex % pool.length
+        }
+        const entry = pool[activeCaseIndex]
+
+        if (caseEyebrowEl) {
+            caseEyebrowEl.textContent = `🛸 ${entry.code} · ${entry.subtitle} · 👽`
+        }
+        if (frameCaseCodeEl) {
+            frameCaseCodeEl.textContent = entry.code
+        }
+        if (dossierStampEl) {
+            dossierStampEl.textContent =
+                level === "hard" ? "TOP SECRET // MAJESTIC" : "CLASSIFIED // EYES ONLY"
+        }
+    }
+
+    function triggerSignalSpike() {
+        if (boardWrapEl) {
+            boardWrapEl.classList.remove("is-signal-spike")
+            void boardWrapEl.offsetWidth
+            boardWrapEl.classList.add("is-signal-spike")
+            setTimeout(() => boardWrapEl.classList.remove("is-signal-spike"), 580)
+        }
+
+        if (dossierFooterEl) {
+            dossierFooterEl.classList.remove("is-signal-spike")
+            void dossierFooterEl.offsetWidth
+            dossierFooterEl.classList.add("is-signal-spike")
+            setTimeout(() => dossierFooterEl.classList.remove("is-signal-spike"), 300)
+        }
+
+        if (caseLogTagEl) {
+            caseLogTagEl.textContent = "CASE LOG // ANOMALY SPIKE DETECTED"
+        }
+    }
+
     /* Level & Mistake Theme Hooks */
     function syncThemeState() {
         const clampedMistakes = Math.min(mistakes, 3)
@@ -191,6 +257,9 @@
         if (archiveNoteEl) {
             archiveNoteEl.textContent =
                 ARCHIVE_NOTES[clampedMistakes] || ARCHIVE_NOTES[0]
+        }
+        if (caseLogTagEl && !gameOver && clampedMistakes === 0) {
+            caseLogTagEl.textContent = "CASE LOG // MISTAKE INTERCEPT"
         }
 
         const chosenWall =
@@ -336,7 +405,7 @@
         if (history.length > 60) history.shift()
     }
 
-    function startNewGame() {
+    function startNewGame({ rotateCase = false } = {}) {
         const { solved, puzzle } = generatePuzzle(DIFFICULTY_CLUES[difficulty])
         solution = solved
         grid = puzzle.map((row) => row.slice())
@@ -354,6 +423,7 @@
         statusOverlay.classList.add("is-hidden")
         statusOverlay.classList.remove("is-loss")
         timerEl.textContent = "00:00"
+        applyCaseDossier(difficulty, rotateCase)
         syncThemeState()
         updateHud()
         renderBoard()
@@ -378,7 +448,9 @@
         }
         numBtns.forEach((btn) => {
             const n = Number(btn.dataset.num)
-            btn.classList.toggle("is-complete", counts[n] >= 9)
+            const isDone = counts[n] >= 9
+            btn.classList.toggle("is-complete", isDone)
+            btn.setAttribute("aria-label", isDone ? `${n} verified on grid` : `Enter ${n}`)
         })
     }
 
@@ -453,15 +525,42 @@
         }
     }
 
+    function showCaseSummary({ won, elapsedText, mistakesCount, maxMistakes = 3 }) {
+        if (!statusOverlay) return
+        statusOverlay.classList.remove("is-hidden")
+        statusOverlay.classList.toggle("is-loss", !won)
+
+        if (overlayBadge) {
+            overlayBadge.textContent = won ? "FILE DECLASSIFIED" : "COVER BLOWN"
+        }
+        if (overlayTitle) {
+            overlayTitle.textContent = won ? "TRUTH VERIFIED!" : "FILE BURNED"
+        }
+        if (overlayText) {
+            overlayText.textContent = won
+                ? `Solved ${CLEARANCE_LABELS[difficulty]} in ${elapsedText} with ${mistakesCount} mistake${mistakesCount === 1 ? "" : "s"}. The truth is in the grid.`
+                : `${mistakesCount}/${maxMistakes} anomalies compromised the case file in ${elapsedText}. Open a fresh dossier to try again.`
+        }
+        if (overlayActionBtn) {
+            overlayActionBtn.textContent = won ? "▶ NEXT CASE" : "↻ RETRY DOSSIER"
+        }
+        if (caseLogTagEl) {
+            caseLogTagEl.textContent = won
+                ? "CASE LOG // TRANSMISSION VERIFIED"
+                : "CASE LOG // CONTAINMENT BREACHED"
+        }
+    }
+
     function checkEndState() {
         if (mistakes >= 3) {
             gameOver = true
             clearInterval(timerId)
-            overlayBadge.textContent = "COVER BLOWN"
-            overlayTitle.textContent = "FILE BURNED"
-            overlayText.textContent = "Three anomalies compromised the case file. Open a fresh dossier to try again."
-            statusOverlay.classList.add("is-loss")
-            statusOverlay.classList.remove("is-hidden")
+            showCaseSummary({
+                won: false,
+                elapsedText: formatTime(seconds),
+                mistakesCount: mistakes,
+                maxMistakes: 3,
+            })
             playSfx(146.83, 0.32, "sawtooth", 0.03)
             return
         }
@@ -474,11 +573,12 @@
 
         gameOver = true
         clearInterval(timerId)
-        overlayBadge.textContent = "FILE DECLASSIFIED"
-        overlayTitle.textContent = "TRUTH VERIFIED!"
-        overlayText.textContent = `Solved ${CLEARANCE_LABELS[difficulty]} in ${formatTime(seconds)} with ${mistakes} mistake${mistakes === 1 ? "" : "s"}. The truth is in the grid.`
-        statusOverlay.classList.remove("is-loss")
-        statusOverlay.classList.remove("is-hidden")
+        showCaseSummary({
+            won: true,
+            elapsedText: formatTime(seconds),
+            mistakesCount: mistakes,
+            maxMistakes: 3,
+        })
         playWinFanfare()
     }
 
@@ -514,6 +614,7 @@
         } else {
             mistakes += 1
             syncThemeState()
+            triggerSignalSpike()
             playSfx(174.61, 0.18, "sawtooth", 0.03)
         }
 
@@ -585,7 +686,7 @@
             difficulty = btn.dataset.diff
             diffBtns.forEach((b) => b.classList.toggle("is-active", b === btn))
             playSfx(523.25, 0.06, "triangle", 0.024)
-            startNewGame()
+            startNewGame({ rotateCase: false })
         })
     })
 
@@ -597,12 +698,12 @@
 
     newGameBtn.addEventListener("click", () => {
         playSfx(523.25, 0.07, "triangle", 0.024)
-        startNewGame()
+        startNewGame({ rotateCase: true })
     })
 
     overlayActionBtn.addEventListener("click", () => {
         playSfx(523.25, 0.07, "triangle", 0.024)
-        startNewGame()
+        startNewGame({ rotateCase: true })
     })
 
     undoBtn.addEventListener("click", handleUndo)
@@ -662,5 +763,5 @@
         }
     })
 
-    startNewGame()
+    startNewGame({ rotateCase: false })
 })()

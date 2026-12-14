@@ -46,7 +46,9 @@
       </header>
 
       <section class="title-block">
-        <p class="eyebrow">🛸 CASE FILE #909 · THE TRUTH IS OUT THERE · 👽</p>
+        <p class="eyebrow" id="caseEyebrow">
+          🛸 CASE FILE #909 · THE TRUTH IS OUT THERE · 👽
+        </p>
         <h1>MIDNIGHT CIPHER</h1>
         <p class="subtitle">
           Decode each 9×9 anomaly grid so every row, column, and 3×3 sector
@@ -93,7 +95,7 @@
       <section class="play-area">
         <div class="board-wrap">
           <div class="board-frame-header" aria-hidden="true">
-            <span class="frame-code">X-FILE // 909</span>
+            <span class="frame-code" id="frameCaseCode">X-FILE // 909</span>
             <span class="frame-line"></span>
             <span class="frame-clearance">EYES ONLY</span>
           </div>
@@ -182,9 +184,11 @@
         <div class="dossier-meta">
           <div class="dossier-tag">
             <span class="dossier-pulse" aria-hidden="true">◉</span>
-            <span>CASE LOG // MISTAKE INTERCEPT</span>
+            <span id="caseLogTag">CASE LOG // MISTAKE INTERCEPT</span>
           </div>
-          <span class="dossier-stamp">CLASSIFIED // EYES ONLY</span>
+          <span class="dossier-stamp" id="dossierStamp"
+            >CLASSIFIED // EYES ONLY</span
+          >
         </div>
         <div class="archive-note" id="archiveStatusNote">
           'You see a pattern emerging here, Scully?' — Fox Mulder (The X-Files)
@@ -198,6 +202,7 @@
       loop
       preload="metadata"
     ></audio>
+    <script src="./game_theme_addons.js"></script>
     <script src="./game.js"></script>
   </body>
 </html>

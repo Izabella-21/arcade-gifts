@@ -991,6 +991,68 @@ body[data-mistakes="3"] .archive-note {
   }
 }
 
+
+/* Signal Spike & Anomaly Pulse on Mistakes */
+@keyframes signalSpike {
+  0% {
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.68),
+      0 0 0 0 rgba(225, 29, 72, 0.72),
+      inset 0 0 24px rgba(225, 29, 72, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.68),
+      0 0 0 6px rgba(225, 29, 72, 0.25),
+      inset 0 0 32px rgba(225, 29, 72, 0.42);
+  }
+  100% {
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.68),
+      0 0 0 0 rgba(225, 29, 72, 0),
+      inset 0 1px 0 rgba(167, 243, 208, 0.16);
+  }
+}
+
+.board-wrap.is-signal-spike {
+  border-color: rgba(225, 29, 72, 0.85);
+  animation: signalSpike 0.55s ease-out;
+}
+
+.dossier-footer.is-signal-spike {
+  border-color: rgba(225, 29, 72, 0.85);
+  transform: translateX(2px);
+}
+
+/* Crisp Verified / Declassified State for Completed Digits (1-9) */
+.num-btn.is-complete {
+  opacity: 0.58;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: var(--brass-bright);
+  box-shadow: 0 2px 0 rgba(6, 95, 70, 0.8);
+}
+
+.num-btn.is-complete::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--emerald);
+  line-height: 1;
+}
+
+@media (max-width: 900px) {
+  .num-btn.is-complete::after {
+    top: 2px;
+    right: 3px;
+    font-size: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
