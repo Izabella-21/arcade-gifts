@@ -147,6 +147,7 @@ let selectedDifficultyKey = "normal"
 const LANGUAGE_STORAGE_KEY = "farmaciaDianaLanguage"
 const I18N = {
   ro: {
+    gameTitle: "Farmacia Diana",
     langPickerAria: "Alege limba",
     fullscreenBtn: "Ecran Complet",
     fullscreenAria: "Deschide jocul pe tot ecranul",
@@ -317,6 +318,7 @@ const I18N = {
     },
   },
   en: {
+    gameTitle: "Apothecary Rush",
     langPickerAria: "Choose language",
     fullscreenBtn: "Fullscreen",
     fullscreenAria: "Open game in fullscreen",
@@ -3792,4 +3794,4 @@ document.addEventListener("click", (event) => {
       showMenu()
       break
   }
-});
+})
