@@ -46,51 +46,30 @@
       </div>
       <canvas id="bgCanvas" width="1000" height="800"></canvas>
       <canvas id="canvas" width="1000" height="800" class="hidden"></canvas>
+      <div id="titleScreen" class="overlay">
+        <div class="top-controls-bar">
+          <div id="languagePicker" role="group" aria-label="Choose language">
+            <button type="button" class="lang-button" data-lang="ro">RO</button>
+            <button type="button" class="lang-button is-active" data-lang="en">
+              EN
+            </button>
+          </div>
 
-      <!-- Title Screen -->
-      <div
-        class="overlay"
-        id="titleScreen"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="menuTitle"
-      >
-        <div
-          id="languagePicker"
-          class="language-picker"
-          role="group"
-          aria-label="Alege limba"
-          data-i18n-aria-label="langPickerAria"
-        >
-          <button
-            type="button"
-            class="lang-button is-active"
-            data-lang="ro"
-            aria-label="Română"
-            aria-pressed="true"
-          >
-            RO
+          <button type="button" class="arcade-return-btn" data-arcade-return>
+            <span aria-hidden="true">←</span>
+            <span>Arcade</span>
           </button>
+
           <button
+            id="fullscreenButton"
             type="button"
-            class="lang-button"
-            data-lang="en"
-            aria-label="English"
-            aria-pressed="false"
+            data-game-action="fullscreen"
           >
-            EN
+            <span aria-hidden="true">⛶</span>
+            <span>Fullscreen</span>
           </button>
         </div>
-        <button
-          id="fullscreenButton"
-          type="button"
-          data-game-action="fullscreen"
-          aria-label="Deschide jocul pe tot ecranul"
-          data-i18n-aria-label="fullscreenAria"
-        >
-          <span aria-hidden="true">⛶</span>
-          <span data-i18n="fullscreenBtn">Ecran Complet</span>
-        </button>
+
         <div class="menu-title-wrap">
           <h1 id="menuTitle" data-i18n="gameTitle">Apothecary Rush</h1>
         </div>
@@ -901,29 +880,32 @@
         aria-modal="true"
         aria-labelledby="pauseTitle"
       >
-        <h1 id="pauseTitle" data-i18n="pauseTitle">Tura e în pauză</h1>
-        <p class="subtitle" data-i18n="pauseSubtitle">
-          Trage aer în piept. Rețetele mai pot aștepta un minut.
-        </p>
-        <div class="menu-actions">
-          <button
-            id="resumeButton"
-            data-game-action="pause"
-            data-i18n="resumeShift"
-          >
-            Reia tura
-          </button>
-          <button
-            class="secondary-button"
-            data-game-action="menu"
-            data-i18n="mainMenu"
-          >
-            Meniu principal
-          </button>
+        <div class="pause-panel parchment-card">
+          <h1 id="pauseTitle" data-i18n="pauseTitle">Tura e în pauză</h1>
+          <p class="subtitle" data-i18n="pauseSubtitle">
+            Trage aer în piept. Rețetele mai pot aștepta un minut.
+          </p>
+          <div class="menu-actions">
+            <button
+              id="resumeButton"
+              class="cta-button"
+              data-game-action="pause"
+              data-i18n="resumeShift"
+            >
+              Reia tura
+            </button>
+            <button
+              class="secondary-button"
+              data-game-action="menu"
+              data-i18n="mainMenu"
+            >
+              Meniu principal
+            </button>
+          </div>
+          <p class="hint" data-i18n="pauseHint">
+            Apasă P sau Esc pentru a continua.
+          </p>
         </div>
-        <p class="hint" data-i18n="pauseHint">
-          Apasă P sau Esc pentru a continua.
-        </p>
       </div>
 
       <!-- Game Over -->
@@ -965,7 +947,7 @@
         </div>
       </div>
     </div>
-
+    <script src="../arcade-nav.js" defer></script>
     <script src="game.js" defer></script>
   </body>
 </html>

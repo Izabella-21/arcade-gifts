@@ -1041,14 +1041,8 @@ function playGameOverSound() {
   )
 }
 
-function primeAudioContext() {
-  getAudioContext()
-}
 function ensureAudioUnlocked() {
-  const ctx = getAudioContext()
-  if (ctx && ctx.state === "suspended") {
-    ctx.resume().catch(() => { })
-  }
+  getAudioContext()
 }
 
 function primeAudioContext() {
@@ -1611,7 +1605,7 @@ const SHAPES = {
     p.closePath()
     return p
   },
-  vinFiert: (r) => SHAPES.bere(r),
+
   serverOutage: (r) => {
     const s = r / 26
     const p = new Path2D()
@@ -1835,14 +1829,12 @@ const OBJECT_SIZES = {
   chocolateCake: 38,
   prodBug: 36,
   serverOutage: 38,
-  bere: 34,
   sarmale: 40,
   bere: 35,
   frigarui: 38,
   vinFiert: 34,
   palinca: 35,
   prodHotfix: 40,
-  bere: 33,
 }
 
 const NIGHT_DROP_PRIORITY = ["prodHotfix", "palinca", "frigarui"]
@@ -2119,7 +2111,7 @@ function collectBurst(x, y, color) {
   const count = window.innerWidth <= 768 ? 4 : 8
   for (let i = 0; i < count; i++) {
     const p = document.createElement("div")
-    const angle = (i / 8) * Math.PI * 2
+    const angle = (i / count) * Math.PI * 2
     const dist = 30 + Math.random() * 30
     p.style.cssText = `
                 position:absolute; left:${x}px; top:${y}px;
@@ -2400,7 +2392,7 @@ function updateDifficultyMenu(difficultyKey) {
   const nextImg = BG_IMAGE_CACHE?.[bgKey]
 
   if (menuEl && nextImg && nextImg.src) {
-    menuEl.style.backgroundImage = `url("${nextImg.src}")`
+    applyMenuBackground(nextImg)
   }
 }
 document
@@ -3007,7 +2999,6 @@ function drawItemLabels() {
       o.kind === "espresso" ||
       o.kind === "vinFiert" ||
       o.kind === "palinca" ||
-      o.kind === "bere" ||
       o.kind === "chocolateCake" ||
       o.kind === "greenPipeline" ||
       o.kind === "prodHotfix"

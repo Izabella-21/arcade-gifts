@@ -48,52 +48,29 @@
       <canvas id="canvas" width="1000" height="800" class="hidden"></canvas>
 
       <!-- Title Screen -->
-      <div
-        class="overlay"
-        id="titleScreen"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="menuTitle"
-      >
-        <div
-          id="languagePicker"
-          class="language-picker"
-          role="group"
-          aria-label="Alege limba"
-          data-i18n-aria-label="langPickerAria"
-        >
-          <button
-            type="button"
-            class="lang-button"
-            data-lang="ro"
-            aria-label="Română"
-            aria-pressed="false"
-          >
-            RO
-          </button>
-          <button
-            type="button"
-            class="lang-button is-active"
-            data-lang="en"
-            aria-label="English"
-            aria-pressed="true"
-          >
-            EN
-          </button>
-        </div>
-        <button
-          id="fullscreenButton"
-          type="button"
-          data-game-action="fullscreen"
-          aria-label="Full screen"
-          data-i18n-aria-label="fullscreenAria"
-        >
-          <span aria-hidden="true">⛶</span>
-          <span data-i18n="fullscreenBtn">Full screen</span>
-        </button>
+    <div id="titleScreen" class="overlay">
+  <div class="top-controls-bar">
+    <div id="languagePicker" role="group" aria-label="Choose language">
+      <button type="button" class="lang-button" data-lang="ro">RO</button>
+      <button type="button" class="lang-button is-active" data-lang="en">EN</button>
+    </div>
+
+    <button type="button" class="arcade-return-btn" data-arcade-return>
+      <span aria-hidden="true">←</span>
+      <span>Arcade</span>
+    </button>
+
+    <button id="fullscreenButton" type="button" data-game-action="fullscreen">
+      <span aria-hidden="true">⛶</span>
+      <span>Fullscreen</span>
+    </button>
+  </div>
+
+
         <div class="menu-title-wrap">
           <h1 id="menuTitle">GrillOps: Production Feast</h1>
         </div>
+
         <div class="menu-layout">
           <section
             class="menu-main-column"
@@ -335,7 +312,6 @@
                         </linearGradient>
                       </defs>
 
-                      <!-- Back row of golden fries with subtle ridge highlights -->
                       <rect
                         x="7.2"
                         y="3.2"
@@ -381,7 +357,6 @@
                         fill="url(#fryStickWarm)"
                       />
 
-                      <!-- Subtle crispy edge highlights along fries -->
                       <line
                         x1="12.0"
                         y1="2.8"
@@ -403,12 +378,10 @@
                         opacity="0.7"
                       />
 
-                      <!-- Tapered golden-amber fry carton -->
                       <path
                         d="M7.2 8.4h17.6l-1.7 8.8H8.9l-1.7-8.8z"
                         fill="url(#fryBoxGrad)"
                       />
-                      <!-- Top rim & inner shadow of the carton -->
                       <path
                         d="M7.2 8.4h17.6l-0.4 1.6H7.6l-0.4-1.6z"
                         fill="#78350f"
@@ -419,7 +392,6 @@
                         fill="#fef08a"
                         opacity="0.32"
                       />
-                      <!-- Soft emblem highlight on carton -->
                       <ellipse
                         cx="16.0"
                         cy="13.2"
@@ -636,7 +608,6 @@
                         </linearGradient>
                       </defs>
 
-                      <!-- Outer creamy fat cap -->
                       <path
                         d="M5.2 5.4C8.4 2.5 14.5 2.2 19.6 4.4c3.9 1.7 5.8 5.2 5.2 9.4-.6 4.2-3.8 7.5-8.4 8.2-4.8.7-10.3-1.1-12.7-4.8-2.2-3.4-1.3-8.8 1.5-11.8z"
                         fill="url(#ceafaFatGrad)"
@@ -645,7 +616,6 @@
                         stroke-linejoin="round"
                       />
 
-                      <!-- Plump red/coral lean meat body -->
                       <path
                         d="M7.1 7.2c2.6-2.1 7.6-2.3 11.7-.5 2.8 1.2 4.1 3.8 3.6 7-.5 3.1-2.9 5.5-6.4 6-3.7.5-7.8-.9-9.6-3.7-1.6-2.5-1-6.5.7-8.8z"
                         fill="url(#ceafaMeatGrad)"
@@ -653,7 +623,6 @@
                         stroke-width="1.1"
                       />
 
-                      <!-- White marbling streaks -->
                       <path
                         d="M8.8 10.6c2.4-1.2 4.9.6 7.6-.5 1.5-.6 2.7-.3 3.6.5"
                         fill="none"
@@ -671,7 +640,6 @@
                         opacity="0.72"
                       />
 
-                      <!-- Glossy highlight on upper fat/meat -->
                       <ellipse
                         cx="11.2"
                         cy="6.3"
@@ -821,25 +789,18 @@
                         </linearGradient>
                       </defs>
 
-                      <!-- Bottom cocoa sponge slice -->
                       <path
                         d="M3 18.5L19.5 11.5L21 18.5H3z"
                         fill="url(#cakeBaseGrad)"
                       />
-
-                      <!-- Middle cream / caramel filling layer -->
                       <path
                         d="M5.2 15.6L19.9 10.6L20.3 12.2L4.2 17.2z"
                         fill="url(#cakeCreamGrad)"
                       />
-
-                      <!-- Rich chocolate frosting layer & smooth drip -->
                       <path
                         d="M3 15.2L19.2 8.2L21 10.5L16.2 12.5V14.7C16.2 15.3 15.2 15.3 15.2 14.7V13L4.4 17.3z"
                         fill="url(#cakeFrostingGrad)"
                       />
-
-                      <!-- Soft warm highlight along the top frosting edge -->
                       <path
                         d="M5.5 14.5L18.6 8.8"
                         fill="none"
@@ -864,7 +825,6 @@
                     id="powerUpLegendIcon"
                     aria-hidden="true"
                   >
-                    <!-- Bere: Golden amber pint with frothy white foam -->
                     <svg class="espresso-svg" viewBox="0 0 24 24">
                       <path
                         d="M4 8h13v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"
@@ -942,8 +902,6 @@
                         opacity="0.65"
                       />
                     </svg>
-
-                    <!-- Craft Beer: Golden amber pint mug with frothy white foam -->
                     <svg class="wine-svg" viewBox="0 0 24 24">
                       <defs>
                         <linearGradient
@@ -1208,7 +1166,8 @@
         </div>
       </div>
     </div>
-
+<script src="../arcade-nav.js" defer></script>
+</html>
     <script src="game.js" defer></script>
   </body>
 </html>

@@ -23,7 +23,26 @@
 
     <main class="shell">
       <header class="topbar">
-        <a class="back-link" href="../" id="backLink">← ARCADE</a>
+        <div class="top-left-controls">
+          <button
+            type="button"
+            class="arcade-return-btn"
+            data-arcade-return
+            aria-label="Return to Mini Arcade"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Arcade</span>
+          </button>
+          <div
+            id="languagePicker"
+            class="language-picker"
+            role="group"
+            aria-label="Alege limba"
+            data-i18n-aria-label="langPickerAria"
+          >
+            <!-- existing RO / EN buttons -->
+          </div>
+        </div>
         <div class="audio-controls">
           <button
             type="button"
@@ -445,6 +464,7 @@
         },
       };
     </script>
+    <script src="../arcade-nav.js" defer></script>
     <script src="./game_theme_addons.js"></script>
     <script src="./game.js"></script>
   </body>
