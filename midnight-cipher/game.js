@@ -288,6 +288,20 @@
         }
     }
 
+    let userUnlockedAudio = false
+
+    function unlockBgmOnFirstGesture() {
+        if (userUnlockedAudio) return
+        userUnlockedAudio = true
+        ensureAudio()
+        if (bgmPlaying) {
+            setCipherBgm(true)
+        }
+    }
+
+    document.addEventListener("pointerdown", unlockBgmOnFirstGesture, { once: true })
+    document.addEventListener("keydown", unlockBgmOnFirstGesture, { once: true })
+
     function applyCaseDossier(level, rotate = false) {
         const pack = getPack()
         const dossiers = pack.dossiers || {}
@@ -992,4 +1006,5 @@
 
     startNewGame({ rotateCase: false })
     applyStaticLanguage()
+    setCipherBgm(true)
 })()
