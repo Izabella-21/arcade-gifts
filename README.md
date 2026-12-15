@@ -1,57 +1,80 @@
 
-# Izabella Molnar · QA Arcade
+# Arcade Games
 
-Two small browser games built by a senior QA engineer, bringing a playful
-perspective to interaction design, game state, timing, and player feedback.
+Three small browser games built by a senior QA engineer, exploring interaction design, game state, timing, validation, and player feedback through playful experiences.
 
-The arcade is intentionally lightweight: vanilla HTML, CSS, and JavaScript,
-with no build step or third-party runtime dependencies.
+The arcade is intentionally lightweight: vanilla HTML, CSS, and JavaScript, with no build step or third-party runtime dependencies.
 
 ## Play
 
-| Game | About |
-| --- | --- |
-| [Farmacia Diana](./farmacia-diana/) | A pharmacy-themed catch-and-avoid game with distinct shifts, hazards, and bonus items. |
+| **Game** | **About** |
+|---|---|
+| [Apothecary Rush](./apothecary-rush/) | A pharmacy-themed catch-and-avoid game featuring distinct shifts, hazards, and bonus items. |
 | [GrillOps: Production Feast](./grillops/) | A food-meets-DevOps arcade about catching bonuses and keeping production moving. |
+| [MIDNIGHT CIPHER](./midnight-cipher/) | A Sudoku game with a classified archive aesthetic inspired by 1990s UFO investigations, secret government files, and conspiracy-era terminals. |
 
 ## Run locally
 
 From the project root, start a static server:
 
-```sh
+```bash
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000/](http://localhost:8000/) to choose a game. Each
-game can also be opened directly from its folder.
+Open [http://localhost:8000/](http://localhost:8000/) to choose a game. Each game can also be opened directly from its folder.
 
 ## QA perspective
 
 The games explore familiar quality themes through play:
 
 - Clear interaction states and timely player feedback
-- Pointer and touch input, pause/resume, and changing game modes
+- Keyboard, pointer, and touch input handling
+- Game state, validation, and changing conditions
+- Pause/resume and game-flow behaviour
 - Responsive presentation and readable game status
+- Visual consistency and usability across interfaces
 
-Manual browser smoke checks cover game startup, common controls, language
-switching, and loading the external image assets. There is no automated test
-runner or build pipeline in this repository.
+Manual browser smoke checks cover game startup, common controls, language switching, and loading external image assets where applicable.
+
+There is no automated test runner or build pipeline in this repository.
 
 ## Project layout
 
 ```text
-index.html                 Portfolio-style game selector
-styles.css                 Selector styles
-farmacia-diana/
-  index.html               Game markup
-  styles.css               Game styles
-  game.js                  Game logic
-  assets/                  Background artwork
+index.html
+styles.css
+
+apothecary-rush/
+  index.html
+  styles.css
+  game.js
+  assets/
+    bg-cnas.jpg
+    bg-day.jpg
+    bg-menu.jpg
+    bg-night.jpg
+
 grillops/
-  index.html               Game markup
-  styles.css               Game styles
-  game.js                  Game logic
-  assets/                  Backgrounds and cursor artwork
+  index.html
+  styles.css
+  game.js
+  assets/
+    bg-cnas.jpg
+    bg-day.jpg
+    bg-night.jpg
+    bg-xmas.jpg
+    cursor-engineer.png
+    cursor-engineer-xmas.png
+
+midnight-cipher/
+  index.html
+  style.css
+  game.js
+  game_theme_addons.js
+  assets/
+
+LICENSE
+README.md
 ```
 
-Built by Izabella Molnar · Senior QA Engineer.
+Built with curiosity, experimentation, and a QA mindset by Izabella Molnar · Senior QA Engineer.
