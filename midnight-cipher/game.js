@@ -39,6 +39,101 @@
     const diffBtns = Array.from(document.querySelectorAll(".diff-btn"))
     const numBtns = Array.from(document.querySelectorAll(".num-btn"))
 
+    // LIVE SURVEILLANCE INDICATOR
+    const surveillanceBar = document.querySelector(".topbar")
+
+    const surveillance = document.createElement("div")
+    surveillance.className = "surveillance"
+    surveillance.innerHTML = `
+    <span class="surveillance-dot"></span>
+    <div class="surveillance-info">
+        <span class="surveillance-title">LIVE SURVEILLANCE</span>
+        <span class="surveillance-status" id="surveillanceStatus">
+            SIGNAL STABLE
+        </span>
+    </div>
+    <div class="surveillance-wave">
+        ${Array.from({ length: 18 }, () => "<i></i>").join("")}
+    </div>
+    <span class="surveillance-camera">CAM-07</span>
+`
+
+    if (surveillanceBar) {
+        surveillanceBar.appendChild(surveillance)
+    }
+
+    const surveillanceStatus = surveillance.querySelector("#surveillanceStatus")
+
+    function setSurveillanceState(state) {
+        if (!surveillanceStatus) return
+
+        surveillance.classList.remove(
+            "is-stable",
+            "is-scanning",
+            "is-interference",
+            "is-lost"
+        )
+
+        surveillance.classList.add(`is-${state}`)
+
+        const labels = {
+            stable: "SIGNAL STABLE",
+            scanning: "SCANNING FREQUENCIES",
+            interference: "SIGNAL INTERFERENCE",
+            lost: "SIGNAL LOST"
+        }
+
+        surveillanceStatus.textContent = labels[state] || labels.stable
+    }
+
+    // Cycle between normal monitoring states
+    let surveillanceCycle = 0
+
+    setInterval(() => {
+        if (gameOver) return
+
+        surveillanceCycle++
+        setSurveillanceState(
+            surveillanceCycle % 3 === 0 ? "scanning" : "stable"
+        )
+    }, 7000)
+
+    /* UFO Tracking Cursor */
+    const ufoCursor = document.createElement("div")
+    ufoCursor.className = "ufo-cursor"
+
+    ufoCursor.innerHTML = `
+    <div class="reticle-ring"></div>
+    <div class="reticle-inner"></div>
+    <div class="reticle-sweep"></div>
+    <div class="reticle-center"></div>
+    <div class="reticle-tick tick-top"></div>
+    <div class="reticle-tick tick-bottom"></div>
+    <div class="reticle-tick tick-left"></div>
+    <div class="reticle-tick tick-right"></div>
+`
+
+    document.body.appendChild(ufoCursor)
+
+    const hasFinePointer = window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+    ).matches
+
+    if (boardEl && hasFinePointer) {
+        boardEl.addEventListener("pointerenter", () => {
+            ufoCursor.classList.add("is-visible")
+        })
+
+        boardEl.addEventListener("pointermove", (event) => {
+            ufoCursor.style.left = `${event.clientX}px`
+            ufoCursor.style.top = `${event.clientY}px`
+        })
+
+        boardEl.addEventListener("pointerleave", () => {
+            ufoCursor.classList.remove("is-visible")
+        })
+    }
+
     const statusOverlay = document.getElementById("statusOverlay")
     const overlayBadge = document.getElementById("overlayBadge")
     const overlayTitle = document.getElementById("overlayTitle")
@@ -66,6 +161,17 @@
     let bgmStep = 0
     let audioCtx = null
 
+    const WALLPAPER_BY_LEVEL = {
+        easy: "./assets/lvl1-woods.jpg",
+        medium: "./assets/lvl2-archive.jpg",
+        hard: "./assets/lvl3-radar.jpg",
+    }
+
+    function syncLevelWallpaper(level = difficulty) {
+        if (!archiveBackdrop) return
+        const src = WALLPAPER_BY_LEVEL[level] || WALLPAPER_BY_LEVEL.easy
+        archiveBackdrop.style.backgroundImage = `url("${src}")`
+    }
     function getClearanceName(level) {
         const pack = getPack()
         const labels = pack.diffLabels || {}
@@ -186,7 +292,7 @@
         const pack = getPack()
         const dossiers = pack.dossiers || {}
         const pool = dossiers[level] || dossiers.easy || [
-            { code: "X-FILE // 909", subtitle: "FOREST ANOMALY · MISTY RIDGE" },
+            { code: "909", subtitle: "FOREST ANOMALY · MISTY RIDGE" },
         ]
         if (rotate) {
             activeCaseIndex = (activeCaseIndex + 1) % pool.length
@@ -196,9 +302,7 @@
         const entry = pool[activeCaseIndex]
 
         if (caseEyebrowEl) {
-            const prefix = pack.eyebrowPrefix || "🛸"
-            const suffix = pack.eyebrowSuffix || "👽"
-            caseEyebrowEl.textContent = `${prefix} ${entry.code} · ${entry.subtitle} · ${suffix}`
+            caseEyebrowEl.textContent = ` ${entry.code} · ${entry.subtitle} `
         }
         if (frameCaseCodeEl) {
             frameCaseCodeEl.textContent = entry.code
@@ -212,6 +316,11 @@
     }
 
     function triggerSignalSpike() {
+        setSurveillanceState("interference")
+
+        setTimeout(() => {
+            if (!gameOver) setSurveillanceState("stable")
+        }, 1800)
         const pack = getPack()
         if (boardWrapEl) {
             boardWrapEl.classList.remove("is-signal-spike")
@@ -238,6 +347,7 @@
         const clampedMistakes = Math.min(mistakes, 3)
         document.body.dataset.level = difficulty
         document.body.dataset.mistakes = String(clampedMistakes)
+        syncLevelWallpaper(difficulty)
 
         if (clearanceEl) {
             clearanceEl.textContent = getClearanceName(difficulty)
@@ -260,7 +370,6 @@
         if (metaDesc && pack.metaDesc) metaDesc.setAttribute("content", pack.metaDesc)
 
         const backLink = document.getElementById("backLink")
-        const cartPill = document.getElementById("cartPill")
         const gameTitle = document.getElementById("gameTitle")
         const gameSubtitle = document.getElementById("gameSubtitle")
         const hudBar = document.getElementById("hudBar")
@@ -278,7 +387,6 @@
         const dossierFooter = document.getElementById("dossierFooter")
 
         if (backLink && pack.backLink) backLink.textContent = pack.backLink
-        if (cartPill && pack.cartPill) cartPill.textContent = pack.cartPill
         if (langBtn) {
             if (pack.langBtn) langBtn.textContent = pack.langBtn
             if (pack.langTitle) langBtn.title = pack.langTitle
@@ -477,6 +585,8 @@
         hintsLeft = 3
         seconds = 0
         gameOver = false
+        setSurveillanceState("stable")
+        surveillanceCycle = 0
         lastEndState = null
         selected = { r: 0, c: 0 }
 
@@ -650,6 +760,7 @@
     function checkEndState() {
         if (mistakes >= 3) {
             gameOver = true
+            setSurveillanceState("lost")
             clearInterval(timerId)
             showCaseSummary({
                 won: false,
@@ -668,6 +779,7 @@
         }
 
         gameOver = true
+        setSurveillanceState("scanning")
         clearInterval(timerId)
         showCaseSummary({
             won: true,
@@ -714,9 +826,23 @@
             playSfx(174.61, 0.18, "sawtooth", 0.03)
         }
 
+
         updateHud()
         renderBoard()
+
+        // Trigger emerald confirmation ONLY for correct permanent entries
+        if (num === solution[r][c]) {
+            const correctCell = boardEl.querySelector(
+                `.cell[data-row="${r}"][data-col="${c}"]`
+            )
+
+            if (correctCell) {
+                correctCell.classList.add("is-correct-hit")
+            }
+        }
+
         checkEndState()
+
     }
 
     function handleErase() {

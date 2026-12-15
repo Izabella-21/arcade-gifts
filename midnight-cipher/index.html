@@ -24,7 +24,6 @@
     <main class="shell">
       <header class="topbar">
         <a class="back-link" href="../" id="backLink">← ARCADE</a>
-        <div class="cart-pill" id="cartPill">CART 03 · X-FILE // UFO</div>
         <div class="audio-controls">
           <button
             type="button"
@@ -56,7 +55,7 @@
 
       <section class="title-block">
         <p class="eyebrow" id="caseEyebrow">
-          🛸 CASE FILE #909 · THE TRUTH IS OUT THERE · 👽
+          CASE FILE #909 · THE TRUTH IS OUT THERE · TRUST NO ONE
         </p>
         <h1 id="gameTitle">MIDNIGHT CIPHER</h1>
         <p class="subtitle" id="gameSubtitle">
@@ -109,7 +108,7 @@
       <section class="play-area">
         <div class="board-wrap">
           <div class="board-frame-header" aria-hidden="true">
-            <span class="frame-code" id="frameCaseCode">X-FILE // 909</span>
+            <span class="frame-code" id="frameCaseCode">909</span>
             <span class="frame-line"></span>
             <span class="frame-clearance" id="frameClearance">EYES ONLY</span>
           </div>
@@ -152,10 +151,11 @@
           aria-label="Keypad and field tools"
         >
           <div class="sigil-header">
-            <span class="sigil-eye" aria-hidden="true">📡</span>
-            <span class="sigil-caption" id="sigilCaption"
-              >BASEMENT TAPE · TRUST NO ONE</span
-            >
+            <div class="sigil-caption">
+              <span class="sigil-caption-label">ARCHIVE DIVISION</span>
+              <span class="sigil-caption-title">BASEMENT TAPE</span>
+              <span class="sigil-caption-subtitle">TRUST NO ONE</span>
+            </div>
           </div>
 
           <div class="tools-row">
@@ -236,7 +236,6 @@
           metaDesc:
             "Midnight Cipher Sudoku in Izabella’s Mini Arcade. Solve classified 9x9 logic grids inside a 90s X-Files, UFO, and paranoid conspiracy dossier.",
           backLink: "← ARCADE",
-          cartPill: "CART 03 · X-FILE // UFO",
           langBtn: "EN / RO",
           langTitle: "Switch language between English and Romanian",
           bgmOff: "BGM: OFF",
@@ -277,39 +276,37 @@
           logLoss: "CASE LOG // CONTAINMENT BREACHED",
           stampNormal: "CLASSIFIED // EYES ONLY",
           stampHard: "TOP SECRET // MAJESTIC",
-          eyebrowPrefix: "🛸",
-          eyebrowSuffix: "👽",
           dossiers: {
             easy: [
               {
-                code: "X-FILE // 909",
+                code: "FILE 909",
                 subtitle: "FOREST ANOMALY · MISTY RIDGE",
               },
               {
-                code: "X-FILE // 412",
+                code: "FILE 412",
                 subtitle: "PERIMETER TRACE · PINE GROVE",
               },
               {
-                code: "X-FILE // 774",
+                code: "FILE 774",
                 subtitle: "LOW-BAND ECHO · NIGHT WATCH",
               },
             ],
             medium: [
               {
-                code: "X-FILE // 218",
+                code: "FILE 218",
                 subtitle: "BASEMENT ARCHIVE · RED STRING",
               },
               {
-                code: "X-FILE // 605",
+                code: "FILE 605",
                 subtitle: "REEL INTERCEPT · TAPED LOGS",
               },
-              { code: "X-FILE // 831", subtitle: "CIPHER LOCK · SUB-LEVEL 02" },
+              { code: "FILE 831", subtitle: "CIPHER LOCK · SUB-LEVEL 02" },
             ],
             hard: [
-              { code: "X-FILE // 001", subtitle: "RADAR ARRAY · STORM SECTOR" },
-              { code: "X-FILE // 999", subtitle: "BLACK SITE · SIGNAL JAMMED" },
+              { code: "FILE 001", subtitle: "RADAR ARRAY · STORM SECTOR" },
+              { code: "FILE 999", subtitle: "BLACK SITE · SIGNAL JAMMED" },
               {
-                code: "X-FILE // 51-B",
+                code: "FILE 51-B",
                 subtitle: "DEEP TELEMETRY · HIGH ALERT",
               },
             ],
@@ -341,7 +338,6 @@
           metaDesc:
             "Sudoku Midnight Cipher în Mini Arcada lui Izabella. Dezleagă grile logice 9×9 într-un dosar secret cu OZN-uri și conspirații din anii ’90.",
           backLink: "← ARCADĂ",
-          cartPill: "CASETĂ 03 · X-FILE // OZN",
           langBtn: "RO / EN",
           langTitle: "Schimbă limba între engleză și română",
           bgmOff: "MUZICĂ: OFF",
@@ -382,48 +378,46 @@
           logLoss: "JURNAL CAZ // IZOLARE COMPROMISĂ",
           stampNormal: "CONFIDENȚIAL // STRICT SECRET",
           stampHard: "TOP SECRET // MAJESTIC",
-          eyebrowPrefix: "🛸",
-          eyebrowSuffix: "👽",
           dossiers: {
             easy: [
               {
-                code: "X-FILE // 909",
+                code: "909",
                 subtitle: "ANOMALIE ÎN PĂDURE · CREASTA CEȚII",
               },
               {
-                code: "X-FILE // 412",
+                code: "412",
                 subtitle: "URMĂ PERIMETRALĂ · DUMBRAVA DE PINI",
               },
               {
-                code: "X-FILE // 774",
+                code: "774",
                 subtitle: "ECOU BANDĂ JOASĂ · GARDĂ DE NOAPTE",
               },
             ],
             medium: [
               {
-                code: "X-FILE // 218",
+                code: "218",
                 subtitle: "ARHIVA DIN SUBSOL · FIRUL ROȘU",
               },
               {
-                code: "X-FILE // 605",
+                code: "605",
                 subtitle: "INTERCEPTARE ROLĂ · ÎNREGISTRĂRI",
               },
               {
-                code: "X-FILE // 831",
+                code: "831",
                 subtitle: "LACĂT CIFRU · SUBNIVELUL 02",
               },
             ],
             hard: [
               {
-                code: "X-FILE // 001",
+                code: "001",
                 subtitle: "REȚEA RADAR · SECTOR FURTUNĂ",
               },
               {
-                code: "X-FILE // 999",
+                code: "999",
                 subtitle: "BAZĂ SECRETĂ · SEMNAL BRUIAT",
               },
               {
-                code: "X-FILE // 51-B",
+                code: "51-B",
                 subtitle: "TELEMETRIE ADÂNCĂ · ALERTĂ MAXIMĂ",
               },
             ],
