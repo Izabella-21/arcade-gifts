@@ -1,4 +1,3 @@
-
 const BG_IMAGES = {
   menu: "assets/bg-menu.jpg",
   day: "assets/bg-day.jpg",
@@ -568,6 +567,43 @@ let backgroundMusicTimer = null,
   backgroundMusicStep = 0
 let backgroundMusicKey = null,
   backgroundMusicForRound = false
+
+const MAIN_BGM_SRC = "assets/bgm-pharmacy.mp3"
+const XMAS_BGM_SRC = "assets/bgm-xmas.mp3"
+const BGM_VOLUME = 0.28
+
+let bgmMode = "none" // "none" | "mp3" | "synth"
+let mainMp3Available = true
+let xmasMp3Available = true
+
+function createBgmElement(src, onUnavailable) {
+  const audio = new Audio()
+  audio.loop = true
+  audio.preload = "auto"
+  audio.volume = isMuted ? 0 : BGM_VOLUME
+  audio.addEventListener("error", () => {
+    onUnavailable()
+    if (bgmMode === "mp3") {
+      bgmMode = "none"
+      startBackgroundMusic()
+    }
+  })
+  audio.src = src
+  return audio
+}
+
+const mainBgmAudio = createBgmElement(MAIN_BGM_SRC, () => {
+  mainMp3Available = false
+  console.warn(`Could not load background music from ${MAIN_BGM_SRC}.`)
+})
+
+const xmasBgmAudio = createBgmElement(XMAS_BGM_SRC, () => {
+  xmasMp3Available = false
+  console.warn(
+    `Could not load Christmas song from ${XMAS_BGM_SRC}; falling back to synth.`,
+  )
+})
+
 const SOUNDTRACKS = {
   easy: {
     tempo: 88,
@@ -602,42 +638,19 @@ const SOUNDTRACKS = {
     hat: 170,
     chord: [0, 3, 7],
   },
+  christmas: {
+    tempo: 112,
+    cutoff: 1350,
+    gain: 0.02,
+    roots: [43, 43, 48, 50],
+    scale: [0, 2, 4, 7, 9],
+    pattern: [0, 2, 4, 4, 3, 2, 1, 0],
+    kick: 75,
+    hat: 68,
+    chord: [0, 4, 7],
+  },
 }
-const CHRISTMAS_MELODY = [
-  62,
-  67,
-  67,
-  67,
-  69,
-  71,
-  71,
-  71,
-  71,
-  69,
-  71,
-  72,
-  66,
-  69,
-  67,
-  null,
-  74,
-  74,
-  71,
-  76,
-  74,
-  74,
-  72,
-  72,
-  72,
-  72,
-  69,
-  74,
-  72,
-  72,
-  71,
-  71,
-]
-const CHRISTMAS_TEMPO = 112
+
 function getAudioContext() {
   if (audioUnavailable) return null
   try {
@@ -682,6 +695,7 @@ function getAudioContext() {
     return null
   }
 }
+
 function playPad(
   frequency,
   duration,
@@ -712,9 +726,11 @@ function playPad(
   osc.start(now)
   osc.stop(now + duration + 1.2)
 }
+
 function midiHz(note) {
   return 440 * 2 ** ((note - 69) / 12)
 }
+
 function beep(frequency, duration = 0.12, type = "sine", volume = 0.1) {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -729,6 +745,7 @@ function beep(frequency, duration = 0.12, type = "sine", volume = 0.1) {
   osc.start(now)
   osc.stop(now + duration)
 }
+
 function playKick(start = 100, gain = 0.035) {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -747,6 +764,7 @@ function playKick(start = 100, gain = 0.035) {
   osc.start(now)
   osc.stop(now + 0.27)
 }
+
 function playHat() {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -764,40 +782,10 @@ function playHat() {
   source.start(now)
   source.stop(now + 0.08)
 }
-function scheduleChristmasStep() {
-  if (!backgroundMusicActive || isMuted || game.paused) return
-  const beat = 60 / CHRISTMAS_TEMPO
-  const step = backgroundMusicStep % CHRISTMAS_MELODY.length
-  const note = CHRISTMAS_MELODY[step]
-
-  // Warm music-box chime through stereo pan + delay
-  if (note !== null) {
-    playPad(
-      midiHz(note),
-      beat * 0.85,
-      1900,
-      0.032,
-      Math.sin(backgroundMusicStep * 0.35) * 0.25,
-      0.015,
-    )
-  }
-
-  // Gentle sleigh-bell hi-hat on off-beats
-  if (step % 2 === 1) playHat()
-
-  // Warm G-major / C-major / D-major bass root every 4 beats
-  if (step % 4 === 0) {
-    const bassRoots = new Array(43, 43, 48, 50, 43, 48, 50, 43)
-    const bassNote = bassRoots[Math.floor(step / 4) % bassRoots.length]
-    playPad(midiHz(bassNote), beat * 3.6, 480, 0.022, -0.1, 0.08)
-  }
-
-  backgroundMusicStep++
-  backgroundMusicTimer = setTimeout(scheduleChristmasStep, beat * 1000)
-}
 
 function scheduleBackgroundMusicStep() {
-  if (!backgroundMusicActive || isMuted || game.paused) return
+  if (!backgroundMusicActive || isMuted || game.paused || document.hidden)
+    return
   const style = SOUNDTRACKS[backgroundMusicKey]
   if (!style)
     throw new Error(`Unknown soundtrack: ${backgroundMusicKey}`)
@@ -830,27 +818,103 @@ function scheduleBackgroundMusicStep() {
     beat * 500,
   )
 }
-function stopBackgroundMusic() {
-  if (backgroundMusicTimer !== null) clearTimeout(backgroundMusicTimer)
-  backgroundMusicTimer = null
+
+function stopSynthMusic() {
+  if (backgroundMusicTimer !== null) {
+    clearTimeout(backgroundMusicTimer)
+    backgroundMusicTimer = null
+  }
   backgroundMusicActive = false
   backgroundMusicStep = 0
   backgroundMusicKey = null
 }
-function startBackgroundMusic() {
-  if (isMuted || game.paused || !backgroundMusicForRound) return
-  if (
-    backgroundMusicActive &&
-    backgroundMusicKey === selectedDifficultyKey
-  )
-    return
-  stopBackgroundMusic()
-  if (!getAudioContext()) return
-  backgroundMusicKey = selectedDifficultyKey
-  backgroundMusicActive = true
-  if (backgroundMusicKey === "christmas") scheduleChristmasStep()
-  else scheduleBackgroundMusicStep()
+
+function stopBackgroundMusic() {
+  stopSynthMusic()
+  bgmMode = "none"
+  mainBgmAudio.pause()
+  xmasBgmAudio.pause()
 }
+
+function getDesiredBgmMode() {
+  if (isMuted || document.hidden) return "none"
+  if (game.running && game.paused) return "none"
+  if (game.running && selectedDifficultyKey === "christmas") {
+    return "xmas"
+  }
+  return "mp3"
+}
+
+function startSynthMusicForCurrentMode() {
+  if (isMuted || document.hidden || !backgroundMusicForRound) return
+  if (game.running && game.paused) return
+  const trackKey =
+    game.running && selectedDifficultyKey === "christmas"
+      ? "christmas"
+      : SOUNDTRACKS[selectedDifficultyKey]
+        ? selectedDifficultyKey
+        : "normal"
+  if (bgmMode === "synth" && backgroundMusicActive && backgroundMusicKey === trackKey)
+    return
+  stopSynthMusic()
+  if (!getAudioContext()) return
+  bgmMode = "synth"
+  backgroundMusicKey = trackKey
+  backgroundMusicActive = true
+  scheduleBackgroundMusicStep()
+}
+
+function tryPlayMp3Audio(audio) {
+  audio.volume = isMuted ? 0 : BGM_VOLUME
+  if (!audio.paused && bgmMode === "mp3") return Promise.resolve(true)
+
+  let playPromise
+  try {
+    playPromise = audio.play()
+  } catch {
+    return Promise.resolve(false)
+  }
+
+  if (!playPromise || typeof playPromise.then !== "function") {
+    return Promise.resolve(!audio.paused)
+  }
+
+  return playPromise
+    .then(() => {
+      if (getDesiredBgmMode() === "none" || audio.paused) return false
+      stopSynthMusic()
+      bgmMode = "mp3"
+      return true
+    })
+    .catch(() => false)
+}
+
+function startBackgroundMusic() {
+  const desired = getDesiredBgmMode()
+  if (desired === "none") {
+    stopBackgroundMusic()
+    return
+  }
+
+  const isXmas = desired === "xmas"
+  const activeAudio = isXmas ? xmasBgmAudio : mainBgmAudio
+  const inactiveAudio = isXmas ? mainBgmAudio : xmasBgmAudio
+  const mp3Available = isXmas ? xmasMp3Available : mainMp3Available
+
+  inactiveAudio.pause()
+
+  if (mp3Available) {
+    tryPlayMp3Audio(activeAudio).then((played) => {
+      if (!played && getDesiredBgmMode() === desired) {
+        startSynthMusicForCurrentMode()
+      }
+    })
+  } else {
+    activeAudio.pause()
+    startSynthMusicForCurrentMode()
+  }
+}
+
 function playChime(steps) {
   steps.forEach(([freq, dur, vol, delay]) => {
     if (delay) setTimeout(() => beep(freq, dur, "sine", vol), delay)
@@ -999,12 +1063,27 @@ function playGameOverSound() {
 }
 
 function primeAudioContext() {
-  getAudioContext()
+  if (!isMuted && !document.hidden) {
+    getAudioContext()
+  }
+  const desired = getDesiredBgmMode()
+  if (desired === "none") return
+  if (bgmMode === "none" || (bgmMode === "synth" && !backgroundMusicActive)) {
+    startBackgroundMusic()
+  } else if (desired === "mp3" && mainMp3Available && mainBgmAudio.paused) {
+    startBackgroundMusic()
+  } else if (desired === "xmas" && xmasMp3Available && xmasBgmAudio.paused) {
+    startBackgroundMusic()
+  }
 }
-document.addEventListener("pointerdown", primeAudioContext, {
-  once: true,
+
+document.addEventListener("pointerdown", primeAudioContext)
+document.addEventListener("touchstart", primeAudioContext, { passive: true })
+document.addEventListener("keydown", primeAudioContext)
+window.addEventListener("pageshow", () => {
+  startBackgroundMusic()
 })
-document.addEventListener("keydown", primeAudioContext, { once: true })
+
 function updateMuteButtons() {
   const strings = getStrings()
   document.querySelectorAll("[data-mute-toggle]").forEach((button) => {
@@ -1815,7 +1894,8 @@ let cursorX = W / 2,
   cursorY = H / 2
 let cursorBox = { w: 110, h: 70 } // pill-box size
 let cursorHatSway = 0,
-  cursorHatBob = 0
+  cursorHatBob = 0,
+  prevCursorX = cursorX
 
 function setCursorPosition(x, y) {
   const sensitivity =
@@ -1880,6 +1960,7 @@ window.addEventListener("resize", () => {
   }
   cursorX = W / 2
   cursorY = H * 0.88
+  prevCursorX = cursorX
 })
 
 // Check if object is inside cursor box
@@ -2179,8 +2260,6 @@ function updateDifficultyMenu(difficultyKey) {
   const strings = getStrings()
   const isXmas = Boolean(difficulty.christmas)
   selectedDifficultyKey = difficultyKey
-  backgroundMusicForRound = false
-  stopBackgroundMusic()
   document.getElementById("modePace").textContent = difficultyText.pace
   document.getElementById("difficultyHint").textContent =
     difficultyText.description
@@ -2314,6 +2393,7 @@ function startGame() {
   backgroundMusicForRound = true
   cursorX = W / 2
   cursorY = H * (isMobilePortraitViewport() ? 0.88 : 0.8)
+  prevCursorX = cursorX
   cursorHatSway = 0
   cursorHatBob = 0
   lastZenSeconds = -1
@@ -2364,18 +2444,24 @@ document.addEventListener("keydown", (event) => {
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    stopBackgroundMusic()
     if (game.running && !game.paused) {
       pausedForVisibility = true
       togglePause(false)
     }
     return
   }
-  if (!pausedForVisibility) return
+  if (!pausedForVisibility) {
+    startBackgroundMusic()
+    return
+  }
   pausedForVisibility = false
   if (game.running && game.paused) togglePause(false)
 })
 
 function endGame(hazardKind = null) {
+  backgroundMusicForRound = false
+  stopBackgroundMusic()
   game.running = false
   game.paused = false
   pausedForVisibility = false
@@ -3394,8 +3480,7 @@ function draw() {
 
   // ===== Cursor: pill box (drawn ONCE, after all objects) =====
   // Drive Santa hat sway & bob from horizontal cursor speed (box stays rock-steady)
-  const cursorDx =
-    cursorX - (typeof prevCursorX === "number" ? prevCursorX : cursorX)
+  const cursorDx = cursorX - prevCursorX
   prevCursorX = cursorX
   cursorHatSway = Math.max(
     -1.3,

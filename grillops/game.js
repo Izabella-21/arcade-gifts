@@ -1,17 +1,13 @@
-
 const BG_IMAGES = {
   menu: "",
   day: "assets/bg-day.jpg",
-  night:
-    "assets/bg-night.jpg",
+  night: "assets/bg-night.jpg",
   cnas: "assets/bg-cnas.jpg",
   xmas: "assets/bg-xmas.jpg",
 }
 
-const ENGINEER_CURSOR_SRC =
-  "assets/cursor-engineer.png"
-const ENGINEER_XMAS_SRC =
-  "assets/cursor-engineer-xmas.png"
+const ENGINEER_CURSOR_SRC = "assets/cursor-engineer.png"
+const ENGINEER_XMAS_SRC = "assets/cursor-engineer-xmas.png"
 
 const engineerCursorImg = new Image()
 let engineerCursorReady = false
@@ -40,12 +36,14 @@ const BG_IMAGE_CACHE = Object.fromEntries(
     return [key, image]
   }),
 )
+
 const BG_MODE_KEYS = {
   easy: "night",
   normal: "day",
   hard: "cnas",
   christmas: "xmas",
 }
+
 function applyMenuBackground(image) {
   if (!image || !image.naturalWidth) return
   const menu = document.getElementById("titleScreen")
@@ -56,10 +54,10 @@ function applyMenuBackground(image) {
   menu.style.backgroundRepeat = "no-repeat"
   document.body.style.backgroundImage = imageLayer
 }
+
 const menuBackgroundImage = BG_IMAGE_CACHE.day || BG_IMAGE_CACHE.menu
 if (menuBackgroundImage) {
-  if (menuBackgroundImage.complete)
-    applyMenuBackground(menuBackgroundImage)
+  if (menuBackgroundImage.complete) applyMenuBackground(menuBackgroundImage)
   else
     menuBackgroundImage.addEventListener(
       "load",
@@ -69,6 +67,7 @@ if (menuBackgroundImage) {
 }
 
 const CONFIG = { gameDuration: 60 }
+
 const DIFFICULTIES = {
   easy: {
     fallSpeed: 1.45,
@@ -162,8 +161,10 @@ const DIFFICULTIES = {
     },
   },
 }
+
 let selectedDifficultyKey = "normal"
 const LANGUAGE_STORAGE_KEY = "grillOpsLanguage"
+
 const I18N = {
   ro: {
     langPickerAria: "Alege limba",
@@ -526,6 +527,7 @@ const I18N = {
     },
   },
 }
+
 function loadSavedLanguage() {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
@@ -534,16 +536,21 @@ function loadSavedLanguage() {
     return "en"
   }
 }
+
 let currentLanguage = loadSavedLanguage()
+
 function getStrings() {
   return I18N[currentLanguage] || I18N.en
 }
+
 function getItemLabel(item) {
   return getStrings().items[item.kind] || item.label
 }
+
 function getDifficultyText(key) {
   return getStrings().difficulties[key] || I18N.en.difficulties[key]
 }
+
 function updatePauseButtonLabel() {
   const strings = getStrings()
   const label = game.paused
@@ -552,6 +559,7 @@ function updatePauseButtonLabel() {
   document.getElementById("pauseButton").innerHTML =
     `${label} <span class="key-hint">(P)</span>`
 }
+
 function setLanguage(lang) {
   if (!I18N[lang]) return
   currentLanguage = lang
@@ -562,6 +570,7 @@ function setLanguage(lang) {
   }
   applyLanguage()
 }
+
 function applyLanguage() {
   const strings = getStrings()
   document.documentElement.lang = currentLanguage
@@ -584,7 +593,7 @@ function applyLanguage() {
   updatePauseButtonLabel()
   updateDifficultyMenu(selectedDifficultyKey)
 }
-//
+
 function createNightDropTimers(difficulty) {
   const schedule = difficulty.nightDrops
   if (!schedule) return null
@@ -609,8 +618,7 @@ let masterGain = null,
 let backgroundMusicTimer = null,
   backgroundMusicActive = false,
   backgroundMusicStep = 0
-let backgroundMusicKey = null,
-  backgroundMusicForRound = false
+
 const SOUNDTRACKS = {
   easy: {
     tempo: 88,
@@ -645,42 +653,25 @@ const SOUNDTRACKS = {
     hat: 170,
     chord: [0, 3, 7],
   },
+  christmas: {
+    tempo: 112,
+    cutoff: 1350,
+    gain: 0.02,
+    roots: [43, 43, 48, 50],
+    scale: [0, 2, 4, 7, 9],
+    pattern: [0, 2, 4, 4, 3, 2, 1, 0],
+    kick: 75,
+    hat: 68,
+    chord: [0, 4, 7],
+  },
 }
+
 const CHRISTMAS_MELODY = [
-  62,
-  67,
-  67,
-  67,
-  69,
-  71,
-  71,
-  71,
-  71,
-  69,
-  71,
-  72,
-  66,
-  69,
-  67,
-  null,
-  74,
-  74,
-  71,
-  76,
-  74,
-  74,
-  72,
-  72,
-  72,
-  72,
-  69,
-  74,
-  72,
-  72,
-  71,
-  71,
+  62, 67, 67, 67, 69, 71, 71, 71, 71, 69, 71, 72, 66, 69, 67, null,
+  74, 74, 71, 76, 74, 74, 72, 72, 72, 72, 69, 74, 72, 72, 71, 71,
 ]
 const CHRISTMAS_TEMPO = 112
+
 function getAudioContext() {
   if (audioUnavailable) return null
   try {
@@ -725,6 +716,7 @@ function getAudioContext() {
     return null
   }
 }
+
 function playPad(
   frequency,
   duration,
@@ -755,9 +747,11 @@ function playPad(
   osc.start(now)
   osc.stop(now + duration + 1.2)
 }
+
 function midiHz(note) {
   return 440 * 2 ** ((note - 69) / 12)
 }
+
 function beep(frequency, duration = 0.12, type = "sine", volume = 0.1) {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -772,6 +766,7 @@ function beep(frequency, duration = 0.12, type = "sine", volume = 0.1) {
   osc.start(now)
   osc.stop(now + duration)
 }
+
 function playKick(start = 100, gain = 0.035) {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -790,6 +785,7 @@ function playKick(start = 100, gain = 0.035) {
   osc.start(now)
   osc.stop(now + 0.27)
 }
+
 function playHat() {
   const c = getAudioContext()
   if (!c || isMuted) return
@@ -807,123 +803,226 @@ function playHat() {
   source.start(now)
   source.stop(now + 0.08)
 }
-function scheduleChristmasStep() {
-  if (!backgroundMusicActive || isMuted || game.paused) return
-  const beat = 60 / CHRISTMAS_TEMPO
-  const step = backgroundMusicStep % CHRISTMAS_MELODY.length
-  const note = CHRISTMAS_MELODY[step]
 
-  // Warm music-box chime through stereo pan + delay
-  if (note !== null) {
-    playPad(
-      midiHz(note),
-      beat * 0.85,
-      1900,
-      0.032,
-      Math.sin(backgroundMusicStep * 0.35) * 0.25,
-      0.015,
-    )
-  }
+function scheduleBackgroundMusicStep(track) {
+  if (!backgroundMusicActive) return
+  const stepMs = 60000 / track.tempo / 2
+  const step = backgroundMusicStep % track.pattern.length
+  const bar = Math.floor(backgroundMusicStep / 8) % track.roots.length
+  const root = track.roots[bar]
+  const note =
+    root + 12 + track.scale[track.pattern[step] % track.scale.length]
 
-  // Gentle sleigh-bell hi-hat on off-beats
-  if (step % 2 === 1) playHat()
-
-  // Warm G-major / C-major / D-major bass root every 4 beats
   if (step % 4 === 0) {
-    const bassRoots = new Array(43, 43, 48, 50, 43, 48, 50, 43)
-    const bassNote = bassRoots[Math.floor(step / 4) % bassRoots.length]
-    playPad(midiHz(bassNote), beat * 3.6, 480, 0.022, -0.1, 0.08)
-  }
-
-  backgroundMusicStep++
-  backgroundMusicTimer = setTimeout(scheduleChristmasStep, beat * 1000)
-}
-
-function scheduleBackgroundMusicStep() {
-  if (!backgroundMusicActive || isMuted || game.paused) return
-  const style = SOUNDTRACKS[backgroundMusicKey]
-  if (!style)
-    throw new Error(`Unknown soundtrack: ${backgroundMusicKey}`)
-  const step = backgroundMusicStep % 8,
-    bar = Math.floor(backgroundMusicStep / 8) % style.roots.length,
-    beat = 60 / style.tempo,
-    root = style.roots[bar]
-  const note = root + 12 + style.scale[style.pattern[step]]
-  playPad(
-    midiHz(note),
-    beat * 0.95,
-    style.cutoff,
-    style.gain,
-    Math.sin(backgroundMusicStep * 0.4) * 0.28,
-  )
-  if (step === 0)
-    for (const interval of style.chord)
+    track.chord.forEach((interval, idx) => {
       playPad(
         midiHz(root + 12 + interval),
-        beat * 7.5,
-        style.cutoff * 0.8,
-        style.gain * 0.42,
-        -0.12,
+        (stepMs / 1000) * 3.8,
+        track.cutoff,
+        track.gain * 0.65,
+        (idx - 1) * 0.22,
+        0.15,
       )
-  if (style.kick & (1 << step)) playKick()
-  if (style.hat & (1 << step)) playHat()
-  backgroundMusicStep++
+    })
+  }
+  playPad(
+    midiHz(note),
+    (stepMs / 1000) * 0.9,
+    track.cutoff * 1.15,
+    track.gain,
+    Math.sin(backgroundMusicStep * 0.6) * 0.25,
+    0.04,
+  )
+  if (step % 2 === 0) playKick(track.kick, track.gain * 1.35)
+  if (step % 2 === 1) playHat()
+
+  backgroundMusicStep += 1
   backgroundMusicTimer = setTimeout(
-    scheduleBackgroundMusicStep,
-    beat * 500,
+    () => scheduleBackgroundMusicStep(track),
+    stepMs,
   )
 }
-function stopBackgroundMusic() {
-  if (backgroundMusicTimer !== null) clearTimeout(backgroundMusicTimer)
-  backgroundMusicTimer = null
+
+function scheduleChristmasStep() {
+  if (!backgroundMusicActive) return
+  const stepMs = 60000 / CHRISTMAS_TEMPO / 2
+  const idx = backgroundMusicStep % CHRISTMAS_MELODY.length
+  const note = CHRISTMAS_MELODY[idx]
+  const bassRoots = [43, 43, 48, 50, 43, 48, 50, 43]
+  const bass = bassRoots[Math.floor(backgroundMusicStep / 4) % bassRoots.length]
+
+  if (note !== null) {
+    playPad(midiHz(note), (stepMs / 1000) * 0.95, 1650, 0.024, 0.12, 0.03)
+  }
+  if (backgroundMusicStep % 4 === 0) {
+    playPad(midiHz(bass), (stepMs / 1000) * 3.8, 650, 0.02, -0.15, 0.14)
+    playKick(75, 0.024)
+  }
+  if (backgroundMusicStep % 2 === 1) {
+    playHat()
+  }
+
+  backgroundMusicStep += 1
+  backgroundMusicTimer = setTimeout(scheduleChristmasStep, stepMs)
+}
+
+const MAIN_BGM_SRC = "assets/bgm-feast.mp3"
+const XMAS_BGM_SRC = "assets/bgm-xmas.mp3"
+const BGM_VOLUME = 0.28
+
+let bgmMode = "none" // "none" | "mp3" | "synth"
+let mainMp3Available = true
+let xmasMp3Available = true
+
+function createBgmElement(src, onUnavailable) {
+  const audio = new Audio()
+  audio.loop = true
+  audio.preload = "auto"
+  audio.volume = isMuted ? 0 : BGM_VOLUME
+  audio.addEventListener("error", () => {
+    onUnavailable()
+    if (bgmMode === "mp3") {
+      bgmMode = "none"
+      startBackgroundMusic()
+    }
+  })
+  audio.src = src
+  return audio
+}
+
+const mainBgmAudio = createBgmElement(MAIN_BGM_SRC, () => {
+  mainMp3Available = false
+  console.warn(`Could not load background music from ${MAIN_BGM_SRC}.`)
+})
+
+const xmasBgmAudio = createBgmElement(XMAS_BGM_SRC, () => {
+  xmasMp3Available = false
+  console.warn(
+    `Could not load Christmas song from ${XMAS_BGM_SRC}; falling back to synth.`,
+  )
+})
+
+function stopSynthMusic() {
+  if (backgroundMusicTimer !== null) {
+    clearTimeout(backgroundMusicTimer)
+    backgroundMusicTimer = null
+  }
   backgroundMusicActive = false
   backgroundMusicStep = 0
-  backgroundMusicKey = null
 }
-function startBackgroundMusic() {
-  if (isMuted || game.paused || !backgroundMusicForRound) return
-  if (
-    backgroundMusicActive &&
-    backgroundMusicKey === selectedDifficultyKey
-  )
-    return
-  stopBackgroundMusic()
-  if (!getAudioContext()) return
-  backgroundMusicKey = selectedDifficultyKey
+
+function stopBackgroundMusic() {
+  stopSynthMusic()
+  bgmMode = "none"
+  mainBgmAudio.pause()
+  xmasBgmAudio.pause()
+}
+
+function getDesiredBgmMode() {
+  if (isMuted || document.hidden) return "none"
+  if (game.running && game.paused) return "none"
+  if (game.running && selectedDifficultyKey === "christmas") {
+    return "xmas"
+  }
+  return "mp3"
+}
+
+function startSynthMusicForCurrentMode() {
+  if (isMuted || document.hidden) return
+  if (game.running && game.paused) return
+  const trackKey =
+    game.running && selectedDifficultyKey === "christmas"
+      ? "christmas"
+      : SOUNDTRACKS[selectedDifficultyKey]
+        ? selectedDifficultyKey
+        : "normal"
+  const track = SOUNDTRACKS[trackKey]
+  if (!track || !getAudioContext()) return
+  if (bgmMode === "synth" && backgroundMusicActive) return
+  stopSynthMusic()
+  bgmMode = "synth"
   backgroundMusicActive = true
-  if (backgroundMusicKey === "christmas") scheduleChristmasStep()
-  else scheduleBackgroundMusicStep()
+  scheduleBackgroundMusicStep(track)
 }
+
+function tryPlayMp3Audio(audio) {
+  audio.volume = isMuted ? 0 : BGM_VOLUME
+  if (!audio.paused && bgmMode === "mp3") return Promise.resolve(true)
+
+  let playPromise
+  try {
+    playPromise = audio.play()
+  } catch {
+    return Promise.resolve(false)
+  }
+
+  if (!playPromise || typeof playPromise.then !== "function") {
+    return Promise.resolve(!audio.paused)
+  }
+
+  return playPromise
+    .then(() => {
+      if (getDesiredBgmMode() === "none" || audio.paused) return false
+      stopSynthMusic()
+      bgmMode = "mp3"
+      return true
+    })
+    .catch(() => false)
+}
+
+function startBackgroundMusic() {
+  const desired = getDesiredBgmMode()
+  if (desired === "none") {
+    stopBackgroundMusic()
+    return
+  }
+
+  const isXmas = desired === "xmas"
+  const activeAudio = isXmas ? xmasBgmAudio : mainBgmAudio
+  const inactiveAudio = isXmas ? mainBgmAudio : xmasBgmAudio
+  const mp3Available = isXmas ? xmasMp3Available : mainMp3Available
+
+  inactiveAudio.pause()
+
+  if (mp3Available) {
+    tryPlayMp3Audio(activeAudio).then((played) => {
+      if (!played && getDesiredBgmMode() === desired) {
+        startSynthMusicForCurrentMode()
+      }
+    })
+  } else {
+    activeAudio.pause()
+    startSynthMusicForCurrentMode()
+  }
+}
+
 function playChime(steps) {
   steps.forEach(([freq, dur, vol, delay]) => {
     if (delay) setTimeout(() => beep(freq, dur, "sine", vol), delay)
     else beep(freq, dur, "sine", vol)
   })
 }
+
 function playCatchSound() {
-  // Crisp two-tone sizzle pop + subtle harmonic sparkle
   const base = 740 + Math.random() * 140
   beep(base, 0.065, "triangle", 0.075)
   setTimeout(() => beep(base * 1.5, 0.09, "sine", 0.055), 35)
 }
 
 function playPowerUpSound() {
-  // Warm ascending major-9th arpeggio chime for Beer / Craft Beer / Bonuses
-  const notes = new Array(
-    new Array(587.33, 0.09, 0.085, 0),
-    new Array(739.99, 0.09, 0.085, 65),
-    new Array(880.0, 0.11, 0.09, 130),
-    new Array(1174.66, 0.18, 0.08, 195),
-  )
-  playChime(notes)
+  playChime([
+    [587.33, 0.09, 0.085, 0],
+    [739.99, 0.09, 0.085, 65],
+    [880.0, 0.11, 0.09, 130],
+    [1174.66, 0.18, 0.08, 195],
+  ])
 }
 
 function playBroccoliAlert() {
-  // Punchy two-step grill rejection "denied" buzz
   const c = getAudioContext()
   if (!c || isMuted) return
   const now = c.currentTime
-  const tones = new Array(330, 235)
+  const tones = [330, 235]
 
   tones.forEach((freq, idx) => {
     const start = now + idx * 0.11
@@ -947,98 +1046,75 @@ function playBroccoliAlert() {
     osc.stop(start + 0.12)
   })
 }
+
 function playScheduledBonusCue() {
-  // Gentle kitchen/deploy bell ping (E5 -> B5)
-  playChime(
-    new Array(
-      new Array(659.25, 0.12, 0.05, 0),
-      new Array(987.77, 0.18, 0.045, 90),
-    ),
-  )
+  playChime([
+    [659.25, 0.12, 0.05, 0],
+    [987.77, 0.18, 0.045, 90],
+  ])
 }
 
 function playClosingRushCue() {
-  // Urgent three-pulse sprint-rush fanfare (C5 -> E5 -> G5 -> C6)
-  playChime(
-    new Array(
-      new Array(523.25, 0.1, 0.065, 0),
-      new Array(659.25, 0.1, 0.065, 85),
-      new Array(783.99, 0.1, 0.065, 170),
-      new Array(1046.5, 0.22, 0.075, 255),
-    ),
-  )
+  playChime([
+    [523.25, 0.1, 0.065, 0],
+    [659.25, 0.1, 0.065, 85],
+    [783.99, 0.1, 0.065, 170],
+    [1046.5, 0.22, 0.075, 255],
+  ])
 }
 
 function playWarmCiderChime() {
-  // Soothing, warm spiced cider harp chord (C5 -> G5 -> B5 -> D6)
-  playChime(
-    new Array(
-      new Array(523.25, 0.28, 0.045, 0),
-      new Array(783.99, 0.3, 0.04, 110),
-      new Array(987.77, 0.32, 0.04, 220),
-      new Array(1174.66, 0.38, 0.035, 330),
-    ),
-  )
+  playChime([
+    [523.25, 0.28, 0.045, 0],
+    [783.99, 0.3, 0.04, 110],
+    [987.77, 0.32, 0.04, 220],
+    [1174.66, 0.38, 0.035, 330],
+  ])
 }
 
 function playNightWindowBell() {
-  // Crisp brass pager/hotfix alert ding-dong (E6 -> B5)
-  playChime(
-    new Array(
-      new Array(1318.51, 0.16, 0.07, 0),
-      new Array(987.77, 0.28, 0.06, 130),
-    ),
-  )
+  playChime([
+    [1318.51, 0.16, 0.07, 0],
+    [987.77, 0.28, 0.06, 130],
+  ])
 }
 
 function playHotfixCatchChime() {
-  // Bright hero-rescue triad (G5 -> B5 -> D6 -> G6)
-  playChime(
-    new Array(
-      new Array(783.99, 0.09, 0.065, 0),
-      new Array(987.77, 0.09, 0.065, 65),
-      new Array(1174.66, 0.09, 0.065, 130),
-      new Array(1567.98, 0.2, 0.07, 195),
-    ),
-  )
+  playChime([
+    [783.99, 0.09, 0.065, 0],
+    [987.77, 0.09, 0.065, 65],
+    [1174.66, 0.09, 0.065, 130],
+    [1567.98, 0.2, 0.07, 195],
+  ])
 }
 
 function playNitroColdBrewArpeggio() {
-  // Super-fast caffeinated 5-note zipper arpeggio (G4 -> B4 -> D5 -> G5 -> B5)
-  playChime(
-    new Array(
-      new Array(392.0, 0.07, 0.06, 0),
-      new Array(493.88, 0.07, 0.06, 50),
-      new Array(587.33, 0.07, 0.065, 100),
-      new Array(783.99, 0.08, 0.07, 150),
-      new Array(987.77, 0.16, 0.075, 200),
-    ),
-  )
+  playChime([
+    [392.0, 0.07, 0.06, 0],
+    [493.88, 0.07, 0.06, 50],
+    [587.33, 0.07, 0.065, 100],
+    [783.99, 0.08, 0.07, 150],
+    [987.77, 0.16, 0.075, 200],
+  ])
 }
 
 function playHolidayChime() {
-  // Sparkling sleigh-bell holiday chord (E5 -> G#5 -> B5 -> E6)
-  playChime(
-    new Array(
-      new Array(659.25, 0.12, 0.085, 0),
-      new Array(830.61, 0.12, 0.085, 75),
-      new Array(987.77, 0.14, 0.09, 150),
-      new Array(1318.51, 0.26, 0.09, 225),
-    ),
-  )
+  playChime([
+    [659.25, 0.12, 0.085, 0],
+    [830.61, 0.12, 0.085, 75],
+    [987.77, 0.14, 0.09, 150],
+    [1318.51, 0.26, 0.09, 225],
+  ])
 }
 
 function playGameOverSound() {
-  // Classic retro "shift closed" descending cadence (G4 -> F4 -> E4 -> D4 -> C4)
-  playChime(
-    new Array(
-      new Array(392.0, 0.14, 0.075, 0),
-      new Array(349.23, 0.14, 0.075, 130),
-      new Array(329.63, 0.14, 0.075, 260),
-      new Array(293.66, 0.16, 0.075, 390),
-      new Array(261.63, 0.36, 0.085, 520),
-    ),
-  )
+  playChime([
+    [392.0, 0.14, 0.075, 0],
+    [349.23, 0.14, 0.075, 130],
+    [329.63, 0.14, 0.075, 260],
+    [293.66, 0.16, 0.075, 390],
+    [261.63, 0.36, 0.085, 520],
+  ])
 }
 
 function ensureAudioUnlocked() {
@@ -1046,12 +1122,27 @@ function ensureAudioUnlocked() {
 }
 
 function primeAudioContext() {
-  ensureAudioUnlocked()
+  if (!isMuted && !document.hidden) {
+    ensureAudioUnlocked()
+  }
+  const desired = getDesiredBgmMode()
+  if (desired === "none") return
+  if (bgmMode === "none" || (bgmMode === "synth" && !backgroundMusicActive)) {
+    startBackgroundMusic()
+  } else if (desired === "mp3" && mainMp3Available && mainBgmAudio.paused) {
+    startBackgroundMusic()
+  } else if (desired === "xmas" && xmasMp3Available && xmasBgmAudio.paused) {
+    startBackgroundMusic()
+  }
 }
-document.addEventListener("pointerdown", primeAudioContext, {
-  once: true,
+
+document.addEventListener("pointerdown", primeAudioContext)
+document.addEventListener("touchstart", primeAudioContext, { passive: true })
+document.addEventListener("keydown", primeAudioContext)
+window.addEventListener("pageshow", () => {
+  startBackgroundMusic()
 })
-document.addEventListener("keydown", primeAudioContext, { once: true })
+
 function updateMuteButtons() {
   const strings = getStrings()
   document.querySelectorAll("[data-mute-toggle]").forEach((button) => {
@@ -1070,12 +1161,14 @@ function updateMuteButtons() {
   })
 }
 
-// Optional: remember mute state across reloads
 isMuted = localStorage.getItem("grillOpsMuted") === "true"
 
 function toggleMute() {
   isMuted = !isMuted
   localStorage.setItem("grillOpsMuted", String(isMuted))
+  const bgmVolume = isMuted ? 0 : 0.28
+  mainBgmAudio.volume = bgmVolume
+  xmasBgmAudio.volume = bgmVolume
   if (!isMuted) ensureAudioUnlocked()
   if (masterGain && audioCtx) {
     masterGain.gain.setTargetAtTime(
@@ -1092,6 +1185,7 @@ function toggleMute() {
 function isTouchDevice() {
   return navigator.maxTouchPoints > 0 || "ontouchstart" in window
 }
+
 function requestGameFullscreen() {
   try {
     if (document.fullscreenElement) {
@@ -1125,6 +1219,7 @@ const bgCtx = bgCanvas.getContext("2d")
 const gameElement = document.getElementById("game")
 const lightingCanvas = document.createElement("canvas")
 const lightingCtx = lightingCanvas.getContext("2d")
+
 function resizeLightingCanvas() {
   lightingCanvas.width = Math.max(1, Math.round(W * 0.5))
   lightingCanvas.height = Math.max(1, Math.round(H * 0.5))
@@ -1137,11 +1232,13 @@ function resizeLightingCanvas() {
     0,
   )
 }
+
 function isMobilePortraitViewport() {
   return (
     window.innerWidth <= 768 && window.innerHeight > window.innerWidth
   )
 }
+
 function resizeCanvasForViewport() {
   const width = isMobilePortraitViewport()
     ? window.innerWidth
@@ -1178,7 +1275,9 @@ function resizeCanvasForViewport() {
   if (changed) resizeLightingCanvas()
   return changed
 }
+
 resizeCanvasForViewport()
+
 const embers = []
 const stars = []
 const snowflakes = []
@@ -1195,6 +1294,7 @@ for (let i = 0; i < 40; i++) {
     color: `rgba(255, ${115 + Math.floor(Math.random() * 95)}, ${25 + Math.floor(Math.random() * 45)}, ${0.35 + Math.random() * 0.45})`,
   })
 }
+
 for (let i = 0; i < 60; i++) {
   stars.push({
     x: Math.random() * W,
@@ -1204,6 +1304,7 @@ for (let i = 0; i < 60; i++) {
     speed: 0.02 + Math.random() * 0.03,
   })
 }
+
 for (let i = 0; i < 75; i++) {
   const depth = 0.45 + Math.random() * 0.95
   snowflakes.push({
@@ -1257,10 +1358,7 @@ function drawBackground() {
   const imageKey = BG_MODE_KEYS[selectedDifficultyKey]
   const image = BG_IMAGE_CACHE[imageKey]
   if (image && image.complete && image.naturalWidth > 0) {
-    const scale = Math.max(
-      W / image.naturalWidth,
-      H / image.naturalHeight,
-    )
+    const scale = Math.max(W / image.naturalWidth, H / image.naturalHeight)
     const drawWidth = image.naturalWidth * scale
     const drawHeight = image.naturalHeight * scale
     bgCtx.drawImage(
@@ -1283,6 +1381,7 @@ function drawBackground() {
   sky.addColorStop(1, theme.sky[2])
   bgCtx.fillStyle = sky
   bgCtx.fillRect(0, 0, W, H)
+
   // === GrillOps district horizon ===
   bgCtx.save()
   bgCtx.fillStyle = theme.hill
@@ -1355,14 +1454,10 @@ function drawBackground() {
     storeY = H * 0.55,
     storeW = 128,
     storeH = 180
-  // Smoker chimney on the roof
   bgCtx.fillStyle = "#1e293b"
   bgCtx.fillRect(storeX + 30, storeY - 38, 16, 30)
   bgCtx.fillRect(storeX + 26, storeY - 42, 24, 6)
-  // Gentle chimney smoke puffs
-  const smokePhase = prefersReducedMotion
-    ? 0
-    : performance.now() * 0.0012
+  const smokePhase = prefersReducedMotion ? 0 : performance.now() * 0.0012
   for (let sIdx = 0; sIdx < 3; sIdx++) {
     const sy = storeY - 50 - ((smokePhase * 18 + sIdx * 16) % 44)
     const sx = storeX + 38 + Math.sin(smokePhase + sIdx * 1.4) * 6
@@ -1371,16 +1466,12 @@ function drawBackground() {
     bgCtx.fillStyle = "rgba(226, 232, 240, 0.16)"
     bgCtx.fill()
   }
-  // Main shack body & awning roof
   bgCtx.fillStyle = theme.store
   bgCtx.fillRect(storeX - storeW / 2, storeY, storeW, storeH)
   bgCtx.fillRect(storeX - storeW / 2 - 10, storeY - 10, storeW + 20, 18)
-  // Server rack window (left) with blinking LEDs + BBQ fire window (right)
   bgCtx.fillStyle = "rgba(15, 23, 42, 0.72)"
   bgCtx.fillRect(storeX - 48, storeY + 82, 38, 48)
-  const ledPulse = prefersReducedMotion
-    ? 1
-    : Math.sin(performance.now() * 0.006)
+  const ledPulse = prefersReducedMotion ? 1 : Math.sin(performance.now() * 0.006)
   for (let row = 0; row < 4; row++) {
     bgCtx.fillStyle = row === 2 && ledPulse < 0 ? "#fbbf24" : "#22c55e"
     bgCtx.fillRect(storeX - 42, storeY + 89 + row * 10, 4, 4)
@@ -1391,10 +1482,8 @@ function drawBackground() {
   bgCtx.fillRect(storeX + 10, storeY + 82, 38, 48)
   bgCtx.fillStyle = "rgba(249, 115, 22, 0.55)"
   bgCtx.fillRect(storeX + 16, storeY + 114, 26, 10)
-  // Door
   bgCtx.fillStyle = "rgba(255, 220, 170, 0.18)"
   bgCtx.fillRect(storeX - 9, storeY + 138, 18, 42)
-  // Glowing sign ("GRILLOPS") + terminal/flame badge
   bgCtx.globalAlpha = 0.92
   bgCtx.fillStyle = theme.sign
   bgCtx.shadowColor = theme.sign
@@ -1494,8 +1583,7 @@ let game = {
   shiftDropIndex: 0,
   bonusCuePlayed: false,
   closingRushActive: false,
-  minimumSpawnInterval:
-    DIFFICULTIES.normal.minimumSpawnInterval / 1000,
+  minimumSpawnInterval: DIFFICULTIES.normal.minimumSpawnInterval / 1000,
   achievementStats: {
     donutsCaught: 0,
     espressosCaught: 0,
@@ -1510,8 +1598,10 @@ let game = {
   lastTime: 0,
   spawnRate: DIFFICULTIES.normal.spawnInterval / 1000,
 }
+
 let rafId = null
 let pausedForVisibility = false
+
 // ===== Shapes =====
 const SHAPES = {
   crispyFries: (r) => {
@@ -1605,7 +1695,6 @@ const SHAPES = {
     p.closePath()
     return p
   },
-
   serverOutage: (r) => {
     const s = r / 26
     const p = new Path2D()
@@ -1621,6 +1710,7 @@ const SHAPES = {
 }
 
 const SHAPE_CACHE = new Map()
+
 function getShapePath(kind, radius) {
   let pathsByRadius = SHAPE_CACHE.get(kind)
   if (!pathsByRadius) {
@@ -1712,6 +1802,7 @@ const TYPES = [
     weight: 3,
   },
 ]
+
 const NIGHT_TYPES = TYPES.concat([
   {
     kind: "frigarui",
@@ -1752,11 +1843,13 @@ const NIGHT_TYPES = TYPES.concat([
     fallSpeedMultiplier: 1,
   },
 ])
+
 const HARD_TYPES = TYPES.map((type) =>
   type.kind === "prodBug" || type.kind === "serverOutage"
     ? { ...type, weight: 15 }
     : type,
 )
+
 const CHRISTMAS_TYPES = TYPES.filter((type) => type.kind !== "bere")
   .map((type) =>
     type.kind === "ceafaPorc"
@@ -1792,6 +1885,7 @@ const CHRISTMAS_TYPES = TYPES.filter((type) => type.kind !== "bere")
       weight: 3,
     },
   ])
+
 const TYPE_TABLES = {
   standard: {
     types: TYPES,
@@ -1799,17 +1893,11 @@ const TYPE_TABLES = {
   },
   easy: {
     types: NIGHT_TYPES,
-    totalWeight: NIGHT_TYPES.reduce(
-      (total, type) => total + type.weight,
-      0,
-    ),
+    totalWeight: NIGHT_TYPES.reduce((total, type) => total + type.weight, 0),
   },
   hard: {
     types: HARD_TYPES,
-    totalWeight: HARD_TYPES.reduce(
-      (total, type) => total + type.weight,
-      0,
-    ),
+    totalWeight: HARD_TYPES.reduce((total, type) => total + type.weight, 0),
   },
   christmas: {
     types: CHRISTMAS_TYPES,
@@ -1838,6 +1926,7 @@ const OBJECT_SIZES = {
 }
 
 const NIGHT_DROP_PRIORITY = ["prodHotfix", "palinca", "frigarui"]
+
 function pickType() {
   const table = TYPE_TABLES[game.difficultyKey] || TYPE_TABLES.standard
   if (game.nightDropTimers) {
@@ -1908,19 +1997,18 @@ function getRank(score) {
   if (game.difficulty.christmas && score > 150) {
     return strings.christmasRank
   }
-  const index = RANK_THRESHOLDS.findIndex(
-    (maxScore) => score <= maxScore,
-  )
+  const index = RANK_THRESHOLDS.findIndex((maxScore) => score <= maxScore)
   if (index === -1)
     throw new Error(`No GrillOps rank exists for score ${score}.`)
   return strings.ranks[index]
 }
-// ===== Cursor (BBQ grill / server rack plate) tracking =====
+
+// ===== Cursor tracking =====
 let cursorX = W * 0.5
 let cursorY = H * 0.85
 let prevCursorX = null
-const TOUCH_VERTICAL_OFFSET = 28 // Keeps the catch mouth visible above a finger on touch screens
-let cursorBox = { w: 110, h: 70 } // grill size
+const TOUCH_VERTICAL_OFFSET = 28
+let cursorBox = { w: 110, h: 70 }
 let cursorHatSway = 0,
   cursorHatBob = 0
 
@@ -1951,7 +2039,6 @@ canvas.addEventListener("mousemove", (e) => {
   )
 })
 
-
 function moveCursorToTouch(event) {
   if (!event) return
   if (typeof event.preventDefault === "function") event.preventDefault()
@@ -1973,6 +2060,7 @@ function moveCursorToTouch(event) {
     prevCursorX = cursorX
   }
 }
+
 canvas.addEventListener("touchstart", moveCursorToTouch, {
   passive: false,
 })
@@ -1985,13 +2073,13 @@ window.addEventListener("resize", () => {
     oldH = H
   if (!resizeCanvasForViewport()) return
   const scaleX = W / oldW,
-    scaleY = H / oldH;
-  [embers, stars, snowflakes].forEach((particles) => {
-    particles.forEach((particle) => {
-      particle.x *= scaleX
-      particle.y *= scaleY
+    scaleY = H / oldH
+    ;[embers, stars, snowflakes].forEach((particles) => {
+      particles.forEach((particle) => {
+        particle.x *= scaleX
+        particle.y *= scaleY
+      })
     })
-  })
   if (game.running) {
     game.objects.forEach((object) => {
       object.x *= scaleX
@@ -2002,7 +2090,6 @@ window.addEventListener("resize", () => {
   cursorY = Math.max(0, Math.min(H, cursorY * scaleY))
 })
 
-// Check if object is inside cursor box
 function getBoxWidthMultiplier() {
   return (
     (game.boxWidenTime > 0 ? 1.5 : 1) *
@@ -2043,20 +2130,14 @@ function collectObject(o) {
     if (o.kind === "ceafaPorc") game.achievementStats.donutsCaught += 1
     if (game.difficultyKey === "easy") {
       if (o.kind === "frigarui") game.achievementStats.brisketCaught += 1
-      if (o.kind === "prodHotfix")
-        game.achievementStats.hotfixCaught += 1
+      if (o.kind === "prodHotfix") game.achievementStats.hotfixCaught += 1
       if (o.kind === "palinca") {
         game.zenTime = 4
         showFloatingText(o.x, o.y - 20, strings.floatZenPace, "#ffe0a0")
       }
       if (o.kind === "espresso") {
         game.clearVisionTime = 5
-        showFloatingText(
-          o.x,
-          o.y - 20,
-          strings.floatClearVision,
-          "#fff0cc",
-        )
+        showFloatingText(o.x, o.y - 20, strings.floatClearVision, "#fff0cc")
       }
     }
     const points = o.points * (game.multiplierTime > 0 ? 2 : 1)
@@ -2114,12 +2195,12 @@ function collectBurst(x, y, color) {
     const angle = (i / count) * Math.PI * 2
     const dist = 30 + Math.random() * 30
     p.style.cssText = `
-                position:absolute; left:${x}px; top:${y}px;
-                width:6px; height:6px; border-radius:50%;
-                background:${color}; box-shadow:0 0 10px ${color};
-                pointer-events:none; z-index:4;
-                transition: transform 0.4s ease-out, opacity 0.4s;
-              `
+      position:absolute; left:${x}px; top:${y}px;
+      width:6px; height:6px; border-radius:50%;
+      background:${color}; box-shadow:0 0 10px ${color};
+      pointer-events:none; z-index:4;
+      transition: transform 0.4s ease-out, opacity 0.4s;
+    `
     p.className = "burst"
     document.getElementById("game").appendChild(p)
     requestAnimationFrame(() => {
@@ -2155,8 +2236,7 @@ const roundCueElement = document.getElementById("roundCue")
 const multiplierElement = document.getElementById("multiplier")
 const nightEffectsElement = document.getElementById("nightEffects")
 const zenTimerElement = document.getElementById("zenTimer")
-const clearVisionTimerElement =
-  document.getElementById("clearVisionTimer")
+const clearVisionTimerElement = document.getElementById("clearVisionTimer")
 let lastDisplayedSeconds = null
 let lastDisplayedMultiplierSeconds = null
 let lastZenSeconds = -1
@@ -2187,9 +2267,7 @@ function updateScheduledBonusCue() {
     return
   const { kinds } = game.difficulty.shiftDrops
   const kind = kinds[game.shiftDropIndex % kinds.length]
-  const item = TYPE_TABLES.standard.types.find(
-    (type) => type.kind === kind,
-  )
+  const item = TYPE_TABLES.standard.types.find((type) => type.kind === kind)
   if (!item) throw new Error(`Unknown scheduled bonus cue: ${kind}`)
   game.bonusCuePlayed = true
   roundCueElement.textContent = getStrings().nextUp(getItemLabel(item))
@@ -2217,10 +2295,7 @@ function updateNightEffectsHud() {
   }
   if (visionSeconds !== lastClearVisionSeconds) {
     lastClearVisionSeconds = visionSeconds
-    clearVisionTimerElement.classList.toggle(
-      "hidden",
-      visionSeconds <= 0,
-    )
+    clearVisionTimerElement.classList.toggle("hidden", visionSeconds <= 0)
     if (visionSeconds > 0)
       clearVisionTimerElement.textContent =
         strings.hudClearVision(visionSeconds)
@@ -2263,8 +2338,7 @@ function updateNightDimming(dt) {
   const progress = game.dimTransitionElapsed / game.dimTransitionDuration
   const eased = progress * progress * (3 - 2 * progress)
   game.currentDimAlpha =
-    game.dimStartAlpha +
-    (game.dimTargetAlpha - game.dimStartAlpha) * eased
+    game.dimStartAlpha + (game.dimTargetAlpha - game.dimStartAlpha) * eased
 }
 
 function activateClosingRush() {
@@ -2303,23 +2377,22 @@ function updateMultiplierHud() {
 
 function updateDifficultyMenu(difficultyKey) {
   const difficulty = DIFFICULTIES[difficultyKey]
-  if (!difficulty)
-    throw new Error(`Unknown difficulty: ${difficultyKey}`)
+  if (!difficulty) throw new Error(`Unknown difficulty: ${difficultyKey}`)
+  const previousDifficultyKey = selectedDifficultyKey
   const difficultyText = getDifficultyText(difficultyKey)
   const strings = getStrings()
   const isXmas = Boolean(difficulty.christmas)
   selectedDifficultyKey = difficultyKey
-  backgroundMusicForRound = false
-  stopBackgroundMusic()
   document.getElementById("modePace").textContent = difficultyText.pace
   document.getElementById("difficultyHint").textContent =
     difficultyText.description
   document.getElementById("modeTip").textContent = difficultyText.tip
   document.querySelectorAll(".difficulty-card").forEach((card) => {
-    card.classList.toggle(
-      "is-selected",
-      card.querySelector('input[name="difficulty"]').checked,
-    )
+    const input = card.querySelector('input[name="difficulty"]')
+    const cardKey = input?.value || card.dataset.difficulty
+    const isSelected = cardKey === difficultyKey
+    if (input) input.checked = isSelected
+    card.classList.toggle("is-selected", isSelected)
   })
   document.getElementById("ceafaLegendPoints").textContent = isXmas
     ? "+50"
@@ -2330,9 +2403,7 @@ function updateDifficultyMenu(difficultyKey) {
   const greenPipelinePoints = document.getElementById(
     "greenPipelineLegendPoints",
   )
-  const bonusHealthName = document.getElementById(
-    "bonusHealthLegendName",
-  )
+  const bonusHealthName = document.getElementById("bonusHealthLegendName")
   const bonusHealthPoints = document.getElementById(
     "bonusHealthLegendPoints",
   )
@@ -2341,9 +2412,8 @@ function updateDifficultyMenu(difficultyKey) {
   const greenPipelineIcon = document.getElementById(
     "greenPipelineLegendIcon",
   )
-  const bonusHealthIcon = document.getElementById(
-    "bonusHealthLegendIcon",
-  )
+  const bonusHealthIcon = document.getElementById("bonusHealthLegendIcon")
+
   const icons = {
     greenPipeline:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.2" width="19" height="17.6" rx="3.2" fill="#bbf7d0" stroke="#15803d" stroke-width="1.2"/><path d="M6.5 12h11" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.5" cy="12" r="2.3" fill="#15803d"/><circle cx="12" cy="12" r="2.3" fill="#16a34a"/><circle cx="17.5" cy="12" r="2.3" fill="#22c55e"/></svg>',
@@ -2387,6 +2457,7 @@ function updateDifficultyMenu(difficultyKey) {
     powerUpName.textContent = strings.items.bere
     powerUpIcon.className = "bonus-icon is-beer"
   }
+
   const bgKey = BG_MODE_KEYS?.[difficultyKey] || "day"
   const menuEl = document.getElementById("titleScreen")
   const nextImg = BG_IMAGE_CACHE?.[bgKey]
@@ -2394,18 +2465,47 @@ function updateDifficultyMenu(difficultyKey) {
   if (menuEl && nextImg && nextImg.src) {
     applyMenuBackground(nextImg)
   }
+
+  if (previousDifficultyKey !== difficultyKey) {
+    startBackgroundMusic()
+  }
 }
-document
-  .getElementById("difficultyOptions")
-  .addEventListener("change", (event) => {
-    const input = event.target
-    if (
-      !(input instanceof HTMLInputElement) ||
-      input.name !== "difficulty"
-    )
-      return
-    updateDifficultyMenu(input.value)
-  })
+
+function handleDifficultySelectionTarget(target) {
+  if (!(target instanceof Element)) return null
+  const card = target.closest('.difficulty-card, [data-difficulty]')
+  if (!card) return null
+  const input = card.querySelector('input[name="difficulty"]')
+  const key = (input instanceof HTMLInputElement ? input.value : null) || card.dataset.difficulty
+  if (!key || !DIFFICULTIES[key]) return null
+  if (input instanceof HTMLInputElement && !input.checked) {
+    input.checked = true
+  }
+  return key
+}
+
+const difficultyOptionsElement = document.getElementById("difficultyOptions")
+
+difficultyOptionsElement.addEventListener("change", (event) => {
+  const input = event.target
+  if (
+    !(input instanceof HTMLInputElement) ||
+    input.name !== "difficulty"
+  )
+    return
+  updateDifficultyMenu(input.value)
+})
+
+difficultyOptionsElement.addEventListener("click", (event) => {
+  const key = handleDifficultySelectionTarget(event.target)
+  if (!key) return
+  if (key !== selectedDifficultyKey) {
+    updateDifficultyMenu(key)
+  } else {
+    updateDifficultyMenu(key)
+  }
+})
+
 document
   .getElementById("durationOptions")
   .addEventListener("change", (event) => {
@@ -2419,7 +2519,9 @@ document
       )
     })
   })
+
 applyLanguage()
+startBackgroundMusic()
 document.getElementById("startButton").focus()
 
 function spawnObject() {
@@ -2461,9 +2563,9 @@ function spawnObject() {
 
 function startGame() {
   ensureAudioUnlocked()
-  const selectedDifficulty = document.querySelector(
-    'input[name="difficulty"]:checked',
-  )?.value
+  const selectedDifficulty =
+    document.querySelector('input[name="difficulty"]:checked')?.value ||
+    selectedDifficultyKey
   const difficulty = DIFFICULTIES[selectedDifficulty]
   if (!selectedDifficulty || !difficulty)
     throw new Error("Choose a valid difficulty before starting.")
@@ -2524,7 +2626,7 @@ function startGame() {
     lastTime: performance.now(),
     spawnRate: difficulty.spawnInterval / 1000,
   }
-  backgroundMusicForRound = true
+
   cursorX = W / 2
   cursorY = H * (isMobilePortraitViewport() ? 0.88 : 0.8)
   cursorHatSway = 0
@@ -2578,13 +2680,17 @@ document.addEventListener("keydown", (event) => {
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    stopBackgroundMusic()
     if (game.running && !game.paused) {
       pausedForVisibility = true
       togglePause(false)
     }
     return
   }
-  if (!pausedForVisibility) return
+  if (!pausedForVisibility) {
+    startBackgroundMusic()
+    return
+  }
   pausedForVisibility = false
   if (game.running && game.paused) togglePause(false)
 })
@@ -2617,6 +2723,7 @@ function endGame(hazardKind = null) {
   document.getElementById("gameOver").classList.remove("hidden")
   document.getElementById("playAgainButton").focus()
   document.getElementById("hud").classList.add("hidden")
+  startBackgroundMusic()
   lastBgTime = 0
   requestAnimationFrame(bgLoop)
 }
@@ -2649,7 +2756,6 @@ function renderAchievements() {
 }
 
 function showMenu() {
-  backgroundMusicForRound = false
   stopBackgroundMusic()
   pausedForVisibility = false
   if (rafId) {
@@ -2665,6 +2771,7 @@ function showMenu() {
   canvas.classList.add("hidden")
   document.getElementById("titleScreen").classList.remove("hidden")
   document.getElementById("startButton").focus()
+  startBackgroundMusic()
   lastBgTime = 0
   requestAnimationFrame(bgLoop)
 }
@@ -2699,6 +2806,7 @@ function loop(now) {
   ) {
     activateClosingRush()
   }
+
   game.multiplierTime = Math.max(0, game.multiplierTime - dt)
   game.boxWidenTime = Math.max(0, game.boxWidenTime - dt)
   game.zenTime = Math.max(0, game.zenTime - dt)
@@ -2775,9 +2883,9 @@ function loop(now) {
   }
 }
 
-// Start background animation immediately so the menu has a live scene
 let lastBgTime = performance.now()
 let bgFrameSkip = 0
+
 function bgLoop(now) {
   if (!game.running) {
     if (now - lastBgTime >= 1000 / 30 - 1) {
@@ -2787,58 +2895,8 @@ function bgLoop(now) {
     requestAnimationFrame(bgLoop)
   }
 }
+
 requestAnimationFrame(bgLoop)
-
-function traceCursorBox(width, height) {
-  const radius = 12
-  ctx.beginPath()
-  ctx.moveTo(-width / 2 + radius, -height / 2)
-  ctx.lineTo(width / 2 - radius, -height / 2)
-  ctx.quadraticCurveTo(
-    width / 2,
-    -height / 2,
-    width / 2,
-    -height / 2 + radius,
-  )
-  ctx.lineTo(width / 2, height / 2 - radius)
-  ctx.quadraticCurveTo(
-    width / 2,
-    height / 2,
-    width / 2 - radius,
-    height / 2,
-  )
-  ctx.lineTo(-width / 2 + radius, height / 2)
-  ctx.quadraticCurveTo(
-    -width / 2,
-    height / 2,
-    -width / 2,
-    height / 2 - radius,
-  )
-  ctx.lineTo(-width / 2, -height / 2 + radius)
-  ctx.quadraticCurveTo(
-    -width / 2,
-    -height / 2,
-    -width / 2 + radius,
-    -height / 2,
-  )
-  ctx.closePath()
-}
-
-function drawGrillStatusLed(x, y, color, glowColor) {
-  ctx.save()
-  ctx.beginPath()
-  ctx.arc(x, y, 2.8, 0, Math.PI * 2)
-  ctx.fillStyle = color
-  ctx.shadowColor = glowColor
-  ctx.shadowBlur = 7
-  ctx.fill()
-  ctx.shadowBlur = 0
-  ctx.beginPath()
-  ctx.arc(x - 0.8, y - 0.8, 0.9, 0, Math.PI * 2)
-  ctx.fillStyle = "rgba(255, 255, 255, 0.85)"
-  ctx.fill()
-  ctx.restore()
-}
 
 function drawNightLighting() {
   const scale = Math.min(W / BASE_CANVAS_WIDTH, H / BASE_CANVAS_HEIGHT)
@@ -2870,8 +2928,7 @@ function drawNightLighting() {
 
   const ambientX = W * 0.16,
     ambientY = H * 0.24
-  const ambientRadius =
-    game.difficulty.nightLighting.ambientRadius * scale
+  const ambientRadius = game.difficulty.nightLighting.ambientRadius * scale
   const ambient = lightingCtx.createRadialGradient(
     ambientX,
     ambientY,
@@ -2888,7 +2945,6 @@ function drawNightLighting() {
   lightingCtx.arc(ambientX, ambientY, ambientRadius, 0, Math.PI * 2)
   lightingCtx.fill()
 
-  // Warm grill ember glow tint inside the cursor light pocket
   lightingCtx.globalCompositeOperation = "source-over"
   const warmTint = lightingCtx.createRadialGradient(
     cursorX,
@@ -2979,7 +3035,6 @@ function drawItemLabels() {
     ctx.font = "bold 10px Georgia"
     ctx.textAlign = "center"
 
-    // Subtle, airy translucent backdrop
     const textW = Math.min(ctx.measureText(text).width, 115)
     const padX = 6
     const boxW = textW + padX * 2
@@ -2989,7 +3044,6 @@ function drawItemLabels() {
     ctx.roundRect(labelX - boxW / 2, labelY - 10.5, boxW, boxH, 7)
     ctx.fill()
 
-    // Color-coded text with soft shadow
     const isHazard =
       o.good === false ||
       o.kind === "prodBug" ||
@@ -3024,13 +3078,11 @@ function drawTimerBar() {
   const isLowTime = !game.endless && game.timeLeft <= 10
 
   ctx.save()
-  // Dark recessed track
   ctx.fillStyle = "rgba(18, 12, 8, 0.55)"
   ctx.beginPath()
   ctx.roundRect(20, 50, barW, barH, 3.5)
   ctx.fill()
 
-  // Active timer fill (emerald-gold in Endless, gold->crimson countdown in Timed)
   if (progress > 0) {
     const fillGrad = ctx.createLinearGradient(
       20,
@@ -3058,18 +3110,12 @@ function drawTimerBar() {
     ctx.shadowBlur = 0
   }
 
-  // Thin antique brass border
   ctx.strokeStyle = "rgba(232, 200, 122, 0.45)"
   ctx.lineWidth = 1
   ctx.beginPath()
   ctx.roundRect(20, 50, barW, barH, 3.5)
   ctx.stroke()
   ctx.restore()
-}
-
-const MUG_LIQUID_COLORS = {
-  palinca: "#d97706",
-  vinFiert: "#8b1e1e",
 }
 
 function draw() {
@@ -3149,13 +3195,11 @@ function draw() {
     if (o.kind === "crispyFries") {
       ctx.save()
 
-      // Soft ground/drop shadow so the fries pop off the snow/background
       ctx.fillStyle = "rgba(0, 0, 0, 0.25)"
       ctx.beginPath()
       ctx.ellipse(0, 18 * s, 12 * s, 3.5 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Golden crinkle/cut fries sticking out
       const fries = [
         [-10, -18, 4.2, 16, "#fde047", "#ca8a04"],
         [-4.5, -21, 4.4, 19, "#fef08a", "#ca8a04"],
@@ -3172,7 +3216,6 @@ function draw() {
         ctx.fill()
         ctx.stroke()
 
-        // Crisp highlight line on each fry
         ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"
         ctx.lineWidth = 0.8 * s
         ctx.beginPath()
@@ -3181,7 +3224,6 @@ function draw() {
         ctx.stroke()
       })
 
-      // Warm kraft paper cup / sleeve (no red "hazard" look)
       const cupGrad = ctx.createLinearGradient(
         -13 * s,
         -4 * s,
@@ -3204,7 +3246,6 @@ function draw() {
       ctx.fill()
       ctx.stroke()
 
-      // Rolled top rim on the kraft sleeve
       ctx.strokeStyle = "#e6be96"
       ctx.lineWidth = 1.5 * s
       ctx.beginPath()
@@ -3212,7 +3253,6 @@ function draw() {
       ctx.quadraticCurveTo(0, -0.4 * s, 12.2 * s, -3.2 * s)
       ctx.stroke()
 
-      // Subtle folded seam / stamp detail in center
       ctx.strokeStyle = "rgba(92, 58, 30, 0.45)"
       ctx.lineWidth = 1.1 * s
       ctx.beginPath()
@@ -3220,7 +3260,6 @@ function draw() {
       ctx.lineTo(0, 15.5 * s)
       ctx.stroke()
 
-      // Tiny salt/pepper/herb speckles on the fries
       const specks = [
         [-8, -10, "#ffffff"],
         [-2.5, -13, "#fef9c3"],
@@ -3254,7 +3293,6 @@ function draw() {
         const hh = m.h * 0.5 * s
         const b = m.bend * s
 
-        // Organic curved sausage path (no rigid rectangle)
         ctx.beginPath()
         ctx.moveTo(-hw + hh * 0.6, -hh)
         ctx.quadraticCurveTo(0, -hh + b, hw - hh * 0.6, -hh)
@@ -3277,7 +3315,6 @@ function draw() {
         )
         ctx.closePath()
 
-        // Rich roasted meat shading
         const meatGrad = ctx.createLinearGradient(0, -hh, 0, hh)
         meatGrad.addColorStop(0, "#6e2b16")
         meatGrad.addColorStop(0.28, "#8f3b1e")
@@ -3286,11 +3323,9 @@ function draw() {
         ctx.fillStyle = meatGrad
         ctx.fill()
 
-        // Clip inside sausage for realistic sear marks, texture & oil sheen
         ctx.save()
         ctx.clip()
 
-        // Soft Maillard sear bands (blurred look instead of hard black lines)
         ctx.strokeStyle = "rgba(28, 7, 3, 0.72)"
         ctx.lineWidth = 2.1 * s
         ctx.lineCap = "round"
@@ -3301,7 +3336,6 @@ function draw() {
           ctx.stroke()
         }
 
-        // Subtle minced-meat & herb/pepper texture flecks
         const flecks = [
           [-8, -1.5, "rgba(217, 130, 88, 0.35)"],
           [-3, 1.8, "rgba(35, 10, 4, 0.45)"],
@@ -3317,7 +3351,6 @@ function draw() {
           ctx.fill()
         })
 
-        // Warm sizzle/oil sheen along the upper ridge
         const sheenGrad = ctx.createLinearGradient(0, -hh, 0, 0)
         sheenGrad.addColorStop(0, "rgba(255, 215, 175, 0.32)")
         sheenGrad.addColorStop(1, "rgba(255, 215, 175, 0)")
@@ -3328,7 +3361,6 @@ function draw() {
         ctx.restore()
       })
 
-      // Realistic golden-ochre Romanian mustard dollop (no cartoon outline)
       const mx = 14.5 * s
       const my = 3.5 * s
 
@@ -3375,7 +3407,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Soft creamy swirl crease inside the mustard
       ctx.strokeStyle = "rgba(125, 89, 12, 0.45)"
       ctx.lineWidth = 1.1 * s
       ctx.lineCap = "round"
@@ -3383,7 +3414,6 @@ function draw() {
       ctx.arc(mx - 0.3 * s, my + 0.4 * s, 3.2 * s, 0.3, Math.PI * 1.45)
       ctx.stroke()
 
-      // Natural creamy gloss highlight
       ctx.fillStyle = "rgba(255, 248, 214, 0.55)"
       ctx.beginPath()
       ctx.ellipse(
@@ -3404,7 +3434,6 @@ function draw() {
       ctx.save()
       ctx.clip(path)
 
-      // Deep industrial marine-blue painted steel base
       const bodyGrad = ctx.createLinearGradient(0, -16 * s, 0, 16 * s)
       bodyGrad.addColorStop(0, "#1d6fa5")
       bodyGrad.addColorStop(0.45, "#0e5282")
@@ -3413,18 +3442,14 @@ function draw() {
       ctx.fillStyle = bodyGrad
       ctx.fillRect(-24 * s, -24 * s, 48 * s, 48 * s)
 
-      // Corrugated steel vertical ribs (light + shadow bevel per rib)
       for (let rx = -17; rx <= 17; rx += 4.2) {
-        // Sunlit side of rib
         ctx.fillStyle = "rgba(125, 211, 252, 0.16)"
         ctx.fillRect(rx * s, -15 * s, 1.5 * s, 30 * s)
 
-        // Shaded groove of rib
         ctx.fillStyle = "rgba(3, 21, 38, 0.42)"
         ctx.fillRect((rx + 1.5) * s, -15 * s, 1.6 * s, 30 * s)
       }
 
-      // Heavy top & bottom structural steel header rails
       const topRailGrad = ctx.createLinearGradient(
         0,
         -17 * s,
@@ -3449,7 +3474,6 @@ function draw() {
       ctx.fillStyle = botRailGrad
       ctx.fillRect(-22 * s, 10.5 * s, 44 * s, 6.5 * s)
 
-      // Subtle horizontal seam lines along the rails
       ctx.strokeStyle = "rgba(2, 18, 33, 0.55)"
       ctx.lineWidth = 0.9 * s
       ctx.beginPath()
@@ -3459,7 +3483,6 @@ function draw() {
       ctx.lineTo(22 * s, 10.5 * s)
       ctx.stroke()
 
-      // Industrial corner castings & subtle rust/wear flecks
       const corners = [
         [-16.5, -15.5],
         [12.5, -15.5],
@@ -3469,15 +3492,13 @@ function draw() {
       corners.forEach(([cx, cy]) => {
         ctx.fillStyle = "#082f49"
         ctx.fillRect(cx * s, cy * s, 4 * s, 4 * s)
-        ctx.fillStyle = "rgba(180, 83, 9, 0.28)" // subtle weathered rust tint
+        ctx.fillStyle = "rgba(180, 83, 9, 0.28)"
         ctx.fillRect((cx + 0.6) * s, (cy + 0.6) * s, 2.8 * s, 2.8 * s)
       })
 
-      // Stenciled white container stack + whale hull emblem (slightly faded paint)
       ctx.save()
       ctx.translate(0, 0.5 * s)
 
-      // Mini stacked container blocks
       const blocks = [
         [-7.5, -6.5],
         [-3.2, -6.5],
@@ -3490,36 +3511,30 @@ function draw() {
         ctx.fillRect(bx * s, by * s, 3.6 * s, 3.1 * s)
       })
 
-      // Curved whale silhouette underneath the stack
       ctx.fillStyle = "rgba(241, 245, 249, 0.9)"
       ctx.beginPath()
       ctx.moveTo(-9.5 * s, -2.5 * s)
       ctx.lineTo(6.5 * s, -2.5 * s)
-      // Tail fin
       ctx.quadraticCurveTo(9.2 * s, -2.8 * s, 10.8 * s, -5.8 * s)
       ctx.quadraticCurveTo(11.6 * s, -3.5 * s, 10.2 * s, -1.6 * s)
       ctx.quadraticCurveTo(12.2 * s, -1.5 * s, 12.6 * s, -0.3 * s)
       ctx.quadraticCurveTo(10.2 * s, 0.6 * s, 8.6 * s, -0.2 * s)
-      // Belly curve
       ctx.quadraticCurveTo(5.5 * s, 5.2 * s, -2.5 * s, 5.2 * s)
       ctx.quadraticCurveTo(-8.8 * s, 5.0 * s, -9.5 * s, -2.5 * s)
       ctx.closePath()
       ctx.fill()
 
-      // Tiny stenciled eye & belly groove on the whale
       ctx.fillStyle = "#0e5282"
       ctx.beginPath()
       ctx.arc(-5.6 * s, 1.2 * s, 0.75 * s, 0, Math.PI * 2)
       ctx.fill()
 
-      // Serial stencil code in top-right corner ("DCKR-01")
       ctx.fillStyle = "rgba(226, 232, 240, 0.65)"
       ctx.fillRect(8.5 * s, -9.5 * s, 6 * s, 0.9 * s)
       ctx.fillRect(10.5 * s, -7.8 * s, 4 * s, 0.9 * s)
 
       ctx.restore()
 
-      // Soft top-left metallic sheen across the whole container
       const glossGrad = ctx.createLinearGradient(
         -18 * s,
         -16 * s,
@@ -3578,7 +3593,6 @@ function draw() {
         ctx.closePath()
       }
 
-      // Helper for a ruffled green lettuce leaf
       const drawSaladLeaf = (lx, ly, rx, ry, rot, ruffles = 7) => {
         ctx.save()
         ctx.translate(lx * s, ly * s)
@@ -3610,7 +3624,6 @@ function draw() {
         ctx.closePath()
         ctx.fill()
 
-        // Central leaf rib
         ctx.strokeStyle = "rgba(220, 252, 231, 0.72)"
         ctx.lineWidth = 1.1 * s
         ctx.lineCap = "round"
@@ -3622,14 +3635,12 @@ function draw() {
         ctx.restore()
       }
 
-      // 1. Lush bed of green salad leaves underneath the pork slice
       drawSaladLeaf(-9, 5.5, 11.5, 7.5, -0.35, 7)
       drawSaladLeaf(8.5, 5.0, 11.5, 7.5, 0.35, 7)
       drawSaladLeaf(0, 8.5, 13.0, 7.2, 0.04, 8)
       drawSaladLeaf(-11, -3.5, 9.5, 6.5, -0.55, 6)
       drawSaladLeaf(11.5, -2.5, 9.5, 6.5, 0.5, 6)
 
-      // 2. Thick 3D roasted brown side wall
       const sideGrad = ctx.createLinearGradient(0, -4 * s, 0, 12 * s)
       sideGrad.addColorStop(0, "#6b3818")
       sideGrad.addColorStop(0.5, "#4d260f")
@@ -3660,12 +3671,10 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // 3. Warm light fat/rim edge around the top of the meat
       traceSteakContour(0)
       ctx.fillStyle = "#f2d5b3"
       ctx.fill()
 
-      // 4. Roasted brown top surface
       ctx.save()
       ctx.translate(0, -0.6 * s)
       ctx.scale(0.95, 0.92)
@@ -3686,24 +3695,21 @@ function draw() {
       ctx.save()
       ctx.clip()
 
-      // Dark roasted grill stripes
       ctx.strokeStyle = "rgba(33, 13, 4, 0.78)"
       ctx.lineWidth = 2.4 * s
-      ctx.lineCap = "round";
-      [-11, -5, 1, 7, 13].forEach((gx) => {
-        ctx.beginPath()
-        ctx.moveTo((gx - 4) * s, -14 * s)
-        ctx.lineTo((gx + 5) * s, 10 * s)
-        ctx.stroke()
-      })
+      ctx.lineCap = "round"
+        ;[-11, -5, 1, 7, 13].forEach((gx) => {
+          ctx.beginPath()
+          ctx.moveTo((gx - 4) * s, -14 * s)
+          ctx.lineTo((gx + 5) * s, 10 * s)
+          ctx.stroke()
+        })
 
-      // Melting butter pat on top
       ctx.fillStyle = "#fde68a"
       ctx.beginPath()
       ctx.ellipse(-6 * s, -4 * s, 2.8 * s, 1.7 * s, -0.2, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle top sheen
       const sheen = ctx.createLinearGradient(0, -13 * s, 0, 4 * s)
       sheen.addColorStop(0, "rgba(255, 243, 224, 0.22)")
       sheen.addColorStop(1, "rgba(255, 243, 224, 0)")
@@ -3719,7 +3725,6 @@ function draw() {
     if (o.kind === "sarmale") {
       ctx.save()
 
-      // 1. Light ceramic plate with a subtle vintage border ring
       const plateGrad = ctx.createRadialGradient(
         0,
         2 * s,
@@ -3737,14 +3742,12 @@ function draw() {
       ctx.ellipse(0, 5.5 * s, 21.5 * s, 9.2 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle decorative rim ring
       ctx.strokeStyle = "rgba(100, 116, 139, 0.35)"
       ctx.lineWidth = 1.0 * s
       ctx.beginPath()
       ctx.ellipse(0, 5.5 * s, 18.2 * s, 7.2 * s, 0, 0, Math.PI * 2)
       ctx.stroke()
 
-      // 2. Braised shredded cabbage bed (varză călită) underneath
       const shreds = [
         [-13, 3.5, 9, 2.6, 0.25, "#eab308"],
         [-6, 6.2, 11, 2.8, -0.15, "#f59e0b"],
@@ -3764,7 +3767,6 @@ function draw() {
         ctx.restore()
       })
 
-      // Helper for a warm golden-amber braised sarma roll
       const drawSarma = (cx, cy, w, h, rot, variant = 0) => {
         ctx.save()
         ctx.translate(cx * s, cy * s)
@@ -3796,7 +3798,6 @@ function draw() {
         ctx.save()
         ctx.clip()
 
-        // Glossy braised highlight along top edge
         ctx.fillStyle = "rgba(255, 243, 205, 0.32)"
         ctx.beginPath()
         ctx.ellipse(
@@ -3810,11 +3811,9 @@ function draw() {
         )
         ctx.fill()
 
-        // Soft underside shadow
         ctx.fillStyle = "rgba(58, 28, 5, 0.28)"
         ctx.fillRect(-hw, hh * 0.5, w * s, hh * 0.6)
 
-        // Subtle cabbage leaf folds & veins
         ctx.strokeStyle = "rgba(92, 46, 10, 0.36)"
         ctx.lineWidth = 0.95 * s
         ctx.beginPath()
@@ -3828,7 +3827,6 @@ function draw() {
         ctx.restore()
       }
 
-      // 3. Arranged sarmale rolls
       drawSarma(-12.5, 2.2, 11.5, 6.6, -0.55, 2)
       drawSarma(-7.5, -1.8, 12.0, 6.8, -0.45, 1)
       drawSarma(-1.5, -4.5, 12.5, 7.0, -0.35, 0)
@@ -3837,7 +3835,6 @@ function draw() {
       drawSarma(-4.5, 3.8, 12.0, 6.8, -0.42, 0)
       drawSarma(2.5, 3.2, 11.8, 6.6, -0.35, 2)
 
-      // 4. Small dollop of sour cream (smântână) tucked off to the right side of the rolls
       const smX = 11.5 * s
       const smY = 2.8 * s
 
@@ -3858,7 +3855,6 @@ function draw() {
       ctx.ellipse(smX, smY, 4.2 * s, 2.4 * s, 0.15, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle highlight on the small sour cream dollop
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)"
       ctx.beginPath()
       ctx.ellipse(
@@ -3872,7 +3868,6 @@ function draw() {
       )
       ctx.fill()
 
-      // 5. Sprinkled green herb / thyme flecks over the rolls
       const herbs = [
         [-11.5, 2.2, 0.4],
         [-8.2, -1.2, -0.5],
@@ -3908,11 +3903,9 @@ function draw() {
       const x = -w * 0.5
       const y = -h * 0.5
 
-      // Rounded badge path (no harsh outer outline)
       ctx.beginPath()
       ctx.roundRect(x, y, w, h, r)
 
-      // Rich emerald-jade surface gradient
       const cardGrad = ctx.createLinearGradient(x, y, x + w * 0.4, y + h)
       cardGrad.addColorStop(0, "#10b981")
       cardGrad.addColorStop(0.45, "#059669")
@@ -3920,11 +3913,9 @@ function draw() {
       ctx.fillStyle = cardGrad
       ctx.fill()
 
-      // Clip inside badge for depth, pipeline graph & glass sheen
       ctx.save()
       ctx.clip()
 
-      // Subtle recessed dark-green inner panel
       const panelGrad = ctx.createLinearGradient(
         0,
         y + 4 * s,
@@ -3944,7 +3935,6 @@ function draw() {
       )
       ctx.fill()
 
-      // Subtle top-left highlight & bottom-right edge shade (replaces harsh border)
       ctx.strokeStyle = "rgba(167, 243, 208, 0.45)"
       ctx.lineWidth = 1.2 * s
       ctx.beginPath()
@@ -3957,7 +3947,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // Pipeline connecting track
       const trackY = -4.5 * s
       const trackGrad = ctx.createLinearGradient(
         -11 * s,
@@ -3977,12 +3966,10 @@ function draw() {
       ctx.lineTo(10.5 * s, trackY)
       ctx.stroke()
 
-      // Pipeline stage nodes (build, test, deploy)
       const nodes = [-10.5, 0, 10.5]
       nodes.forEach((nx, idx) => {
         const px = nx * s
 
-        // Soft glow around each passing node
         ctx.fillStyle =
           idx === 2
             ? "rgba(167, 243, 208, 0.32)"
@@ -3991,7 +3978,6 @@ function draw() {
         ctx.arc(px, trackY, 5.2 * s, 0, Math.PI * 2)
         ctx.fill()
 
-        // Node core
         const nodeGrad = ctx.createRadialGradient(
           px - 1 * s,
           trackY - 1 * s,
@@ -4009,19 +3995,16 @@ function draw() {
         ctx.arc(px, trackY, 3.3 * s, 0, Math.PI * 2)
         ctx.fill()
 
-        // Crisp inner ring
         ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"
         ctx.lineWidth = 0.9 * s
         ctx.stroke()
       })
 
-      // Soft oval badge backing for the passing checkmark
       ctx.fillStyle = "rgba(236, 253, 245, 0.16)"
       ctx.beginPath()
       ctx.roundRect(-10 * s, 2.2 * s, 20 * s, 10.5 * s, 5 * s)
       ctx.fill()
 
-      // Checkmark stroke
       ctx.strokeStyle = "#ecfdf5"
       ctx.lineWidth = 2.6 * s
       ctx.lineCap = "round"
@@ -4032,7 +4015,6 @@ function draw() {
       ctx.lineTo(6.2 * s, 4.0 * s)
       ctx.stroke()
 
-      // Glossy top glass reflection across the upper half
       const glassGrad = ctx.createLinearGradient(0, y, 0, y + h * 0.55)
       glassGrad.addColorStop(0, "rgba(255, 255, 255, 0.26)")
       glassGrad.addColorStop(1, "rgba(255, 255, 255, 0)")
@@ -4046,7 +4028,6 @@ function draw() {
     if (o.kind === "chocolateCake") {
       ctx.save()
 
-      // Helper for the full cake wedge contour
       const traceCakeWedge = () => {
         ctx.beginPath()
         ctx.moveTo(-17.5 * s, 2.5 * s)
@@ -4059,7 +4040,6 @@ function draw() {
         ctx.closePath()
       }
 
-      // 1. Main cocoa sponge body
       traceCakeWedge()
       const cakeGrad = ctx.createLinearGradient(
         -18 * s,
@@ -4073,7 +4053,6 @@ function draw() {
       ctx.fillStyle = cakeGrad
       ctx.fill()
 
-      // 2. Warm caramel / praline filling band (drawn cleanly inside the sponge)
       const fillGrad = ctx.createLinearGradient(0, 7 * s, 0, 10.5 * s)
       fillGrad.addColorStop(0, "#fbbf24")
       fillGrad.addColorStop(0.55, "#d97706")
@@ -4088,7 +4067,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // 3. Subtle cocoa crumb speckles
       const crumbs = [
         [-11, 5.2, "rgba(255, 228, 196, 0.14)"],
         [-5, 6.0, "rgba(28, 10, 3, 0.35)"],
@@ -4105,7 +4083,6 @@ function draw() {
         ctx.fill()
       })
 
-      // 4. Dark-chocolate ganache top + soft drips (no clip fringe)
       const ganacheGrad = ctx.createLinearGradient(
         -16 * s,
         -13 * s,
@@ -4122,18 +4099,14 @@ function draw() {
       ctx.lineTo(13.5 * s, -12.5 * s)
       ctx.quadraticCurveTo(16.2 * s, -12.8 * s, 17.2 * s, -9.8 * s)
       ctx.lineTo(17.2 * s, -3.8 * s)
-      // Ganache drip #1
       ctx.quadraticCurveTo(15.0 * s, -3.5 * s, 14.5 * s, 1.2 * s)
       ctx.quadraticCurveTo(14.0 * s, 3.4 * s, 12.2 * s, 1.8 * s)
-      // Ganache drip #2
       ctx.quadraticCurveTo(10.0 * s, -1.6 * s, 7.8 * s, 0.8 * s)
       ctx.quadraticCurveTo(6.2 * s, 2.8 * s, 4.2 * s, 0.2 * s)
-      // Back along top edge to left corner
       ctx.quadraticCurveTo(-5 * s, 2.5 * s, -17.2 * s, 4.8 * s)
       ctx.closePath()
       ctx.fill()
 
-      // Soft highlight along top ganache ridge
       ctx.strokeStyle = "rgba(255, 237, 213, 0.22)"
       ctx.lineWidth = 1.1 * s
       ctx.lineCap = "round"
@@ -4142,7 +4115,6 @@ function draw() {
       ctx.lineTo(12.5 * s, -10.5 * s)
       ctx.stroke()
 
-      // 5. Glossy cherry on top
       const chX = 9.5 * s
       const chY = -11.8 * s
       const chR = 4.2 * s
@@ -4203,7 +4175,6 @@ function draw() {
       const y = -h * 0.5
       const fold = 7.5 * s
 
-      // 1. Main document sheet with folded top-right corner (no harsh outer ink outline)
       const docGrad = ctx.createLinearGradient(x, y, x + w, y + h)
       docGrad.addColorStop(0, "#f8fafc")
       docGrad.addColorStop(0.55, "#e2e8f0")
@@ -4223,7 +4194,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Subtle inner edge bevel (top-left light, bottom-right shade)
       ctx.strokeStyle = "rgba(255, 255, 255, 0.75)"
       ctx.lineWidth = 1.0 * s
       ctx.beginPath()
@@ -4232,7 +4202,6 @@ function draw() {
       ctx.lineTo(x + w - fold - 0.5 * s, y + 1.2 * s)
       ctx.stroke()
 
-      // Folded corner flap triangle
       const flapGrad = ctx.createLinearGradient(
         x + w - fold,
         y,
@@ -4250,7 +4219,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Subtle faint log/diff lines on the sheet for realism
       ctx.strokeStyle = "rgba(71, 85, 105, 0.22)"
       ctx.lineWidth = 1.1 * s
       ctx.lineCap = "round"
@@ -4267,7 +4235,6 @@ function draw() {
         ctx.stroke()
       })
 
-      // 2. Soft warm glow behind the hotfix lightning bolt
       const glowGrad = ctx.createRadialGradient(
         0.5 * s,
         -0.5 * s,
@@ -4283,7 +4250,6 @@ function draw() {
       ctx.arc(0.5 * s, -0.5 * s, 13 * s, 0, Math.PI * 2)
       ctx.fill()
 
-      // 3. Hotfix lightning bolt (warm amber-gold gradient, no heavy cartoon border)
       const boltGrad = ctx.createLinearGradient(
         -4 * s,
         -9.5 * s,
@@ -4305,7 +4271,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Crisp highlight edge along the upper-left of the bolt
       ctx.strokeStyle = "rgba(255, 255, 255, 0.65)"
       ctx.lineWidth = 0.9 * s
       ctx.lineJoin = "round"
@@ -4315,7 +4280,6 @@ function draw() {
       ctx.lineTo(-0.8 * s, 0.2 * s)
       ctx.stroke()
 
-      // 4. Clean status tag bar at the bottom ("FIX")
       ctx.fillStyle = "#0f172a"
       ctx.beginPath()
       ctx.roundRect(-10.5 * s, 12.2 * s, 21 * s, 6.2 * s, 2 * s)
@@ -4333,7 +4297,6 @@ function draw() {
     if (o.kind === "espresso") {
       ctx.save()
 
-      // 1. Small ceramic saucer beneath the espresso cup
       const saucerGrad = ctx.createLinearGradient(
         -15 * s,
         9 * s,
@@ -4349,14 +4312,12 @@ function draw() {
       ctx.ellipse(0, 12.2 * s, 14.5 * s, 3.6 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle saucer inner lip
       ctx.strokeStyle = "rgba(100, 116, 139, 0.35)"
       ctx.lineWidth = 0.85 * s
       ctx.beginPath()
       ctx.ellipse(0, 11.8 * s, 10.5 * s, 2.0 * s, 0, 0, Math.PI * 2)
       ctx.stroke()
 
-      // 2. Curved cup handle on the right side
       ctx.strokeStyle = "#cbd5e1"
       ctx.lineWidth = 3.2 * s
       ctx.lineCap = "round"
@@ -4372,7 +4333,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // Inner highlight along the handle
       ctx.strokeStyle = "rgba(255, 255, 255, 0.75)"
       ctx.lineWidth = 1.0 * s
       ctx.beginPath()
@@ -4387,7 +4347,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // 3. Espresso cup body (warm porcelain / cream-ivory ceramic, no harsh outer outline)
       const cupGrad = ctx.createLinearGradient(
         -11 * s,
         -10 * s,
@@ -4422,7 +4381,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Soft shading along the lower/right side of the cup
       ctx.fillStyle = "rgba(71, 85, 105, 0.16)"
       ctx.beginPath()
       ctx.moveTo(2.5 * s, -9.5 * s)
@@ -4439,7 +4397,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Top-left rim highlight on the cup
       ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"
       ctx.lineWidth = 1.1 * s
       ctx.lineCap = "round"
@@ -4448,7 +4405,6 @@ function draw() {
       ctx.lineTo(-2.0 * s, -8.5 * s)
       ctx.stroke()
 
-      // 4. Top opening & golden-caramel crema foam
       ctx.fillStyle = "#451a03"
       ctx.beginPath()
       ctx.ellipse(0, -9.5 * s, 10.4 * s, 3.6 * s, 0, 0, Math.PI * 2)
@@ -4471,7 +4427,6 @@ function draw() {
       ctx.ellipse(0, -9.3 * s, 9.2 * s, 2.8 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle crema tiger-stripe swirl
       ctx.strokeStyle = "rgba(120, 53, 15, 0.42)"
       ctx.lineWidth = 0.9 * s
       ctx.beginPath()
@@ -4486,7 +4441,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // Warm highlight on the crema
       ctx.fillStyle = "rgba(255, 251, 235, 0.45)"
       ctx.beginPath()
       ctx.ellipse(
@@ -4507,7 +4461,6 @@ function draw() {
       ctx.save()
       const k = s * 1.18
 
-      // Helper for a toothed green leaf cluster on the left side of the mug
       const drawLeaf = (lx, ly, scX, scY, rot) => {
         ctx.save()
         ctx.translate(lx * k, ly * k)
@@ -4548,7 +4501,6 @@ function draw() {
         ctx.restore()
       }
 
-      // 1. Back garnishes: cinnamon stick (left) & golden star pick (right)
       ctx.save()
       ctx.translate(-7.2 * k, -12.5 * k)
       ctx.rotate(-0.48)
@@ -4603,7 +4555,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // 2. Curved green mug handle on the right
       const handleGrad = ctx.createLinearGradient(
         10 * k,
         -7 * k,
@@ -4643,7 +4594,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // 3. Green ceramic mug body
       const mugGrad = ctx.createLinearGradient(
         -12 * k,
         -9 * k,
@@ -4683,7 +4633,6 @@ function draw() {
       ctx.roundRect(-8.8 * k, -5.5 * k, 2.6 * k, 11.5 * k, 1.3 * k)
       ctx.fill()
 
-      // 4. Cream ceramic rim & dark spiced drink surface
       ctx.fillStyle = "#f5ebd6"
       ctx.beginPath()
       ctx.ellipse(0, -8.5 * k, 11.8 * k, 4.2 * k, 0, 0, Math.PI * 2)
@@ -4694,7 +4643,6 @@ function draw() {
       ctx.ellipse(0, -8.3 * k, 10.2 * k, 3.2 * k, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Citrus / orange wheel floating on top
       ctx.save()
       ctx.translate(1.5 * k, -8.2 * k)
       ctx.fillStyle = "#f59e0b"
@@ -4717,7 +4665,6 @@ function draw() {
       }
       ctx.restore()
 
-      // Star anise pod on the drink surface
       const anX = -3.8 * k
       const anY = -7.6 * k
       ctx.fillStyle = "#7c2d12"
@@ -4736,11 +4683,9 @@ function draw() {
         ctx.fill()
       }
 
-      // 5. Green leaves tucked along the lower-left edge of the mug
       drawLeaf(-11.5, 4.5, 0.82, 0.82, -0.55)
       drawLeaf(-9.5, 9.2, 0.68, 0.68, -0.95)
 
-      // 6. Gentle rising steam wisps
       ctx.strokeStyle = "rgba(255, 251, 235, 0.65)"
       ctx.lineWidth = 1.2 * k
       ctx.lineCap = "round"
@@ -4758,7 +4703,6 @@ function draw() {
       ctx.save()
       const k = s * 1.18
 
-      // 1. Spiky golden-yellow energy burst behind the upright shot glass
       const burstGrad = ctx.createRadialGradient(
         0,
         -4 * k,
@@ -4798,7 +4742,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Floating golden energy droplets
       const droplets = [
         [-16.0, -10.5, 1.5],
         [7.2, -19.8, 1.5],
@@ -4813,7 +4756,6 @@ function draw() {
         ctx.fill()
       })
 
-      // 2. Upright tapered shot glass body
       const glassGrad = ctx.createLinearGradient(
         -10 * k,
         -8 * k,
@@ -4835,7 +4777,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // 3. Golden-amber pălincă liquid inside the glass
       const liqGrad = ctx.createLinearGradient(0, -2.5 * k, 0, 10.5 * k)
       liqGrad.addColorStop(0, "#fde047")
       liqGrad.addColorStop(0.55, "#f59e0b")
@@ -4852,13 +4793,11 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Liquid top meniscus
       ctx.fillStyle = "#fef08a"
       ctx.beginPath()
       ctx.ellipse(0, -2.2 * k, 8.8 * k, 1.6 * k, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Subtle amber shimmer & bubbles
       ctx.fillStyle = "rgba(255, 255, 255, 0.42)"
       ctx.beginPath()
       ctx.roundRect(-6.8 * k, -1.0 * k, 2.2 * k, 9.5 * k, 1.1 * k)
@@ -4877,7 +4816,6 @@ function draw() {
         ctx.fill()
       })
 
-      // 4. Thick glass base & highlight reflections
       ctx.fillStyle = "rgba(226, 232, 240, 0.82)"
       ctx.beginPath()
       ctx.roundRect(-6.8 * k, 10.8 * k, 13.6 * k, 3.0 * k, 1.2 * k)
@@ -4898,15 +4836,12 @@ function draw() {
 
     if (o.kind === "frigarui") {
       ctx.save()
-      // Diagonal angle matching the reference skewers
       ctx.rotate(-0.62)
 
-      // Helper to draw one colorful loaded skewer at vertical offset `oy` and horizontal shift `ox`
       const drawSkewer = (ox, oy, items) => {
         ctx.save()
         ctx.translate(ox, oy)
 
-        // 1. Tapered wooden bamboo skewer rod
         const stickGrad = ctx.createLinearGradient(-23 * s, 0, 24 * s, 0)
         stickGrad.addColorStop(0, "#fef3c7")
         stickGrad.addColorStop(0.55, "#d6b07a")
@@ -4914,16 +4849,15 @@ function draw() {
 
         ctx.fillStyle = stickGrad
         ctx.beginPath()
-        ctx.moveTo(-23.5 * s, 0) // pointed tail tip
+        ctx.moveTo(-23.5 * s, 0)
         ctx.lineTo(-19.5 * s, -1.05 * s)
         ctx.lineTo(19.5 * s, -1.15 * s)
-        ctx.lineTo(24.0 * s, 0) // pointed front tip
+        ctx.lineTo(24.0 * s, 0)
         ctx.lineTo(19.5 * s, 1.15 * s)
         ctx.lineTo(-19.5 * s, 1.05 * s)
         ctx.closePath()
         ctx.fill()
 
-        // 2. Render each ingredient chunk tightly packed along the rod
         items.forEach(({ x, rx, ry, cLight, cMid, cDark, isMeat }) => {
           const grad = ctx.createRadialGradient(
             x - rx * 0.35,
@@ -4960,7 +4894,6 @@ function draw() {
           ctx.clip()
 
           if (isMeat) {
-            // Subtle seared grill marks on meat chunks
             ctx.strokeStyle = "rgba(38, 16, 8, 0.38)"
             ctx.lineWidth = 1.15 * s
             ctx.lineCap = "round"
@@ -4971,7 +4904,6 @@ function draw() {
             ctx.lineTo(x + rx * 0.55, ry * 0.9)
             ctx.stroke()
           } else {
-            // Crisp glossy vegetable highlight across top edge
             ctx.fillStyle = "rgba(255, 255, 255, 0.32)"
             ctx.beginPath()
             ctx.ellipse(
@@ -4986,7 +4918,6 @@ function draw() {
             ctx.fill()
           }
 
-          // Soft contact shading on right edge between adjacent chunks
           ctx.fillStyle = "rgba(28, 19, 13, 0.22)"
           ctx.fillRect(x + rx * 0.62, -ry, rx * 0.42, ry * 2)
 
@@ -4996,7 +4927,6 @@ function draw() {
         ctx.restore()
       }
 
-      // Back/upper skewer: meat -> emerald green pepper -> meat -> sunny yellow pepper -> tangerine pepper -> golden onion
       drawSkewer(-1.5 * s, -5.8 * s, [
         {
           x: -14.2 * s,
@@ -5054,7 +4984,6 @@ function draw() {
         },
       ])
 
-      // Front/lower skewer: tangerine pepper -> meat -> emerald green pepper -> meat -> sunny yellow pepper -> golden onion
       drawSkewer(1.5 * s, 5.8 * s, [
         {
           x: -14.5 * s,
@@ -5118,7 +5047,6 @@ function draw() {
     if (o.kind === "bere") {
       ctx.save()
 
-      // 1. Sturdy curved glass mug handle on the right (no harsh dark outline)
       const handleGrad = ctx.createLinearGradient(
         11 * s,
         -7 * s,
@@ -5144,7 +5072,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // Inner handle bevel & highlight
       ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"
       ctx.lineWidth = 1.1 * s
       ctx.beginPath()
@@ -5159,7 +5086,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // 2. Golden lager mug body
       const x = -12 * s
       const y = -10.5 * s
       const w = 24 * s
@@ -5177,11 +5103,9 @@ function draw() {
       ctx.roundRect(x, y, w, h, r)
       ctx.fill()
 
-      // Clip inside mug for carbonation bubbles, glass sheen & base weight
       ctx.save()
       ctx.clip()
 
-      // Subtle darker golden depth along right & bottom edges
       const sideShade = ctx.createLinearGradient(x, 0, x + w, 0)
       sideShade.addColorStop(0, "rgba(255, 251, 235, 0.14)")
       sideShade.addColorStop(0.75, "rgba(161, 98, 7, 0)")
@@ -5189,7 +5113,6 @@ function draw() {
       ctx.fillStyle = sideShade
       ctx.fillRect(x, y, w, h)
 
-      // Rising carbonation bubbles inside the lager
       const bubbles = [
         [-7.5, 11.5, 0.85, 0.45],
         [-6.2, 6.2, 1.05, 0.52],
@@ -5210,7 +5133,6 @@ function draw() {
         ctx.fill()
       })
 
-      // Cool/bright glass reflection streak down the left side
       const glassStreak = ctx.createLinearGradient(
         -9.5 * s,
         y,
@@ -5223,7 +5145,6 @@ function draw() {
       ctx.fillStyle = glassStreak
       ctx.fillRect(-9.5 * s, y, 5.2 * s, h)
 
-      // Heavy glass base band at the bottom
       const baseGrad = ctx.createLinearGradient(
         0,
         y + h - 4.5 * s,
@@ -5237,7 +5158,6 @@ function draw() {
 
       ctx.restore()
 
-      // 3. Thick, billowy frothy foam head on top (no harsh outline)
       const foamGrad = ctx.createLinearGradient(
         0,
         -18.5 * s,
@@ -5302,7 +5222,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Soft shading under the foam puffs & creamy highlights on top
       ctx.strokeStyle = "rgba(180, 83, 9, 0.22)"
       ctx.lineWidth = 1.0 * s
       ctx.lineCap = "round"
@@ -5348,7 +5267,6 @@ function draw() {
     if (o.kind === "prodBug") {
       ctx.save()
 
-      // 1. Six jointed legs with subtle warm-dark depth (no harsh ink outline)
       const legs = [
         [
           [-10, -3],
@@ -5403,14 +5321,12 @@ function draw() {
         ctx.lineTo(pts[2][0] * s, pts[2][1] * s)
         ctx.stroke()
 
-        // Subtle joint highlight at the knee bend
         ctx.fillStyle = "rgba(248, 113, 113, 0.28)"
         ctx.beginPath()
         ctx.arc(pts[1][0] * s, pts[1][1] * s, 1.0 * s, 0, Math.PI * 2)
         ctx.fill()
       })
 
-      // 2. Curved antennae
       ctx.strokeStyle = "#290909"
       ctx.lineWidth = 1.5 * s
       ctx.lineCap = "round"
@@ -5421,7 +5337,6 @@ function draw() {
       ctx.quadraticCurveTo(6.2 * s, -21.2 * s, 9.2 * s, -20.0 * s)
       ctx.stroke()
 
-      // 3. Head & glowing amber hazard eyes
       const headGrad = ctx.createRadialGradient(
         -1.2 * s,
         -13 * s,
@@ -5437,32 +5352,31 @@ function draw() {
       ctx.fillStyle = headGrad
       ctx.beginPath()
       ctx.arc(0, -12 * s, 5.2 * s, 0, Math.PI * 2)
-      ctx.fill();
+      ctx.fill()
 
-      [-2.2, 2.2].forEach((ex) => {
-        const eyeGlow = ctx.createRadialGradient(
-          ex * s,
-          -13.5 * s,
-          0.2 * s,
-          ex * s,
-          -13.5 * s,
-          2.2 * s,
-        )
-        eyeGlow.addColorStop(0, "#fef08a")
-        eyeGlow.addColorStop(0.55, "#facc15")
-        eyeGlow.addColorStop(1, "rgba(234, 179, 8, 0)")
-        ctx.fillStyle = eyeGlow
-        ctx.beginPath()
-        ctx.arc(ex * s, -13.5 * s, 2.2 * s, 0, Math.PI * 2)
-        ctx.fill()
+        ;[-2.2, 2.2].forEach((ex) => {
+          const eyeGlow = ctx.createRadialGradient(
+            ex * s,
+            -13.5 * s,
+            0.2 * s,
+            ex * s,
+            -13.5 * s,
+            2.2 * s,
+          )
+          eyeGlow.addColorStop(0, "#fef08a")
+          eyeGlow.addColorStop(0.55, "#facc15")
+          eyeGlow.addColorStop(1, "rgba(234, 179, 8, 0)")
+          ctx.fillStyle = eyeGlow
+          ctx.beginPath()
+          ctx.arc(ex * s, -13.5 * s, 2.2 * s, 0, Math.PI * 2)
+          ctx.fill()
 
-        ctx.fillStyle = "#fffbeb"
-        ctx.beginPath()
-        ctx.arc((ex - 0.35) * s, -13.85 * s, 0.55 * s, 0, Math.PI * 2)
-        ctx.fill()
-      })
+          ctx.fillStyle = "#fffbeb"
+          ctx.beginPath()
+          ctx.arc((ex - 0.35) * s, -13.85 * s, 0.55 * s, 0, Math.PI * 2)
+          ctx.fill()
+        })
 
-      // 4. Glossy 3D crimson-ruby carapace (no harsh outer stroke)
       const shellGrad = ctx.createRadialGradient(
         -4.2 * s,
         -2.5 * s,
@@ -5481,7 +5395,6 @@ function draw() {
       ctx.ellipse(0, 3.5 * s, 11.5 * s, 13.5 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // Soft shaded lower-right edge of the shell
       const edgeShade = ctx.createLinearGradient(
         -8 * s,
         -5 * s,
@@ -5496,7 +5409,6 @@ function draw() {
       ctx.ellipse(0, 3.5 * s, 11.5 * s, 13.5 * s, 0, 0, Math.PI * 2)
       ctx.fill()
 
-      // 5. Pronotum (thorax collar) & wing-case seam
       const collarGrad = ctx.createLinearGradient(
         0,
         -10.5 * s,
@@ -5518,7 +5430,6 @@ function draw() {
       ctx.lineTo(0, 16.5 * s)
       ctx.stroke()
 
-      // 6. Symmetrical dark spots with subtle soft highlights
       const spots = [
         [-5.2, 0.5, 2.1],
         [5.2, 0.5, 2.1],
@@ -5543,7 +5454,6 @@ function draw() {
         ctx.fill()
       })
 
-      // 7. Glossy curved highlight across the carapace
       ctx.strokeStyle = "rgba(255, 255, 255, 0.58)"
       ctx.lineWidth = 1.9 * s
       ctx.lineCap = "round"
@@ -5563,7 +5473,6 @@ function draw() {
       const h = 26 * s
       const r = 3.8 * s
 
-      // 1. Dark server terminal bezel with subtle metallic bevel (no heavy outer stroke)
       const bezelGrad = ctx.createLinearGradient(x, y, x + w, y + h)
       bezelGrad.addColorStop(0, "#475569")
       bezelGrad.addColorStop(0.22, "#1e293b")
@@ -5574,7 +5483,6 @@ function draw() {
       ctx.roundRect(x, y, w, h, r)
       ctx.fill()
 
-      // Subtle top-left bevel highlight on the bezel
       ctx.strokeStyle = "rgba(226, 232, 240, 0.28)"
       ctx.lineWidth = 1.0 * s
       ctx.beginPath()
@@ -5587,7 +5495,6 @@ function draw() {
       )
       ctx.stroke()
 
-      // Tiny status LEDs along the bottom bezel lip
       ctx.fillStyle = "#f87171"
       ctx.beginPath()
       ctx.arc(-11.5 * s, 9.8 * s, 1.0 * s, 0, Math.PI * 2)
@@ -5598,7 +5505,6 @@ function draw() {
       ctx.arc(-8.2 * s, 9.8 * s, 0.85 * s, 0, Math.PI * 2)
       ctx.fill()
 
-      // 2. Crimson-red error screen
       const sx = -13.8 * s
       const sy = -11.2 * s
       const sw = 27.6 * s
@@ -5621,21 +5527,17 @@ function draw() {
       ctx.roundRect(sx, sy, sw, sh, 1.8 * s)
       ctx.fill()
 
-      // Clip inside screen for subtle scanlines, corner glass glare & glitch shift
       ctx.save()
       ctx.clip()
 
-      // Subtle horizontal CRT/terminal scanlines
       ctx.fillStyle = "rgba(69, 10, 10, 0.22)"
       for (let ly = sy + 2.2 * s; ly < sy + sh; ly += 3.2 * s) {
         ctx.fillRect(sx, ly, sw, 1.0 * s)
       }
 
-      // Slight horizontal glitch offset band across the middle
       ctx.fillStyle = "rgba(254, 202, 202, 0.14)"
       ctx.fillRect(sx, -1.8 * s, sw, 2.2 * s)
 
-      // Soft diagonal screen reflection in upper-left
       const glareGrad = ctx.createLinearGradient(
         sx,
         sy,
@@ -5652,7 +5554,6 @@ function draw() {
       ctx.closePath()
       ctx.fill()
 
-      // Inner top/left screen shadow from bezel overhang
       ctx.strokeStyle = "rgba(15, 23, 42, 0.45)"
       ctx.lineWidth = 1.6 * s
       ctx.beginPath()
@@ -5663,7 +5564,6 @@ function draw() {
 
       ctx.restore()
 
-      // 3. Bold "500" outage code with soft depth
       ctx.fillStyle = "rgba(69, 10, 10, 0.55)"
       ctx.font = `bold ${11.5 * s}px monospace`
       ctx.textAlign = "center"
@@ -5673,7 +5573,6 @@ function draw() {
       ctx.fillStyle = "#fff7ed"
       ctx.fillText("500", 0, -2.9 * s)
 
-      // 4. Glitch warning underline
       const barGrad = ctx.createLinearGradient(-9 * s, 0, 9 * s, 0)
       barGrad.addColorStop(0, "rgba(254, 202, 202, 0.25)")
       barGrad.addColorStop(0.5, "#fef2f2")
@@ -5692,7 +5591,7 @@ function draw() {
     ctx.restore()
   }
 
-  // ===== Cursor: Engineer Catch-Mouth Sprite (drawn ONCE, after all objects) =====
+  // ===== Cursor: Engineer Catch-Mouth Sprite =====
   const cursorDx =
     cursorX - (typeof prevCursorX === "number" ? prevCursorX : cursorX)
   prevCursorX = cursorX
@@ -5709,7 +5608,6 @@ function draw() {
   const bw = cursorBox.w * getBoxWidthMultiplier(),
     bh = cursorBox.h
 
-  // Soft ambient contact shading beneath the cursor (no harsh drop shadow)
   const baseGlow = ctx.createRadialGradient(
     0,
     bh * 0.55,
@@ -5742,7 +5640,6 @@ function draw() {
     const natH = activeImg.naturalHeight || 1
     const aspect = natW / natH
 
-    // Larger scale (~1.35x over previous size) while preserving aspect ratio
     const drawH = Math.max(bh * 1.95, bw * 1.05)
     const drawW = drawH * aspect
 
@@ -5753,7 +5650,6 @@ function draw() {
   cursorHatSway *= 0.84
   cursorHatBob *= 0.78
   ctx.restore()
-  // ===== End cursor: Engineer Catch-Mouth Sprite =====
 
   if (game.difficultyKey === "easy") {
     drawNightLighting()
