@@ -1684,7 +1684,7 @@ button:hover {
 
 
 /* Top Bar: All 3 controls side-by-side above the game title */
-#titleScreen .top-controls-bar,
+#titleScreen .top-controls-bar, 
 #titleScreen .top-left-controls {
   display: flex;
   flex-direction: row;
@@ -1693,7 +1693,7 @@ button:hover {
   flex-wrap: nowrap;
   gap: 10px;
   width: min(880px, 100%);
-  margin: 0 auto 6px;
+  margin: 0 auto 8px;
   z-index: 6;
 }
 
