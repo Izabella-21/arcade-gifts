@@ -1797,6 +1797,30 @@ button:hover {
   }
 }
 
+/* End-of-Shift Thermal Receipt Breakdown */
+.shift-receipt {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-top: 1px dashed rgba(245, 190, 88, 0.45);
+  border-bottom: 1px dashed rgba(245, 190, 88, 0.45);
+  background: rgba(15, 9, 6, 0.55);
+  font-family: monospace;
+  font-size: 12px;
+  display: grid;
+  gap: 5px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #e6cfa7;
+}
+
+.receipt-row b {
+  color: #fde047;
+  font-size: 13px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

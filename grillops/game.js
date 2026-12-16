@@ -65,7 +65,9 @@ for (const key of Object.keys(BG_IMAGES)) {
 }
 
 const ENGINEER_CURSOR_SRC = "assets/cursor-engineer.png"
+const ENGINEER_CLOSED_SRC = "assets/cursor-engineer-closed.png"
 const ENGINEER_XMAS_SRC = "assets/cursor-engineer-xmas.png"
+const ENGINEER_XMAS_CLOSED_SRC = "assets/cursor-engineer-xmas-closed.png"
 
 const engineerCursorImg = new Image()
 let engineerCursorReady = false
@@ -74,12 +76,26 @@ engineerCursorImg.onload = () => {
 }
 engineerCursorImg.src = ENGINEER_CURSOR_SRC
 
+const engineerClosedImg = new Image()
+let engineerClosedReady = false
+engineerClosedImg.onload = () => {
+  engineerClosedReady = true
+}
+engineerClosedImg.src = ENGINEER_CLOSED_SRC
+
 const engineerXmasImg = new Image()
 let engineerXmasReady = false
 engineerXmasImg.onload = () => {
   engineerXmasReady = true
 }
 engineerXmasImg.src = ENGINEER_XMAS_SRC
+
+const engineerXmasClosedImg = new Image()
+let engineerXmasClosedReady = false
+engineerXmasClosedImg.onload = () => {
+  engineerXmasClosedReady = true
+}
+engineerXmasClosedImg.src = ENGINEER_XMAS_CLOSED_SRC
 
 const CONFIG = { gameDuration: 90 }
 
@@ -194,6 +210,10 @@ const I18N = {
     orderHealed: "❤️ +1 VIAȚĂ!",
     mainColAria: "Setări tură",
     introSpeaker: "Gura e deschisă, producția rulează!",
+    receiptItems: "Preparate înghițite",
+    receiptOrders: "Comenzi livrate",
+    receiptSmashed: "Bug-uri zdrobite",
+    receiptStreak: "Serie maximă",
     introBody:
       "Alege tura, înghite bunătățile și ține serverele pe verde.",
     shiftDurationLabel: "Durata turei:",
@@ -375,11 +395,15 @@ const I18N = {
     mainColAria: "Shift settings",
     introSpeaker: "Mouth open, production is live!",
     floatLifeLost: "LIFE LOST",
-    floatFeverStart: "🔥 GRILL FEVER! MAGNET & SHIELD!",
+    floatFeverStart: "🔥 GRILL FEVER!",
     floatBugSmashed: "💥 BUG SMASHED! +30",
     orderTag: "ORDER:",
     orderComplete: "✅ ORDER SERVED! +100",
     orderHealed: "❤️ +1 LIFE!",
+    receiptItems: "Items chomped",
+    receiptOrders: "Orders served",
+    receiptSmashed: "Bugs smashed",
+    receiptStreak: "Best streak",
     introBody:
       "Pick your shift, chomp the feast, and keep the servers green.",
     shiftDurationLabel: "Shift duration:",
@@ -1620,6 +1644,13 @@ let game = {
   endless: false,
   score: 0,
   lives: 3,
+  shiftStats: {
+    itemsCaught: 0,
+    ordersServed: 0,
+    bugsSmashed: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+  },
   feverMeter: 0,      // 0 to 8 consecutive catches
   feverTime: 0,       // 6 seconds when triggered
   hitStopTime: 0,     // brief impact freeze in seconds
@@ -2266,6 +2297,7 @@ function checkOrderProgress(caughtKind) {
 
     if (game.activeOrder.slots.every((s) => s.done)) {
       game.activeOrder.completing = true
+      game.shiftStats.ordersServed += 1
       const strings = getStrings()
       game.score += 100
       updateScore()
@@ -2316,12 +2348,12 @@ function triggerHitStop(duration = 0.035) {
     game.hitStopTime = Math.max(game.hitStopTime, duration)
   }
 }
-
 function collectObject(o) {
   if (o.dead) return
   o.dead = true
   const strings = getStrings()
   if (o.boxWiden) {
+    game.chompTime = 0.22
     game.boxWidenTime = 5
     playHolidayChime()
     showFloatingText(o.x, o.y, strings.floatBoxWiden, o.glow)
@@ -2330,6 +2362,7 @@ function collectObject(o) {
     return
   }
   if (o.powerUp) {
+    game.chompTime = 0.14
     if (o.kind === "bere") game.achievementStats.espressosCaught += 1
     game.multiplierTime = 5
     updateMultiplierHud()
@@ -2341,6 +2374,13 @@ function collectObject(o) {
     return
   }
   if (o.good) {
+    game.chompTime = 0.14
+    game.shiftStats.itemsCaught += 1
+    game.shiftStats.currentStreak += 1
+    if (game.shiftStats.currentStreak > game.shiftStats.bestStreak) {
+      game.shiftStats.bestStreak = game.shiftStats.currentStreak
+    }
+
     if (o.kind === "ceafaPorc") game.achievementStats.donutsCaught += 1
     if (game.difficultyKey === "easy") {
       if (o.kind === "frigarui") game.achievementStats.brisketCaught += 1
@@ -2385,6 +2425,7 @@ function collectObject(o) {
   } else {
     // During GRILL FEVER, smash hazards for +30 bonus points instead of losing a life!
     if (game.feverTime > 0) {
+      game.shiftStats.bugsSmashed += 1
       game.score += 30
       updateScore()
       triggerHitStop(0.04)
@@ -2394,6 +2435,7 @@ function collectObject(o) {
       return
     }
 
+    game.shiftStats.currentStreak = 0
     game.feverMeter = 0
     updateFeverHud()
     game.score = Math.max(0, game.score + o.points)
@@ -2415,8 +2457,8 @@ function collectObject(o) {
     }
     collectBurst(o.x, o.y, o.glow || o.color)
   }
-
 }
+
 
 function showFloatingText(x, y, text, color) {
   const label = document.createElement("span")
@@ -2770,6 +2812,9 @@ function spawnObject() {
     : 1
   const mobileSpeedScale = isMobile ? 0.82 : 1
 
+  const isHeavyCut = type.kind === "ceafaPorc" || type.kind === "sarmale"
+  const isLightFlutter = type.kind === "crispyFries"
+
   game.objects.push({
     x,
     originX: x,
@@ -2796,6 +2841,10 @@ function spawnObject() {
     rotSpeed: (Math.random() - 0.5) * 0.04,
     wobble: Math.random() * Math.PI * 2,
     wobbleSpeed: 0.02 + Math.random() * 0.03,
+    gravity: isHeavyCut ? 1.35 : 0,
+    flutterAmp: isLightFlutter ? 18 : 0,
+    flutterSpeed: isLightFlutter ? 3.2 : 0,
+    flutterPhase: Math.random() * Math.PI * 2,
   })
   if (type.kind === "prodHotfix" && game.difficultyKey === "easy")
     playNightWindowBell()
@@ -2834,6 +2883,13 @@ function startGame() {
     endless: isEndless,
     score: 0,
     lives: 3,
+    shiftStats: {
+      itemsCaught: 0,
+      ordersServed: 0,
+      bugsSmashed: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    },
     feverMeter: 0,      // 0 to 8 consecutive catches
     feverTime: 0,       // 6 seconds when triggered
     hitStopTime: 0,     // brief impact freeze in seconds
@@ -2967,6 +3023,17 @@ function endGame(hazardKind = null) {
   const gameOverMessage = strings.hazards[hazardKind] || rank.message
   document.getElementById("goDialogue").innerHTML =
     `<span class="speaker">${strings.shiftReportSpeaker}</span> "${gameOverMessage}"`
+  const stats = game.shiftStats || {}
+  const receiptHtml = `
+    <div class="shift-receipt">
+      <div class="receipt-row"><span>${strings.receiptItems}</span><b>${stats.itemsCaught || 0}</b></div>
+      <div class="receipt-row"><span>${strings.receiptOrders}</span><b>${stats.ordersServed || 0}</b></div>
+      <div class="receipt-row"><span>${strings.receiptSmashed}</span><b>${stats.bugsSmashed || 0}</b></div>
+      <div class="receipt-row"><span>${strings.receiptStreak}</span><b>${stats.bestStreak || 0}×</b></div>
+    </div>
+  `
+  document.getElementById("goDialogue").innerHTML =
+    `<span class="speaker">${strings.shiftReportSpeaker}</span> "${gameOverMessage}"${receiptHtml}`
   document.getElementById("gameOver").classList.remove("hidden")
   document.getElementById("playAgainButton").focus()
   document.getElementById("hud").classList.add("hidden")
@@ -3098,7 +3165,9 @@ function loop(now) {
   game.boxWidenTime = Math.max(0, game.boxWidenTime - dt)
   game.zenTime = Math.max(0, game.zenTime - dt)
   game.clearVisionTime = Math.max(0, game.clearVisionTime - dt)
+  game.chompTime = Math.max(0, (game.chompTime || 0) - dt)
   game.shiftDropTimer = Math.max(0, game.shiftDropTimer - dt)
+
   if (game.nightDropTimers) {
     for (let i = 0; i < NIGHT_DROP_PRIORITY.length; i++) {
       const kind = NIGHT_DROP_PRIORITY[i]
@@ -3144,9 +3213,15 @@ function loop(now) {
 
   for (let i = 0; i < game.objects.length; i++) {
     const o = game.objects[i]
+    if (o.gravity) {
+      o.vy += o.gravity * dt
+    }
     if (o.driftAmplitude) {
       o.driftPhase += dt * o.driftSpeed
       o.x = o.originX + Math.sin(o.driftPhase) * o.driftAmplitude
+    } else if (o.flutterAmp) {
+      o.flutterPhase += dt * o.flutterSpeed
+      o.x = o.originX + Math.sin(o.flutterPhase) * o.flutterAmp
     } else {
       o.x += o.vx * frameScale
     }
@@ -5979,17 +6054,21 @@ function draw() {
   ctx.ellipse(0, bh * 0.55, bw * 0.56, 6.5, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  const activeImg =
-    isXmas && engineerXmasReady
-      ? engineerXmasImg
-      : engineerCursorReady
-        ? engineerCursorImg
-        : null
+  const isBiting = game.chompTime > 0
+  let activeImg = null
+
+  if (isXmas) {
+    if (isBiting && engineerXmasClosedReady) activeImg = engineerXmasClosedImg
+    else if (engineerXmasReady) activeImg = engineerXmasImg
+  } else {
+    if (isBiting && engineerClosedReady) activeImg = engineerClosedImg
+    else if (engineerCursorReady) activeImg = engineerCursorImg
+  }
 
   if (activeImg) {
     ctx.save()
     ctx.translate(0, -cursorHatBob * 0.45)
-    ctx.rotate(-cursorHatSway * 0.05)
+    ctx.rotate(cursorHatSway * 0.08)
 
     const natW = activeImg.naturalWidth || 1
     const natH = activeImg.naturalHeight || 1
@@ -5998,30 +6077,19 @@ function draw() {
     const drawH = Math.max(bh * 1.95, bw * 1.05)
     const drawW = drawH * aspect
 
-    // 1. Silhouette-hugging golden rim glow during GRILL FEVER
+    // Bright two-pass golden/orange rim glow during GRILL FEVER
     if (game.feverTime > 0) {
-      const pulse = 0.65 + 0.35 * Math.sin(game.elapsedTime * 14)
-      ctx.shadowColor = `rgba(251, 146, 60, ${pulse})`
-      ctx.shadowBlur = 22
+      const pulse = 0.8 + 0.2 * Math.sin(game.elapsedTime * 16)
+      ctx.shadowColor = `rgba(253, 224, 71, ${pulse})`
+      ctx.shadowBlur = 32
+      ctx.drawImage(activeImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH)
+
+      ctx.shadowColor = `rgba(249, 115, 22, ${pulse})`
+      ctx.shadowBlur = 18
     }
 
     ctx.drawImage(activeImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH)
     ctx.shadowBlur = 0
-
-    // 2. Subtle rising ember sparks around the mouth during GRILL FEVER
-    if (game.feverTime > 0 && !prefersReducedMotion) {
-      for (let i = 0; i < 5; i++) {
-        const phase = (game.elapsedTime * 2.4 + i * 0.2) % 1
-        const sparkX = -bw * 0.22 + Math.sin(game.elapsedTime * 6 + i * 2) * (bw * 0.26)
-        const sparkY = -bh * 0.15 - phase * (bh * 0.85)
-        const radius = (1 - phase) * 3.2
-        ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${1 - phase})` : `rgba(251, 146, 60, ${1 - phase})`
-        ctx.beginPath()
-        ctx.arc(sparkX, sparkY, radius, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-
     ctx.restore()
   }
 
