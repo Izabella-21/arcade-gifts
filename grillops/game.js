@@ -3449,6 +3449,30 @@ function drawTimerBar() {
   ctx.restore()
 }
 
+function drawOrderTargetRings() {
+  if (!game.activeOrder || game.activeOrder.completing) return
+  const nextSlot = game.activeOrder.slots.find((s) => !s.done)
+  if (!nextSlot) return
+
+  const pulse = 0.55 + 0.45 * Math.sin(game.elapsedTime * 10)
+
+  for (let i = 0; i < game.objects.length; i++) {
+    const o = game.objects[i]
+    if (o.dead || o.kind !== nextSlot.kind) continue
+
+    ctx.save()
+    ctx.globalAlpha = pulse
+    ctx.strokeStyle = "#fde047"
+    ctx.lineWidth = 2.6
+    ctx.shadowColor = "#fbbf24"
+    ctx.shadowBlur = 14
+    ctx.beginPath()
+    ctx.arc(o.x, o.y, o.r + 7 + pulse * 3, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.restore()
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H)
   ctx.drawImage(bgCanvas, 0, 0, W, H)
@@ -5974,19 +5998,30 @@ function draw() {
     const drawH = Math.max(bh * 1.95, bw * 1.05)
     const drawW = drawH * aspect
 
-    ctx.drawImage(activeImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH)
+    // 1. Silhouette-hugging golden rim glow during GRILL FEVER
     if (game.feverTime > 0) {
-      const pulse = 0.7 + 0.3 * Math.sin(game.elapsedTime * 14)
-      ctx.save()
-      ctx.strokeStyle = `rgba(251, 146, 60, ${pulse})`
-      ctx.lineWidth = 3.5
-      ctx.shadowColor = "#f97316"
-      ctx.shadowBlur = 16
-      ctx.beginPath()
-      ctx.ellipse(0, 0, bw * 0.62, bh * 0.72, 0, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.restore()
+      const pulse = 0.65 + 0.35 * Math.sin(game.elapsedTime * 14)
+      ctx.shadowColor = `rgba(251, 146, 60, ${pulse})`
+      ctx.shadowBlur = 22
     }
+
+    ctx.drawImage(activeImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH)
+    ctx.shadowBlur = 0
+
+    // 2. Subtle rising ember sparks around the mouth during GRILL FEVER
+    if (game.feverTime > 0 && !prefersReducedMotion) {
+      for (let i = 0; i < 5; i++) {
+        const phase = (game.elapsedTime * 2.4 + i * 0.2) % 1
+        const sparkX = -bw * 0.22 + Math.sin(game.elapsedTime * 6 + i * 2) * (bw * 0.26)
+        const sparkY = -bh * 0.15 - phase * (bh * 0.85)
+        const radius = (1 - phase) * 3.2
+        ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${1 - phase})` : `rgba(251, 146, 60, ${1 - phase})`
+        ctx.beginPath()
+        ctx.arc(sparkX, sparkY, radius, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
     ctx.restore()
   }
 
@@ -5999,6 +6034,7 @@ function draw() {
     ctx.drawImage(lightingCanvas, 0, 0, W, H)
     drawNightGlowRims()
   }
+  drawOrderTargetRings()
   drawItemLabels()
   drawTimerBar()
 }
