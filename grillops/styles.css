@@ -1666,6 +1666,127 @@ button:hover {
   background: rgba(245, 190, 88, 0.85);
 }
 
+/* =========================================
+   GRILLOPS — FEVER OVERDRIVE & ORDER TICKET
+   ========================================= */
+
+#game.is-fever {
+  border-color: #f97316;
+  box-shadow:
+    0 0 0 2px #fde047,
+    0 0 32px rgba(249, 115, 22, 0.8),
+    inset 0 0 24px rgba(251, 146, 60, 0.35);
+}
+
+.order-ticket {
+  position: absolute;
+  top: calc(58px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  border-radius: 999px;
+  background: rgba(24, 15, 10, 0.88);
+  backdrop-filter: blur(6px);
+  color: #fff3d6;
+  font: bold 11.5px/1.2 Georgia, serif;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.order-ticket.is-complete {
+  border-color: #4ade80;
+  background: rgba(6, 78, 59, 0.94);
+  transform: translateX(-50%) scale(1.06);
+}
+
+.order-ticket-tag {
+  color: #fbbf24;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.order-ticket-items {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.order-slot {
+  padding: 2px 7px;
+  border: 1px solid rgba(245, 190, 88, 0.35);
+  border-radius: 999px;
+  background: rgba(54, 34, 21, 0.85);
+  color: #f3dfb8;
+  font-size: 11px;
+}
+
+.order-slot.is-done {
+  border-color: #4ade80;
+  background: rgba(22, 163, 74, 0.35);
+  color: #bbf7d0;
+  text-decoration: line-through;
+}
+
+.order-timer {
+  color: #fda4af;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* Subtle Fever Charge Bar along bottom edge of HUD */
+#hud {
+  overflow: visible;
+}
+
+.fever-track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fever-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+  transition: width 0.15s ease-out, background 0.2s ease;
+}
+
+.fever-fill.is-active {
+  background: linear-gradient(90deg, #ef4444, #f97316, #fde047);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.95);
+  transition: none;
+}
+
+@media (max-width: 768px) {
+  .order-ticket {
+    top: calc(52px + env(safe-area-inset-top, 0px));
+    padding: 4px 9px;
+    gap: 5px;
+    font-size: 10px;
+    max-width: 94vw;
+  }
+
+  .order-slot {
+    padding: 2px 5px;
+    font-size: 9.5px;
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

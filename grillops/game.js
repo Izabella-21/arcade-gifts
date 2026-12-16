@@ -186,6 +186,12 @@ const I18N = {
     fullscreenBtn: "Ecran Complet",
     fullscreenAria: "Deschide jocul pe tot ecranul",
     hudScoreLabel: "Scor:",
+    floatLifeLost: "VIAȚĂ PIERDUTĂ",
+    floatFeverStart: "🔥 GRILL FEVER! MAGNET & SCUT!",
+    floatBugSmashed: "💥 BUG ZDROBIT! +30",
+    orderTag: "COMANDĂ:",
+    orderComplete: "✅ COMANDĂ LIVRATĂ! +100",
+    orderHealed: "❤️ +1 VIAȚĂ!",
     mainColAria: "Setări tură",
     introSpeaker: "Gura e deschisă, producția rulează!",
     introBody:
@@ -368,6 +374,12 @@ const I18N = {
     hudScoreLabel: "Score:",
     mainColAria: "Shift settings",
     introSpeaker: "Mouth open, production is live!",
+    floatLifeLost: "LIFE LOST",
+    floatFeverStart: "🔥 GRILL FEVER! MAGNET & SHIELD!",
+    floatBugSmashed: "💥 BUG SMASHED! +30",
+    orderTag: "ORDER:",
+    orderComplete: "✅ ORDER SERVED! +100",
+    orderHealed: "❤️ +1 LIFE!",
     introBody:
       "Pick your shift, chomp the feast, and keep the servers green.",
     shiftDurationLabel: "Shift duration:",
@@ -1608,6 +1620,10 @@ let game = {
   endless: false,
   score: 0,
   lives: 3,
+  feverMeter: 0,      // 0 to 8 consecutive catches
+  feverTime: 0,       // 6 seconds when triggered
+  hitStopTime: 0,     // brief impact freeze in seconds
+  activeOrder: null,  // { slots: [{ kind, done }], timeLeft }
   timeLeft: CONFIG.gameDuration,
   elapsedTime: 0,
   multiplierTime: 0,
@@ -2146,6 +2162,128 @@ function objectInBox(o) {
   )
 }
 
+const ORDER_POOLS = {
+  standard: ["crispyFries", "mici", "dockerContainer", "ceafaPorc"],
+  christmas: ["crispyFries", "mici", "ceafaPorc", "sarmale"],
+}
+
+let orderTicketEl = null
+
+function ensureOrderTicketEl() {
+  if (orderTicketEl) return orderTicketEl
+  orderTicketEl = document.createElement("div")
+  orderTicketEl.className = "order-ticket hidden"
+  orderTicketEl.innerHTML = `
+    <span class="order-ticket-tag" id="orderTag"></span>
+    <div class="order-ticket-items" id="orderItems"></div>
+    <span class="order-timer" id="orderTimer"></span>
+  `
+  gameElement.appendChild(orderTicketEl)
+  return orderTicketEl
+}
+
+let feverFillEl = null
+
+function updateFeverHud() {
+  if (!feverFillEl) {
+    const hud = document.getElementById("hud")
+    if (!hud) return
+    const track = document.createElement("div")
+    track.className = "fever-track"
+    track.innerHTML = '<div class="fever-fill"></div>'
+    hud.appendChild(track)
+    feverFillEl = track.querySelector(".fever-fill")
+  }
+  if (game.feverTime > 0) {
+    const pct = Math.max(0, Math.min(100, (game.feverTime / 6) * 100))
+    feverFillEl.style.width = `${pct}%`
+    feverFillEl.classList.add("is-active")
+  } else {
+    const pct = Math.max(0, Math.min(100, (game.feverMeter / 8) * 100))
+    feverFillEl.style.width = `${pct}%`
+    feverFillEl.classList.remove("is-active")
+  }
+}
+
+function generateNewOrder() {
+  const pool =
+    game.difficultyKey === "christmas"
+      ? ORDER_POOLS.christmas
+      : ORDER_POOLS.standard
+  const picks = []
+  while (picks.length < 3) {
+    const candidate = pool[Math.floor(Math.random() * pool.length)]
+    // Allow at most 2 of the same item so tickets stay varied
+    if (picks.filter((k) => k === candidate).length < 2) {
+      picks.push(candidate)
+    }
+  }
+  game.activeOrder = {
+    slots: picks.map((kind) => ({ kind, done: false })),
+    timeLeft: 16,
+  }
+  renderOrderTicket()
+}
+
+function renderOrderTicket() {
+  const el = ensureOrderTicketEl()
+  if (!game.running || !game.activeOrder) {
+    el.classList.add("hidden")
+    return
+  }
+  const strings = getStrings()
+  el.classList.remove("hidden", "is-complete")
+  el.querySelector("#orderTag").textContent = strings.orderTag
+  el.querySelector("#orderTimer").textContent = `${Math.ceil(game.activeOrder.timeLeft)}s`
+
+  const itemsWrap = el.querySelector("#orderItems")
+  itemsWrap.innerHTML = game.activeOrder.slots
+    .map((slot) => {
+      const label = strings.items[slot.kind] || slot.kind
+      return `<span class="order-slot ${slot.done ? "is-done" : ""}">${slot.done ? "✓ " : ""}${label}</span>`
+    })
+    .join("")
+}
+
+function checkOrderProgress(caughtKind) {
+  if (!game.activeOrder) return
+  const slot = game.activeOrder.slots.find(
+    (s) => !s.done && s.kind === caughtKind,
+  )
+  if (!slot) return
+
+  slot.done = true
+  renderOrderTicket()
+
+  if (game.activeOrder.slots.every((s) => s.done)) {
+    const strings = getStrings()
+    game.score += 100
+    updateScore()
+    game.hitStopTime = 0.045 // Crisp 45ms impact freeze
+    playPowerUpSound()
+
+    let banner = strings.orderComplete
+    if (game.lives < 3) {
+      game.lives += 1
+      updateLives()
+      banner += ` · ${strings.orderHealed}`
+    }
+    showFloatingText(cursorX, cursorY - 36, banner, "#4ade80")
+    collectBurst(cursorX, cursorY, "#4ade80")
+
+    if (orderTicketEl) orderTicketEl.classList.add("is-complete")
+    setTimeout(() => {
+      if (game.running) generateNewOrder()
+    }, 650)
+  }
+}
+
+function triggerHitStop(duration = 0.035) {
+  if (!prefersReducedMotion) {
+    game.hitStopTime = Math.max(game.hitStopTime, duration)
+  }
+}
+
 function collectObject(o) {
   if (o.dead) return
   o.dead = true
@@ -2181,8 +2319,31 @@ function collectObject(o) {
         showFloatingText(o.x, o.y - 20, strings.floatClearVision, "#fff0cc")
       }
     }
-    const points = o.points * (game.multiplierTime > 0 ? 2 : 1)
+
+    // Build Fever Meter on consecutive catches
+    if (game.feverTime <= 0) {
+      game.feverMeter += 1
+      if (game.feverMeter >= 8) {
+        game.feverMeter = 0
+        game.feverTime = 6
+        gameElement.classList.add("is-fever")
+        triggerHitStop(0.045)
+        playHolidayChime()
+        showFloatingText(cursorX, cursorY - 40, strings.floatFeverStart, "#fb923c")
+      }
+    }
+    updateFeverHud()
+    // Hit-stop on rare high-value items
+    if (o.kind === "greenPipeline" || o.kind === "prodHotfix") {
+      triggerHitStop(0.035)
+    }
+
+    const feverMult = game.feverTime > 0 ? 1.5 : 1
+    const points = Math.round(
+      o.points * (game.multiplierTime > 0 ? 2 : 1) * feverMult,
+    )
     game.score += points
+
     if (o.kind === "palinca") {
       playWarmCiderChime()
     } else if (o.kind === "prodHotfix") {
@@ -2199,10 +2360,25 @@ function collectObject(o) {
     } else {
       playCatchSound()
     }
+
     updateScore()
     showFloatingText(o.x, o.y, `+${points}`, o.glow)
     collectBurst(o.x, o.y, o.glow || o.color)
+    checkOrderProgress(o.kind)
   } else {
+    // During GRILL FEVER, smash hazards for +30 bonus points instead of losing a life!
+    if (game.feverTime > 0) {
+      game.score += 30
+      updateScore()
+      triggerHitStop(0.04)
+      playPowerUpSound()
+      showFloatingText(o.x, o.y, strings.floatBugSmashed, "#fde047")
+      collectBurst(o.x, o.y, "#fb923c")
+      return
+    }
+
+    game.feverMeter = 0
+    updateFeverHud()
     game.score = Math.max(0, game.score + o.points)
     game.lives -= 1
     updateLives()
@@ -2210,12 +2386,19 @@ function collectObject(o) {
     else beep(140, 0.22, "sawtooth", 0.2)
     updateScore()
     showFloatingText(o.x, o.y, strings.floatLifeLost, "#ff8878")
+
+    gameElement.classList.remove("is-hit")
+    void gameElement.offsetWidth
+    gameElement.classList.add("is-hit")
+    setTimeout(() => gameElement.classList.remove("is-hit"), 300)
+
     if (game.lives <= 0) {
       endGame(o.kind)
       return
     }
     collectBurst(o.x, o.y, o.glow || o.color)
   }
+
 }
 
 function showFloatingText(x, y, text, color) {
@@ -2642,6 +2825,10 @@ function startGame() {
     endless: isEndless,
     score: 0,
     lives: 3,
+    feverMeter: 0,      // 0 to 8 consecutive catches
+    feverTime: 0,       // 6 seconds when triggered
+    hitStopTime: 0,     // brief impact freeze in seconds
+    activeOrder: null,  // { slots: [{ kind, done }], timeLeft }
     timeLeft: CONFIG.gameDuration,
     elapsedTime: 0,
     multiplierTime: 0,
@@ -2692,6 +2879,10 @@ function startGame() {
   updateNightEffectsHud()
   updatePauseButtonLabel()
   startBackgroundMusic()
+  gameElement.classList.remove("is-fever", "is-hit")
+  generateNewOrder()
+  generateNewOrder()
+  updateFeverHud()
   rafId = requestAnimationFrame(loop)
 }
 
@@ -2771,6 +2962,10 @@ function endGame(hazardKind = null) {
   document.getElementById("gameOver").classList.remove("hidden")
   document.getElementById("playAgainButton").focus()
   document.getElementById("hud").classList.add("hidden")
+
+  gameElement.classList.remove("is-fever", "is-hit")
+  if (orderTicketEl) orderTicketEl.classList.add("hidden")
+
   startBackgroundMusic()
   lastBgTime = 0
   requestAnimationFrame(bgLoop)
@@ -2817,6 +3012,10 @@ function showMenu() {
   document.getElementById("pauseScreen").classList.add("hidden")
   document.getElementById("gameOver").classList.add("hidden")
   document.getElementById("hud").classList.add("hidden")
+
+  gameElement.classList.remove("is-fever", "is-hit")
+  if (orderTicketEl) orderTicketEl.classList.add("hidden")
+
   canvas.classList.add("hidden")
   document.getElementById("titleScreen").classList.remove("hidden")
   document.getElementById("startButton").focus()
@@ -2830,6 +3029,35 @@ function loop(now) {
   const dt = Math.min((now - game.lastTime) / 1000, 0.05)
   const frameScale = dt * 60
   game.lastTime = now
+
+  // Hit-Stop freeze frame: keep drawing, pause movement briefly
+  if (game.hitStopTime > 0) {
+    game.hitStopTime = Math.max(0, game.hitStopTime - dt)
+    draw()
+    rafId = requestAnimationFrame(loop)
+    return
+  }
+
+  // Update GRILL FEVER timer
+  if (game.feverTime > 0) {
+    game.feverTime = Math.max(0, game.feverTime - dt)
+    if (game.feverTime <= 0) {
+      gameElement.classList.remove("is-fever")
+    }
+    updateFeverHud()
+  }
+
+  // Update Hot Order Ticket countdown
+  if (game.activeOrder) {
+    const prevSec = Math.ceil(game.activeOrder.timeLeft)
+    game.activeOrder.timeLeft -= dt
+    if (game.activeOrder.timeLeft <= 0) {
+      generateNewOrder()
+    } else if (Math.ceil(game.activeOrder.timeLeft) !== prevSec) {
+      renderOrderTicket()
+    }
+  }
+
   game.elapsedTime += dt
 
   if (!game.endless) {
@@ -2905,6 +3133,17 @@ function loop(now) {
     o.y += o.vy * frameScale
     if (!prefersReducedMotion) {
       o.rot += o.rotSpeed * frameScale
+    }
+    // Fever Magnet: pull nearby good items smoothly into the mouth
+    if (game.feverTime > 0 && o.good) {
+      const dx = cursorX - o.x
+      const dy = cursorY - o.y
+      const dist = Math.hypot(dx, dy)
+      if (dist < 165 && dist > 1) {
+        const pull = 7.5 * frameScale
+        o.x += (dx / dist) * pull
+        o.y += (dy / dist) * pull
+      }
     }
 
     if (o.y > H + 60) o.dead = true
