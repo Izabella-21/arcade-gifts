@@ -2006,7 +2006,12 @@ window.addEventListener("resize", () => {
   cursorX = W / 2
   cursorY = H * 0.88
   prevCursorX = cursorX
+
+  // Redraw the background canvas immediately after resizing clears it
+  drawBackground()
+  if (game.running) draw()
 })
+
 
 // Check if object is inside cursor box
 function getBoxWidthMultiplier() {
