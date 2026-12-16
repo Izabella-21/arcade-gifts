@@ -2761,11 +2761,15 @@ document.getElementById("startButton").focus()
 
 function spawnObject() {
   const type = pickType()
-  const x = 80 + Math.random() * (W - 160)
+  const isMobile = isMobilePortraitViewport() || window.innerWidth <= 768
+  const edgeMargin = isMobile ? 44 : 80
+  const x = edgeMargin + Math.random() * Math.max(60, W - edgeMargin * 2)
   const hasDrift = Boolean(type.driftAmplitude)
   const endlessSpeedMultiplier = game.endless
     ? 1 + Math.min(0.65, Math.max(0, game.elapsedTime - 60) * 0.006)
     : 1
+  const mobileSpeedScale = isMobile ? 0.82 : 1
+
   game.objects.push({
     x,
     originX: x,
@@ -2777,7 +2781,8 @@ function spawnObject() {
       (game.closingRushActive
         ? game.difficulty.closingRush.fallSpeedMultiplier
         : 1) *
-      endlessSpeedMultiplier,
+      endlessSpeedMultiplier *
+      mobileSpeedScale,
     vx:
       hasDrift || type.kind === "prodHotfix"
         ? 0
@@ -3118,10 +3123,19 @@ function loop(now) {
       nightCycleElapsed >= CONFIG.gameDuration * 0.75
       ? game.difficulty.nightCadenceBoost
       : 1
-  const mobileSpawnFactor = isMobilePortraitViewport() ? 1.28 : 1
-  if (game.lastSpawn > (game.spawnRate * mobileSpawnFactor) / nightCadenceBoost) {
+
+  const isMobile = isMobilePortraitViewport() || window.innerWidth <= 768
+  const mobileSpawnFactor = isMobile ? 1.65 : 1
+  const effectiveSpawnRate = Math.max(
+    isMobile ? 0.58 : game.minimumSpawnInterval,
+    game.spawnRate * mobileSpawnFactor,
+  )
+  const maxMobileObjects = 5
+  if (game.lastSpawn > effectiveSpawnRate / nightCadenceBoost) {
     game.lastSpawn = 0
-    spawnObject()
+    if (!isMobile || game.objects.length < maxMobileObjects) {
+      spawnObject()
+    }
     game.spawnRate = Math.max(
       game.minimumSpawnInterval,
       game.spawnRate - game.difficulty.spawnAcceleration / 1000,
