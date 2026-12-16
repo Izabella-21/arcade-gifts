@@ -1705,6 +1705,17 @@ button:hover {
   transform: translateX(-50%) scale(1.06);
 }
 
+.order-ticket.is-reset {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.92);
+}
+
+.order-slot.is-next {
+  border-color: #fbbf24;
+  background: rgba(146, 64, 14, 0.7);
+  color: #fffbeb;
+}
+
 .order-ticket-tag {
   color: #fbbf24;
   letter-spacing: 0.5px;

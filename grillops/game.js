@@ -81,7 +81,7 @@ engineerXmasImg.onload = () => {
 }
 engineerXmasImg.src = ENGINEER_XMAS_SRC
 
-const CONFIG = { gameDuration: 60 }
+const CONFIG = { gameDuration: 90 }
 
 const DIFFICULTIES = {
   easy: {
@@ -197,7 +197,7 @@ const I18N = {
     introBody:
       "Alege tura, înghite bunătățile și ține serverele pe verde.",
     shiftDurationLabel: "Durata turei:",
-    durationTimed: "60 s",
+    durationTimed: "90 s",
     durationEndless: "Nelimitat",
     chooseDifficultyLegend: "Alege dificultatea",
     diffEasyTitle: "Tura de Noapte",
@@ -383,7 +383,7 @@ const I18N = {
     introBody:
       "Pick your shift, chomp the feast, and keep the servers green.",
     shiftDurationLabel: "Shift duration:",
-    durationTimed: "60 s",
+    durationTimed: "90 s",
     durationEndless: "Endless",
     chooseDifficultyLegend: "Choose difficulty",
     diffEasyTitle: "Nightly Build",
@@ -2034,7 +2034,7 @@ function pickType() {
   return table.types[0]
 }
 
-const RANK_THRESHOLDS = [49, 149, Infinity]
+const RANK_THRESHOLDS = [79, 229, Infinity]
 
 const ACHIEVEMENTS = [
   { isUnlocked: (stats) => stats.donutsCaught >= 10 },
@@ -2205,22 +2205,27 @@ function updateFeverHud() {
   }
 }
 
+const ORDER_ICONS = {
+  crispyFries: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 10h14l-1.5 10h-11z" fill="#d97706"/><path d="M7 10V4h2v6m3 0V3h2v7m3 0V5h2v5" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg>',
+  mici: '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="7" width="18" height="4.5" rx="2.2" fill="#9a3412"/><rect x="3" y="13" width="18" height="4.5" rx="2.2" fill="#7c2d12"/></svg>',
+  dockerContainer: '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="6" width="18" height="12" rx="2" fill="#0284c7"/><path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z" fill="#e0f2fe"/></svg>',
+  ceafaPorc: '<svg viewBox="0 0 24 24" width="16" height="16"><ellipse cx="12" cy="12" rx="9" ry="6" fill="#991b1b" stroke="#fdba74" stroke-width="1.5"/></svg>',
+  sarmale: '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="7" width="12" height="5.5" rx="2.5" fill="#65a30d"/><rect x="8" y="12" width="12" height="5.5" rx="2.5" fill="#84cc16"/></svg>',
+}
+
 function generateNewOrder() {
   const pool =
     game.difficultyKey === "christmas"
       ? ORDER_POOLS.christmas
       : ORDER_POOLS.standard
   const picks = []
-  while (picks.length < 3) {
+  while (picks.length < 2) {
     const candidate = pool[Math.floor(Math.random() * pool.length)]
-    // Allow at most 2 of the same item so tickets stay varied
-    if (picks.filter((k) => k === candidate).length < 2) {
-      picks.push(candidate)
-    }
+    if (!picks.includes(candidate)) picks.push(candidate)
   }
   game.activeOrder = {
     slots: picks.map((kind) => ({ kind, done: false })),
-    timeLeft: 16,
+    timeLeft: 24,
   }
   renderOrderTicket()
 }
@@ -2236,45 +2241,73 @@ function renderOrderTicket() {
   el.querySelector("#orderTag").textContent = strings.orderTag
   el.querySelector("#orderTimer").textContent = `${Math.ceil(game.activeOrder.timeLeft)}s`
 
+  const nextIdx = game.activeOrder.slots.findIndex((s) => !s.done)
   const itemsWrap = el.querySelector("#orderItems")
   itemsWrap.innerHTML = game.activeOrder.slots
-    .map((slot) => {
+    .map((slot, idx) => {
       const label = strings.items[slot.kind] || slot.kind
-      return `<span class="order-slot ${slot.done ? "is-done" : ""}">${slot.done ? "✓ " : ""}${label}</span>`
+      const cls = slot.done ? "is-done" : idx === nextIdx ? "is-next" : ""
+      return `<span class="order-slot ${cls}">${slot.done ? "✓ " : ""}${label}</span>`
     })
-    .join("")
+    .join(" → ")
 }
 
 function checkOrderProgress(caughtKind) {
-  if (!game.activeOrder) return
-  const slot = game.activeOrder.slots.find(
-    (s) => !s.done && s.kind === caughtKind,
-  )
-  if (!slot) return
+  if (!game.activeOrder || game.activeOrder.completing) return
+  const nextSlot = game.activeOrder.slots.find((s) => !s.done)
+  if (!nextSlot) return
 
-  slot.done = true
-  renderOrderTicket()
+  if (nextSlot.kind === caughtKind) {
+    nextSlot.done = true
+    const doneCount = game.activeOrder.slots.filter((s) => s.done).length
+    game.feverMeter = Math.round((doneCount / game.activeOrder.slots.length) * 8)
+    updateFeverHud()
+    renderOrderTicket()
 
-  if (game.activeOrder.slots.every((s) => s.done)) {
-    const strings = getStrings()
-    game.score += 100
-    updateScore()
-    game.hitStopTime = 0.045 // Crisp 45ms impact freeze
-    playPowerUpSound()
+    if (game.activeOrder.slots.every((s) => s.done)) {
+      game.activeOrder.completing = true
+      const strings = getStrings()
+      game.score += 100
+      updateScore()
+      triggerHitStop(0.045)
+      playHolidayChime()
 
-    let banner = strings.orderComplete
-    if (game.lives < 3) {
-      game.lives += 1
-      updateLives()
-      banner += ` · ${strings.orderHealed}`
+      // Ignite GRILL FEVER!
+      game.feverMeter = 0
+      game.feverTime = 6
+      gameElement.classList.add("is-fever")
+      updateFeverHud()
+
+      let banner = `${strings.orderComplete} · ${strings.floatFeverStart}`
+      if (game.lives < 3) {
+        game.lives += 1
+        updateLives()
+        banner += ` · ${strings.orderHealed}`
+      }
+      showFloatingText(cursorX, cursorY - 36, banner, "#fb923c")
+      collectBurst(cursorX, cursorY, "#fb923c")
+
+      if (orderTicketEl) orderTicketEl.classList.add("is-complete")
+      setTimeout(() => {
+        if (game.running) generateNewOrder()
+      }, 650)
     }
-    showFloatingText(cursorX, cursorY - 36, banner, "#4ade80")
-    collectBurst(cursorX, cursorY, "#4ade80")
+  } else {
+    // Caught ANY other item in between (e.g. Fries -> Wine -> Pork) -> reset order & Fever bar!
+    const hadProgress = game.activeOrder.slots.some((s) => s.done)
+    game.activeOrder.slots.forEach((s) => {
+      s.done = false
+    })
+    game.feverMeter = 0
+    updateFeverHud()
+    renderOrderTicket()
 
-    if (orderTicketEl) orderTicketEl.classList.add("is-complete")
-    setTimeout(() => {
-      if (game.running) generateNewOrder()
-    }, 650)
+    if (hadProgress && orderTicketEl) {
+      orderTicketEl.classList.add("is-reset")
+      setTimeout(() => {
+        if (orderTicketEl) orderTicketEl.classList.remove("is-reset")
+      }, 320)
+    }
   }
 }
 
@@ -2293,6 +2326,7 @@ function collectObject(o) {
     playHolidayChime()
     showFloatingText(o.x, o.y, strings.floatBoxWiden, o.glow)
     collectBurst(o.x, o.y, o.glow)
+    checkOrderProgress(o.kind)
     return
   }
   if (o.powerUp) {
@@ -2303,6 +2337,7 @@ function collectObject(o) {
     else playPowerUpSound()
     showFloatingText(o.x, o.y, strings.floatDoubleScore, o.glow)
     collectBurst(o.x, o.y, o.glow)
+    checkOrderProgress(o.kind)
     return
   }
   if (o.good) {
@@ -2318,24 +2353,6 @@ function collectObject(o) {
         game.clearVisionTime = 5
         showFloatingText(o.x, o.y - 20, strings.floatClearVision, "#fff0cc")
       }
-    }
-
-    // Build Fever Meter on consecutive catches
-    if (game.feverTime <= 0) {
-      game.feverMeter += 1
-      if (game.feverMeter >= 8) {
-        game.feverMeter = 0
-        game.feverTime = 6
-        gameElement.classList.add("is-fever")
-        triggerHitStop(0.045)
-        playHolidayChime()
-        showFloatingText(cursorX, cursorY - 40, strings.floatFeverStart, "#fb923c")
-      }
-    }
-    updateFeverHud()
-    // Hit-stop on rare high-value items
-    if (o.kind === "greenPipeline" || o.kind === "prodHotfix") {
-      triggerHitStop(0.035)
     }
 
     const feverMult = game.feverTime > 0 ? 1.5 : 1
@@ -2483,20 +2500,7 @@ function updateTimer() {
 }
 
 function updateScheduledBonusCue() {
-  if (
-    game.difficultyKey !== "normal" ||
-    game.bonusCuePlayed ||
-    game.shiftDropTimer > 1.2
-  )
-    return
-  const { kinds } = game.difficulty.shiftDrops
-  const kind = kinds[game.shiftDropIndex % kinds.length]
-  const item = TYPE_TABLES.standard.types.find((type) => type.kind === kind)
-  if (!item) throw new Error(`Unknown scheduled bonus cue: ${kind}`)
-  game.bonusCuePlayed = true
-  roundCueElement.textContent = getStrings().nextUp(getItemLabel(item))
-  roundCueElement.classList.remove("hidden", "is-closing")
-  playScheduledBonusCue()
+  return
 }
 
 function updateNightEffectsHud() {
@@ -2878,11 +2882,10 @@ function startGame() {
   updateMultiplierHud()
   updateNightEffectsHud()
   updatePauseButtonLabel()
-  startBackgroundMusic()
   gameElement.classList.remove("is-fever", "is-hit")
   generateNewOrder()
-  generateNewOrder()
   updateFeverHud()
+  startBackgroundMusic()
   rafId = requestAnimationFrame(loop)
 }
 
@@ -3052,6 +3055,8 @@ function loop(now) {
     const prevSec = Math.ceil(game.activeOrder.timeLeft)
     game.activeOrder.timeLeft -= dt
     if (game.activeOrder.timeLeft <= 0) {
+      game.feverMeter = 0
+      updateFeverHud()
       generateNewOrder()
     } else if (Math.ceil(game.activeOrder.timeLeft) !== prevSec) {
       renderOrderTicket()
@@ -3113,7 +3118,8 @@ function loop(now) {
       nightCycleElapsed >= CONFIG.gameDuration * 0.75
       ? game.difficulty.nightCadenceBoost
       : 1
-  if (game.lastSpawn > game.spawnRate / nightCadenceBoost) {
+  const mobileSpawnFactor = isMobilePortraitViewport() ? 1.28 : 1
+  if (game.lastSpawn > (game.spawnRate * mobileSpawnFactor) / nightCadenceBoost) {
     game.lastSpawn = 0
     spawnObject()
     game.spawnRate = Math.max(
@@ -3305,9 +3311,31 @@ function drawNightGlowRims() {
 }
 
 function drawItemLabels() {
+  const isMobile = window.innerWidth <= 900 || isTouchDevice()
+
   for (let i = 0; i < game.objects.length; i++) {
     const o = game.objects[i]
     if (o.dead) continue
+
+    const isHazard =
+      o.good === false ||
+      o.kind === "prodBug" ||
+      o.kind === "serverOutage"
+
+    const isSpecialDrinkOrBuff =
+      o.powerUp ||
+      o.boxWiden ||
+      o.kind === "bere" ||
+      o.kind === "espresso" ||
+      o.kind === "vinFiert" ||
+      o.kind === "palinca" ||
+      o.kind === "prodHotfix"
+
+    // On mobile: hide ALL labels except special drinks/hotfixes and Fever SMASH hazards
+    if (isMobile && !(isHazard && game.feverTime > 0)) {
+      continue
+    }
+
     const labelX = o.x
     const labelY = o.y + o.r + 14
     const visibleAtNight =
@@ -3317,7 +3345,13 @@ function drawItemLabels() {
       isNightLightPocket(labelX, labelY)
     if (!visibleAtNight) continue
 
-    const text = getItemLabel(o)
+    const text =
+      isHazard && game.feverTime > 0
+        ? currentLanguage === "ro"
+          ? "💥 ZDROBEȘTE!"
+          : "💥 SMASH!"
+        : getItemLabel(o)
+
     ctx.save()
     ctx.globalAlpha = game.difficultyKey === "easy" ? 0.85 : 1
     ctx.font = "bold 10px Georgia"
@@ -3332,26 +3366,21 @@ function drawItemLabels() {
     ctx.roundRect(labelX - boxW / 2, labelY - 10.5, boxW, boxH, 7)
     ctx.fill()
 
-    const isHazard =
-      o.good === false ||
-      o.kind === "prodBug" ||
-      o.kind === "serverOutage"
     const isSpecial =
-      o.kind === "bere" ||
-      o.kind === "espresso" ||
-      o.kind === "vinFiert" ||
-      o.kind === "palinca" ||
+      isSpecialDrinkOrBuff ||
       o.kind === "chocolateCake" ||
-      o.kind === "greenPipeline" ||
-      o.kind === "prodHotfix"
+      o.kind === "greenPipeline"
 
     ctx.shadowColor = "rgba(16, 10, 6, 0.8)"
     ctx.shadowBlur = 3.5
-    ctx.fillStyle = isHazard
-      ? "#fca5a5"
-      : isSpecial
-        ? "#fde68a"
-        : "#fff7e8"
+    ctx.fillStyle =
+      isHazard && game.feverTime > 0
+        ? "#fde047"
+        : isHazard
+          ? "#fca5a5"
+          : isSpecial
+            ? "#fde68a"
+            : "#fff7e8"
     ctx.fillText(text, labelX, labelY, 115)
     ctx.restore()
   }
@@ -5932,6 +5961,18 @@ function draw() {
     const drawW = drawH * aspect
 
     ctx.drawImage(activeImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH)
+    if (game.feverTime > 0) {
+      const pulse = 0.7 + 0.3 * Math.sin(game.elapsedTime * 14)
+      ctx.save()
+      ctx.strokeStyle = `rgba(251, 146, 60, ${pulse})`
+      ctx.lineWidth = 3.5
+      ctx.shadowColor = "#f97316"
+      ctx.shadowBlur = 16
+      ctx.beginPath()
+      ctx.ellipse(0, 0, bw * 0.62, bh * 0.72, 0, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
+    }
     ctx.restore()
   }
 
