@@ -489,43 +489,6 @@ button:hover {
   position: relative;
 }
 
-/* Top Utility Bar: Arcade, RO/EN, Fullscreen side-by-side above Title */
-#titleScreen .top-controls-bar,
-#titleScreen .top-left-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-  gap: 10px;
-  width: min(880px, 100%);
-  margin: 0 auto 8px;
-  z-index: 6;
-}
-
-#titleScreen .top-controls-bar .top-right-controls,
-#titleScreen .top-left-controls .top-right-controls {
-  display: contents;
-}
-
-#titleScreen .top-controls-bar > *,
-#titleScreen .top-left-controls > * {
-  flex: 0 0 auto;
-  width: auto !important;
-}
-
-/* Horizontal Top Controls Bar */
-#titleScreen .top-controls-bar {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-  gap: 10px;
-  width: min(880px, 100%);
-  margin: 0 auto 10px;
-}
-
 #titleScreen .arcade-return-btn,
 #titleScreen #fullscreenButton,
 #fullscreenButton {
@@ -1661,6 +1624,46 @@ button:hover {
     font-size: 14px;
     line-height: 1.4;
   }
+}
+
+/* Smooth modal pop-in animation */
+@keyframes panelPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+#pauseScreen h1
+.pause-panel,
+.endgame-panel {
+  animation: panelPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom antique brass scrollbars */
+#titleScreen::-webkit-scrollbar,
+.endgame-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+#titleScreen::-webkit-scrollbar-track,
+.endgame-panel::-webkit-scrollbar-track {
+  background: rgba(24, 15, 10, 0.4);
+  border-radius: 999px;
+}
+
+#titleScreen::-webkit-scrollbar-thumb,
+.endgame-panel::-webkit-scrollbar-thumb {
+  background: rgba(212, 178, 106, 0.55);
+  border-radius: 999px;
+}
+
+#titleScreen::-webkit-scrollbar-thumb:hover,
+.endgame-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 190, 88, 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

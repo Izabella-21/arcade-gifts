@@ -514,9 +514,11 @@ body[data-mistakes="3"] #mistakesVal {
   justify-content: center;
   text-align: center;
   padding: 24px;
-  border: 1.5px solid rgba(110, 231, 183, 0.5);
+  border: 1.5px solid rgba(110, 231, 183, 0.55);
   border-radius: 8px;
-  background: rgba(8, 13, 12, 0.96);
+  background: rgba(8, 13, 12, 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 32px rgba(52, 211, 153, 0.12);
 }
 
 .overlay-card.is-hidden {
@@ -695,6 +697,26 @@ body[data-mistakes="3"] #mistakesVal {
 
 .num-btn.is-complete {
   opacity: 0.35;
+}
+
+.num-btn:active,
+.tool-btn:active,
+.diff-btn:active,
+.new-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+@keyframes cellErrorShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+.cell.is-error {
+  background: rgba(225, 29, 72, 0.36);
+  color: #ffe4e6;
+  animation: cellErrorShake 0.28s ease-out;
 }
 
 .key-hint {
@@ -1133,101 +1155,6 @@ body[data-mistakes="3"] .archive-note {
   }
 }
 
-
-@media (max-width: 900px) {
-    /* Board + Controls + Dossier Quote stacked cleanly */
-  .play-area {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-
-  .board-wrap {
-    order: 1;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    padding: 6px 7px;
-    gap: 4px;
-    border-radius: 9px;
-  }
-
-  .cell {
-    font-size: clamp(19px, 5.4vw, 26px);
-  }
-
-  .notes-grid {
-    font-size: clamp(8.5px, 2.2vw, 11px);
-  }
-
-  .controls-panel {
-    order: 2;
-    width: 100%;
-    padding: 6px 7px;
-    gap: 6px;
-    border-radius: 9px;
-  }
-
-  .tools-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .tool-btn {
-    flex-direction: row;
-    gap: 4px;
-    min-height: 32px;
-    padding: 4px 4px;
-    font-size: 8.5px;
-    letter-spacing: 0.03em;
-    border-radius: 6px;
-  }
-
-  .tool-icon {
-    font-size: 11px;
-  }
-
-  .numpad {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 3.5px;
-  }
-
-  .num-btn {
-    aspect-ratio: auto;
-    min-height: 36px;
-    padding: 2px 0;
-    font-size: clamp(16px, 4.4vw, 20px);
-    border-radius: 5px;
-    box-shadow: 0 2px 0 #1b4332;
-  }
-
-  .dossier-footer {
-    order: 3;
-    width: 100%;
-    max-width: 520px;
-    margin: 6px auto 0;
-    padding: 6px 10px 6px 12px;
-    border-left-width: 4px;
-    border-radius: 8px;
-  }
-
-  .archive-note {
-    font-size: 11.5px;
-    line-height: 1.32;
-  }
-
-  .num-btn.is-complete::after {
-    top: 2px;
-    right: 3px;
-    font-size: 8px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1485,32 +1412,137 @@ body[data-mistakes="3"] .archive-note {
 }
 
 @media (max-width: 900px) {
-    .surveillance {
-        min-height: 32px;
-        padding: 4px 7px;
-        gap: 6px;
-    }
+  /* Board + Controls + Dossier Quote stacked cleanly */
+  .play-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
 
-    .surveillance-title {
-        font-size: 7px;
-    }
+  .board-wrap {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    padding: 6px 7px;
+    gap: 4px;
+    border-radius: 9px;
+  }
 
-    .surveillance-status {
-        font-size: 7px;
-    }
+  .overlay-card {
+    inset: 6px;
+    padding: 12px;
+  }
 
-    .surveillance-wave {
-        height: 17px;
-        margin-left: 1px;
-    }
+  .board-frame-header,
+  .board-frame-footer {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
 
-    .surveillance-wave i {
-        width: 1.5px;
-    }
+  .frame-tick {
+    width: 14px;
+  }
 
-    .surveillance-camera {
-        display: none;
-    }
+  .cell {
+    font-size: clamp(19px, 5.4vw, 26px);
+  }
+
+  .notes-grid {
+    font-size: clamp(8.5px, 2.2vw, 11px);
+  }
+
+  .controls-panel {
+    order: 2;
+    width: 100%;
+    padding: 6px 7px;
+    gap: 6px;
+    border-radius: 9px;
+  }
+
+  .sigil-header {
+    display: none;
+  }
+
+  .tools-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .tool-btn {
+    flex-direction: row;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px 4px;
+    font-size: 8.5px;
+    letter-spacing: 0.03em;
+    border-radius: 6px;
+  }
+
+  .tool-icon {
+    font-size: 11px;
+  }
+
+  .numpad {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 3.5px;
+  }
+
+  .num-btn {
+    aspect-ratio: auto;
+    min-height: 36px;
+    padding: 2px 0;
+    font-size: clamp(16px, 4.4vw, 20px);
+    border-radius: 5px;
+    box-shadow: 0 2px 0 #1b4332;
+  }
+
+  .num-btn.is-complete::after {
+    top: 2px;
+    right: 3px;
+    font-size: 8px;
+  }
+
+  .key-hint {
+    display: none;
+  }
+
+  .dossier-footer {
+    order: 3;
+    width: 100%;
+    max-width: 520px;
+    margin: 6px auto 0;
+    padding: 6px 10px 6px 12px;
+    border-left-width: 4px;
+    border-radius: 8px;
+  }
+
+  .dossier-meta {
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .dossier-tag {
+    padding: 2px 7px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .dossier-stamp {
+    padding: 2px 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .archive-note {
+    font-size: 11.5px;
+    line-height: 1.32;
+  }
 }
 
 /* Archive Division — Basement Tape */
