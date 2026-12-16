@@ -6,7 +6,7 @@
   --ink: #09100e;
   --cell-bg: #0b1311;
   --cell-given: #14221e;
-  --cell-peer: rgba(110, 231, 183, 0.09);
+  --cell-peer: rgba(110, 231, 183, 0.14);
   --cell-same: rgba(52, 211, 153, 0.22);
   --cell-selected: rgba(167, 243, 208, 0.25);
   --text: #eef8f2;

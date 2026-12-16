@@ -162,9 +162,9 @@
     let audioCtx = null
 
     const WALLPAPER_BY_LEVEL = {
-        easy: "./assets/lvl1-woods.jpg",
-        medium: "./assets/lvl2-archive.jpg",
-        hard: "./assets/lvl3-radar.jpg",
+        easy: "./assets/lvl1-woods.webp",
+        medium: "./assets/lvl2-archive.webp",
+        hard: "./assets/lvl3-radar.webp",
     }
 
     // Preload and decode all level wallpapers into memory immediately
@@ -425,7 +425,7 @@
         if (newGameBtn && pack.newGameBtn) newGameBtn.textContent = pack.newGameBtn
         if (frameClearance && pack.frameClearance) frameClearance.textContent = pack.frameClearance
         if (boardEl && pack.boardAria) boardEl.setAttribute("aria-label", pack.boardAria)
-        if (frameCoord && pack.frameCoord) frameCoord.textContent = pack.frameCoord
+        updateCoordReadout()
         if (controlsPanel && pack.controlsAria) controlsPanel.setAttribute("aria-label", pack.controlsAria)
         if (sigilCaption && pack.sigilCaption) sigilCaption.textContent = pack.sigilCaption
         if (undoLabel && pack.undoLabel) undoLabel.textContent = pack.undoLabel
@@ -668,8 +668,18 @@
         })
     }
 
+    function updateCoordReadout() {
+        const frameCoord = document.getElementById("frameCoord")
+        if (!frameCoord) return
+        const row = String(selected.r + 1).padStart(2, "0")
+        const col = String(selected.c + 1).padStart(2, "0")
+        const sector = Math.floor(selected.r / 3) * 3 + Math.floor(selected.c / 3) + 1
+        frameCoord.textContent = `SEC-0${sector} · R${row}:C${col}`
+    }
+
     function renderBoard() {
         if (!boardEl || !Array.isArray(grid) || grid.length !== 9 || !Array.isArray(solution) || solution.length !== 9) return
+        updateCoordReadout()
         boardEl.innerHTML = ""
         const selVal = grid[selected.r][selected.c]
         const selBoxR = Math.floor(selected.r / 3)

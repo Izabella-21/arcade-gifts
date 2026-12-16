@@ -1,9 +1,9 @@
 const BG_IMAGES = {
   menu: "",
-  day: "assets/bg-day.jpg",
-  night: "assets/bg-night.jpg",
-  cnas: "assets/bg-cnas.jpg",
-  xmas: "assets/bg-xmas.jpg",
+  day: "assets/bg-day.webp",
+  night: "assets/bg-night.webp",
+  cnas: "assets/bg-cnas.webp",
+  xmas: "assets/bg-xmas.webp",
 }
 
 const BG_MODE_KEYS = {
