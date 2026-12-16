@@ -921,7 +921,10 @@ function startBackgroundMusic() {
 
   if (mp3Available) {
     tryPlayMp3Audio(activeAudio).then((played) => {
-      if (!played && getDesiredBgmMode() === desired) {
+      // Only fall back to 8-bit synth if the MP3 actually broke/errored out,
+      // NOT when the browser is simply waiting for the user's first click.
+      const stillAvailable = isXmas ? xmasMp3Available : mainMp3Available
+      if (!played && !stillAvailable && getDesiredBgmMode() === desired) {
         startSynthMusicForCurrentMode()
       }
     })
