@@ -957,7 +957,11 @@ function startSynthMusicForCurrentMode() {
   stopSynthMusic()
   bgmMode = "synth"
   backgroundMusicActive = true
-  scheduleBackgroundMusicStep(track)
+  if (trackKey === "christmas") {
+    scheduleChristmasStep()
+  } else {
+    scheduleBackgroundMusicStep(track)
+  }
 }
 
 function tryPlayMp3Audio(audio) {
@@ -1011,9 +1015,24 @@ function startBackgroundMusic() {
   }
 }
 
+let activeAudioTimers = []
+
+function clearPendingAudio() {
+  activeAudioTimers.forEach((id) => clearTimeout(id))
+  activeAudioTimers = []
+}
+
+function scheduleAudio(fn, delay) {
+  const id = setTimeout(() => {
+    activeAudioTimers = activeAudioTimers.filter((t) => t !== id)
+    fn()
+  }, delay)
+  activeAudioTimers.push(id)
+}
+
 function playChime(steps) {
   steps.forEach(([freq, dur, vol, delay]) => {
-    if (delay) setTimeout(() => beep(freq, dur, "sine", vol), delay)
+    if (delay) scheduleAudio(() => beep(freq, dur, "sine", vol), delay)
     else beep(freq, dur, "sine", vol)
   })
 }
@@ -1021,7 +1040,7 @@ function playChime(steps) {
 function playCatchSound() {
   const base = 740 + Math.random() * 140
   beep(base, 0.065, "triangle", 0.075)
-  setTimeout(() => beep(base * 1.5, 0.09, "sine", 0.055), 35)
+  scheduleAudio(() => beep(base * 1.5, 0.09, "sine", 0.055), 35)
 }
 
 function playPowerUpSound() {
@@ -1180,7 +1199,7 @@ isMuted = localStorage.getItem("grillOpsMuted") === "true"
 
 function toggleMute() {
   isMuted = !isMuted
-  localStorage.setItem("grillOpsMuted", String(isMuted))
+  localStorage.setItem("grillOpsMuted", String(isMuted)) // ("farmaciaDianaMuted" in Apothecary)
   const bgmVolume = isMuted ? 0 : 0.28
   mainBgmAudio.volume = bgmVolume
   xmasBgmAudio.volume = bgmVolume
@@ -1192,8 +1211,12 @@ function toggleMute() {
       0.04,
     )
   }
-  if (isMuted) stopBackgroundMusic()
-  else startBackgroundMusic()
+  if (isMuted) {
+    clearPendingAudio()
+    stopBackgroundMusic()
+  } else {
+    startBackgroundMusic()
+  }
   updateMuteButtons()
 }
 
@@ -2778,6 +2801,7 @@ function renderAchievements() {
 }
 
 function showMenu() {
+  clearPendingAudio()
   stopBackgroundMusic()
   pausedForVisibility = false
   if (rafId) {

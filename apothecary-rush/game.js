@@ -931,17 +931,32 @@ function startBackgroundMusic() {
   }
 }
 
+let activeAudioTimers = []
+
+function clearPendingAudio() {
+  activeAudioTimers.forEach((id) => clearTimeout(id))
+  activeAudioTimers = []
+}
+
+function scheduleAudio(fn, delay) {
+  const id = setTimeout(() => {
+    activeAudioTimers = activeAudioTimers.filter((t) => t !== id)
+    fn()
+  }, delay)
+  activeAudioTimers.push(id)
+}
+
 function playChime(steps) {
   steps.forEach(([freq, dur, vol, delay]) => {
-    if (delay) setTimeout(() => beep(freq, dur, "sine", vol), delay)
+    if (delay) scheduleAudio(() => beep(freq, dur, "sine", vol), delay)
     else beep(freq, dur, "sine", vol)
   })
 }
+
 function playCatchSound() {
-  // Crisp two-tone glass pill-bottle pop + subtle harmonic sparkle
   const base = 740 + Math.random() * 140
   beep(base, 0.065, "triangle", 0.075)
-  setTimeout(() => beep(base * 1.5, 0.09, "sine", 0.055), 35)
+  scheduleAudio(() => beep(base * 1.5, 0.09, "sine", 0.055), 35)
 }
 
 function playPowerUpSound() {
@@ -1123,6 +1138,10 @@ isMuted = localStorage.getItem("farmaciaDianaMuted") === "true"
 function toggleMute() {
   isMuted = !isMuted
   localStorage.setItem("farmaciaDianaMuted", String(isMuted))
+  const bgmVolume = isMuted ? 0 : BGM_VOLUME
+  mainBgmAudio.volume = bgmVolume
+  xmasBgmAudio.volume = bgmVolume
+  if (!isMuted) getAudioContext()
   if (masterGain && audioCtx) {
     masterGain.gain.setTargetAtTime(
       isMuted ? 0 : 0.36,
@@ -1130,8 +1149,12 @@ function toggleMute() {
       0.04,
     )
   }
-  if (isMuted) stopBackgroundMusic()
-  else startBackgroundMusic()
+  if (isMuted) {
+    clearPendingAudio()
+    stopBackgroundMusic()
+  } else {
+    startBackgroundMusic()
+  }
   updateMuteButtons()
 }
 
@@ -1195,7 +1218,8 @@ function resizeCanvasForViewport() {
   const height = isMobilePortraitViewport()
     ? window.innerHeight
     : BASE_CANVAS_HEIGHT
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  const isMobile = window.innerWidth <= 768
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
   const backingWidth = Math.max(
     1,
     Math.round((gameElement.clientWidth || width) * pixelRatio),
@@ -1939,16 +1963,21 @@ canvas.addEventListener("mousemove", (e) => {
     (e.clientY - r.top) * (H / r.height),
   )
 })
+const TOUCH_VERTICAL_OFFSET = 28
+
 function moveCursorToTouch(e) {
   e.preventDefault()
   const t = e.touches[0] || e.changedTouches[0]
   if (!t) return
   const r = canvas.getBoundingClientRect()
+  const scaleX = W / r.width
+  const scaleY = H / r.height
   setCursorPosition(
-    Math.max(0, Math.min(W, (t.clientX - r.left) * (W / r.width))),
-    Math.max(0, Math.min(H, (t.clientY - r.top) * (H / r.height))),
+    Math.max(0, Math.min(W, (t.clientX - r.left) * scaleX)),
+    Math.max(0, Math.min(H, (t.clientY - r.top) * scaleY - TOUCH_VERTICAL_OFFSET * scaleY)),
   )
 }
+
 canvas.addEventListener("touchstart", moveCursorToTouch, {
   passive: false,
 })
@@ -2382,7 +2411,9 @@ function startGame() {
     cancelAnimationFrame(rafId)
     rafId = null
   }
-  document.querySelectorAll("#game .burst").forEach((el) => el.remove())
+  document
+    .querySelectorAll("#game .burst, #game .floating-text")
+    .forEach((el) => el.remove())
 
   document.getElementById("titleScreen").classList.add("hidden")
   document.getElementById("gameOver").classList.add("hidden")
@@ -2522,7 +2553,10 @@ function endGame(hazardKind = null) {
     `<span class="speaker">${strings.shiftReportSpeaker}</span> "${gameOverMessage}"`
   document.getElementById("gameOver").classList.remove("hidden")
   document.getElementById("hud").classList.add("hidden")
+  lastBgTime = 0
+  requestAnimationFrame(bgLoop)
 }
+
 function renderAchievements() {
   const list = document.getElementById("achievementList")
   const strings = getStrings()
@@ -2551,6 +2585,8 @@ function renderAchievements() {
 }
 
 function showMenu() {
+  document.querySelectorAll("#game .burst, #game .floating-text").forEach((el) => el.remove())
+  clearPendingAudio()
   backgroundMusicForRound = false
   stopBackgroundMusic()
   pausedForVisibility = false
@@ -2566,6 +2602,8 @@ function showMenu() {
   document.getElementById("hud").classList.add("hidden")
   canvas.classList.add("hidden")
   document.getElementById("titleScreen").classList.remove("hidden")
+  lastBgTime = 0
+  requestAnimationFrame(bgLoop)
 }
 
 function loop(now) {
@@ -2632,7 +2670,9 @@ function loop(now) {
       o.x += o.vx * frameScale
     }
     o.y += o.vy * frameScale
-    o.rot += o.rotSpeed * frameScale
+    if (!prefersReducedMotion) {
+      o.rot += o.rotSpeed * frameScale
+    }
 
     if (o.y > H + 60) o.dead = true
   }
@@ -2659,11 +2699,13 @@ function loop(now) {
 // Start background animation immediately so the menu has a live scene
 let lastBgTime = performance.now()
 function bgLoop(now) {
-  if (now - lastBgTime >= 1000 / 60 - 1) {
-    lastBgTime = now
-    drawBackground()
+  if (!game.running) {
+    if (now - lastBgTime >= 1000 / 30 - 1) {
+      lastBgTime = now
+      drawBackground()
+    }
+    requestAnimationFrame(bgLoop)
   }
-  requestAnimationFrame(bgLoop)
 }
 requestAnimationFrame(bgLoop)
 
@@ -2996,8 +3038,10 @@ function draw() {
     ctx.translate(o.x, o.y)
     ctx.rotate(o.rot)
 
-    o.wobble += o.wobbleSpeed
-    ctx.translate(Math.sin(o.wobble) * 3, 0)
+    if (!prefersReducedMotion) {
+      o.wobble += o.wobbleSpeed
+      ctx.translate(Math.sin(o.wobble) * 3, 0)
+    }
 
     const path = getShapePath(o.kind, o.r)
 

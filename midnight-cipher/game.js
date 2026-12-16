@@ -90,7 +90,7 @@
     let surveillanceCycle = 0
 
     setInterval(() => {
-        if (gameOver) return
+        if (gameOver || document.hidden) return
 
         surveillanceCycle++
         setSurveillanceState(
@@ -590,9 +590,21 @@
     function pushSnapshot() {
         history.push({
             grid: grid.map((row) => row.slice()),
+            given: given.map((row) => row.slice()),
             notes: notes.map((row) => row.map((set) => new Set(set))),
         })
         if (history.length > 60) history.shift()
+    }
+
+    function handleUndo() {
+        if (gameOver || history.length === 0) return
+        const prev = history.pop()
+        grid = prev.grid
+        given = prev.given
+        notes = prev.notes
+        playSfx(440, 0.06, "triangle", 0.02)
+        updateHud()
+        renderBoard()
     }
 
     function startNewGame({ rotateCase = false } = {}) {
@@ -772,6 +784,7 @@
             overlayActionBtn.textContent = won
                 ? (pack.nextCaseBtn || "▶ NEXT CASE")
                 : (pack.retryBtn || "↻ RETRY DOSSIER")
+            overlayActionBtn.focus()
         }
         if (caseLogTagEl) {
             caseLogTagEl.textContent = won

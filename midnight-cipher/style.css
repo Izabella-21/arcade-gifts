@@ -909,9 +909,9 @@ body[data-mistakes="3"] .archive-note {
 
   .board-wrap {
     order: 1;
-    width: min(100%, 360px, 43dvh);
+    width: min(100%, 360px, 43svh);
     max-width: 100%;
-    height: min(360px, 43dvh);
+    height: min(360px, 43svh);
     aspect-ratio: auto;
     padding: 7px 9px;
     gap: 5px;
