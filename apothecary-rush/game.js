@@ -7,6 +7,15 @@ const BG_IMAGES = {
   xmas: "assets/bg-menu.jpg",
 }
 
+// Preload and decode all level wallpapers into memory immediately
+Object.values(BG_IMAGES).forEach((src) => {
+  const img = new Image()
+  img.src = src
+  if (img.decode) {
+    img.decode().catch(() => { })
+  }
+})
+
 const BG_IMAGE_CACHE = Object.fromEntries(
   Object.entries(BG_IMAGES).map(([key, source]) => {
     if (!source.trim()) return [key, null]

@@ -6,6 +6,15 @@ const BG_IMAGES = {
   xmas: "assets/bg-xmas.jpg",
 }
 
+// Preload and decode all level wallpapers into memory immediately
+Object.values(BG_IMAGES).forEach((src) => {
+  const img = new Image()
+  img.src = src
+  if (img.decode) {
+    img.decode().catch(() => { })
+  }
+})
+
 const ENGINEER_CURSOR_SRC = "assets/cursor-engineer.png"
 const ENGINEER_XMAS_SRC = "assets/cursor-engineer-xmas.png"
 

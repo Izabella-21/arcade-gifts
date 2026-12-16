@@ -167,6 +167,15 @@
         hard: "./assets/lvl3-radar.jpg",
     }
 
+    // Preload and decode all level wallpapers into memory immediately
+    Object.values(WALLPAPER_BY_LEVEL).forEach((src) => {
+        const img = new Image()
+        img.src = src
+        if (img.decode) {
+            img.decode().catch(() => { })
+        }
+    })
+
     function syncLevelWallpaper(level = difficulty) {
         if (!archiveBackdrop) return
         const src = WALLPAPER_BY_LEVEL[level] || WALLPAPER_BY_LEVEL.easy

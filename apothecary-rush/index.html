@@ -8,6 +8,19 @@
     />
     <title>Apothecary Rush</title>
     <link rel="stylesheet" href="styles.css" />
+    <head>
+      <!-- Preload default Easy wallpaper immediately -->
+      <link
+        rel="preload"
+        as="image"
+        href="./assets/lvl1-woods.jpg"
+        fetchpriority="high"
+      />
+
+      <!-- Optional: Preload Medium and Hard wallpapers in the background -->
+      <link rel="prefetch" as="image" href="./assets/lvl2-archive.jpg" />
+      <link rel="prefetch" as="image" href="./assets/lvl3-radar.jpg" />
+    </head>
   </head>
   <body>
     <div id="game">
