@@ -1,60 +1,67 @@
 const BG_IMAGES = {
   menu: "assets/bg-menu.jpg",
   day: "assets/bg-day.jpg",
-  night:
-    "assets/bg-night.jpg",
+  night: "assets/bg-night.jpg",
   cnas: "assets/bg-cnas.jpg",
   xmas: "assets/bg-menu.jpg",
 }
 
-// Preload and decode all level wallpapers into memory immediately
-Object.values(BG_IMAGES).forEach((src) => {
-  const img = new Image()
-  img.src = src
-  if (img.decode) {
-    img.decode().catch(() => { })
-  }
-})
-
-const BG_IMAGE_CACHE = Object.fromEntries(
-  Object.entries(BG_IMAGES).map(([key, source]) => {
-    if (!source.trim()) return [key, null]
-    const image = new Image()
-    image.addEventListener(
-      "error",
-      () => console.warn(`Could not load the ${key} background image.`),
-      { once: true },
-    )
-    image.src = source
-    return [key, image]
-  }),
-)
 const BG_MODE_KEYS = {
   easy: "night",
   normal: "day",
   hard: "cnas",
   christmas: "xmas",
 }
+
 function applyMenuBackground(image) {
   if (!image || !image.naturalWidth) return
   const menu = document.getElementById("titleScreen")
   const imageLayer = `url("${image.src}")`
-  menu.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), ${imageLayer}`
-  menu.style.backgroundSize = "cover"
-  menu.style.backgroundPosition = "center"
-  menu.style.backgroundRepeat = "no-repeat"
+  if (menu) {
+    menu.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), ${imageLayer}`
+    menu.style.backgroundSize = "cover"
+    menu.style.backgroundPosition = "center"
+    menu.style.backgroundRepeat = "no-repeat"
+  }
   document.body.style.backgroundImage = imageLayer
+  document.body.style.backgroundSize = "cover"
+  document.body.style.backgroundPosition = "center"
 }
-const menuBackgroundImage = BG_IMAGE_CACHE.day || BG_IMAGE_CACHE.menu
-if (menuBackgroundImage) {
-  if (menuBackgroundImage.complete)
-    applyMenuBackground(menuBackgroundImage)
-  else
-    menuBackgroundImage.addEventListener(
-      "load",
-      () => applyMenuBackground(menuBackgroundImage),
-      { once: true },
-    )
+
+const BG_IMAGE_CACHE = {}
+
+for (const key of Object.keys(BG_IMAGES)) {
+  const source = BG_IMAGES[key]
+  if (!source || !source.trim()) {
+    BG_IMAGE_CACHE[key] = null
+    continue
+  }
+
+  const image = new Image()
+  image.decoding = "async"
+  image.src = source
+
+  const onReady = () => {
+    if (typeof selectedDifficultyKey !== "undefined" && BG_MODE_KEYS[selectedDifficultyKey] === key) {
+      applyMenuBackground(image)
+    }
+  }
+
+  if (image.decode) {
+    image.decode().then(onReady).catch(() => {
+      if (image.complete && image.naturalWidth) onReady()
+    })
+  } else {
+    image.addEventListener("load", onReady, { once: true })
+  }
+
+  image.addEventListener(
+    "error",
+    () => console.warn(`Could not load the ${key} background image.`),
+    { once: true },
+  )
+
+  BG_IMAGE_CACHE[key] = image
 }
 
 const CONFIG = { gameDuration: 60 }
@@ -2294,7 +2301,27 @@ function updateDifficultyMenu(difficultyKey) {
   document
     .getElementById("powerUpLegendIcon")
     .classList.toggle("is-wine", isXmas)
+
+  const bgKey = BG_MODE_KEYS[difficultyKey] || "day"
+  const nextImg = BG_IMAGE_CACHE[bgKey]
+
+  if (nextImg) {
+    if (nextImg.complete && nextImg.naturalWidth > 0) {
+      applyMenuBackground(nextImg)
+    } else {
+      nextImg.addEventListener(
+        "load",
+        () => {
+          if (selectedDifficultyKey === difficultyKey) {
+            applyMenuBackground(nextImg)
+          }
+        },
+        { once: true },
+      )
+    }
+  }
 }
+
 document
   .getElementById("difficultyOptions")
   .addEventListener("change", (event) => {
