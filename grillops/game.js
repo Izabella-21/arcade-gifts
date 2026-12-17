@@ -68,6 +68,22 @@ const ENGINEER_CURSOR_SRC = "assets/cursor-engineer.png"
 const ENGINEER_CLOSED_SRC = "assets/cursor-engineer-closed.png"
 const ENGINEER_XMAS_SRC = "assets/cursor-engineer-xmas.png"
 const ENGINEER_XMAS_CLOSED_SRC = "assets/cursor-engineer-xmas-closed.png"
+const ENGINEER_HURT_SRC = "assets/cursor-engineer-hurt.png"
+const ENGINEER_XMAS_HURT_SRC = "assets/cursor-engineer-hurt-xmas.png"
+
+const engineerHurtImg = new Image()
+let engineerHurtReady = false
+engineerHurtImg.onload = () => {
+  engineerHurtReady = true
+}
+engineerHurtImg.src = ENGINEER_HURT_SRC
+
+const engineerXmasHurtImg = new Image()
+let engineerXmasHurtReady = false
+engineerXmasHurtImg.onload = () => {
+  engineerXmasHurtReady = true
+}
+engineerXmasHurtImg.src = ENGINEER_XMAS_HURT_SRC
 
 const engineerCursorImg = new Image()
 let engineerCursorReady = false
@@ -234,11 +250,11 @@ const I18N = {
     howToMove:
       "Mișcă mouse-ul sau degetul ca să îndrepti gura deschisă spre bunătăți.",
     howToCatch:
-      "Înghite preparatele, containerele Docker și bonusurile pentru puncte.",
+      "Înghite preparatele în ordinea exactă din Comanda de sus (+100 și +1 viață) pentru a declanșa GRILL FEVER!",
     howToAvoid:
-      "Evită bug-urile din producție și erorile 500: fiecare îți ia o viață și 25 de puncte.",
+      "Evită bug-urile și erorile 500 (-25 și 1 viață) — dar în timpul GRILL FEVER le poți zdrobi pentru +30 puncte!",
     howToPowerup:
-      "Ai 3 vieți și 60 de secunde (sau Nelimitat). Berea sau berea artizanală îți dublează punctele 5 secunde.",
+      "Ai 3 vieți și 90 de secunde (sau Nelimitat). Berea dublează punctele 5 s, iar Vinul Fiert mărește gura 5 s.",
     howToPause: "Apasă Pauză sau P/Escape pentru a opri ori relua tura.",
     menuCredit: "Dezvoltat cu drag de Izabella Molnar • 2026",
     sideColAria: "Ghidul GrillOps și particularitățile turei",
@@ -424,11 +440,11 @@ const I18N = {
     howToMove:
       "Move your mouse or finger to steer your open mouth toward the feast.",
     howToCatch:
-      "Chomp feast cuts, Docker containers, and bonuses for points.",
+      "Chomp items in the exact sequence shown on the top Order Ticket (+100 & +1 life) to ignite GRILL FEVER!",
     howToAvoid:
-      "Avoid Prod Bugs and 500 Errors: each costs you a life and 25 points.",
+      "Avoid Prod Bugs and 500 Errors (-25 & 1 life) — or smash right through them during GRILL FEVER for +30 points!",
     howToPowerup:
-      "You have 3 lives and 60 seconds (or Endless mode). Beer or craft beer doubles your score for 5 seconds.",
+      "You have 3 lives and 90 seconds (or Endless mode). Beer doubles your score for 5 s, and Mulled Wine widens your bite for 5 s.",
     howToPause: "Press Pause or P/Escape to pause or resume the shift.",
     menuCredit:
       "Made with love by Izabella • Zero downtime, big appetite",
@@ -1644,6 +1660,7 @@ let game = {
   endless: false,
   score: 0,
   lives: 3,
+  hurtTime: 0,
   shiftStats: {
     itemsCaught: 0,
     ordersServed: 0,
@@ -2082,7 +2099,7 @@ const ACHIEVEMENTS = [
 
 function getRank(score) {
   const strings = getStrings()
-  if (game.difficulty.christmas && score > 150) {
+  if (game.difficulty.christmas && score > 229) {
     return strings.christmasRank
   }
   const index = RANK_THRESHOLDS.findIndex((maxScore) => score <= maxScore)
@@ -2422,6 +2439,7 @@ function collectObject(o) {
     showFloatingText(o.x, o.y, `+${points}`, o.glow)
     collectBurst(o.x, o.y, o.glow || o.color)
     checkOrderProgress(o.kind)
+
   } else {
     // During GRILL FEVER, smash hazards for +30 bonus points instead of losing a life!
     if (game.feverTime > 0) {
@@ -2440,7 +2458,9 @@ function collectObject(o) {
     updateFeverHud()
     game.score = Math.max(0, game.score + o.points)
     game.lives -= 1
+    game.hurtTime = 0.45
     updateLives()
+
     if (o.kind === "prodBug") playBroccoliAlert()
     else beep(140, 0.22, "sawtooth", 0.2)
     updateScore()
@@ -2458,7 +2478,6 @@ function collectObject(o) {
     collectBurst(o.x, o.y, o.glow || o.color)
   }
 }
-
 
 function showFloatingText(x, y, text, color) {
   const label = document.createElement("span")
@@ -2883,6 +2902,7 @@ function startGame() {
     endless: isEndless,
     score: 0,
     lives: 3,
+    hurtTime: 0,
     shiftStats: {
       itemsCaught: 0,
       ordersServed: 0,
@@ -3021,8 +3041,6 @@ function endGame(hazardKind = null) {
   )
   renderAchievements()
   const gameOverMessage = strings.hazards[hazardKind] || rank.message
-  document.getElementById("goDialogue").innerHTML =
-    `<span class="speaker">${strings.shiftReportSpeaker}</span> "${gameOverMessage}"`
   const stats = game.shiftStats || {}
   const receiptHtml = `
     <div class="shift-receipt">
@@ -3166,6 +3184,7 @@ function loop(now) {
   game.zenTime = Math.max(0, game.zenTime - dt)
   game.clearVisionTime = Math.max(0, game.clearVisionTime - dt)
   game.chompTime = Math.max(0, (game.chompTime || 0) - dt)
+  game.hurtTime = Math.max(0, (game.hurtTime || 0) - dt)
   game.shiftDropTimer = Math.max(0, game.shiftDropTimer - dt)
 
   if (game.nightDropTimers) {
@@ -6054,21 +6073,33 @@ function draw() {
   ctx.ellipse(0, bh * 0.55, bw * 0.56, 6.5, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  const isBiting = game.chompTime > 0
+  const isHurt = game.hurtTime > 0
+  const isBiting = !isHurt && game.chompTime > 0
   let activeImg = null
 
   if (isXmas) {
-    if (isBiting && engineerXmasClosedReady) activeImg = engineerXmasClosedImg
+    if (isHurt && engineerXmasHurtReady) activeImg = engineerXmasHurtImg
+    else if (isBiting && engineerXmasClosedReady) activeImg = engineerXmasClosedImg
     else if (engineerXmasReady) activeImg = engineerXmasImg
   } else {
-    if (isBiting && engineerClosedReady) activeImg = engineerClosedImg
+    if (isHurt && engineerHurtReady) activeImg = engineerHurtImg
+    else if (isBiting && engineerClosedReady) activeImg = engineerClosedImg
     else if (engineerCursorReady) activeImg = engineerCursorImg
   }
 
   if (activeImg) {
     ctx.save()
-    ctx.translate(0, -cursorHatBob * 0.45)
-    ctx.rotate(cursorHatSway * 0.08)
+    // Rapid comedic head-shake when hurt
+    const hurtShakeX =
+      isHurt && !prefersReducedMotion
+        ? Math.sin(game.hurtTime * 48) * 7
+        : 0
+    ctx.translate(hurtShakeX, -cursorHatBob * 0.45)
+    ctx.rotate(
+      isHurt && !prefersReducedMotion
+        ? Math.sin(game.hurtTime * 48) * 0.1
+        : cursorHatSway * 0.08,
+    )
 
     const natW = activeImg.naturalWidth || 1
     const natH = activeImg.naturalHeight || 1
@@ -6077,8 +6108,11 @@ function draw() {
     const drawH = Math.max(bh * 1.95, bw * 1.05)
     const drawW = drawH * aspect
 
-    // Bright two-pass golden/orange rim glow during GRILL FEVER
-    if (game.feverTime > 0) {
+    // Red shock glow when hurt, or golden rim glow during GRILL FEVER
+    if (isHurt) {
+      ctx.shadowColor = "rgba(239, 68, 68, 0.85)"
+      ctx.shadowBlur = 24
+    } else if (game.feverTime > 0) {
       const pulse = 0.8 + 0.2 * Math.sin(game.elapsedTime * 16)
       ctx.shadowColor = `rgba(253, 224, 71, ${pulse})`
       ctx.shadowBlur = 32
