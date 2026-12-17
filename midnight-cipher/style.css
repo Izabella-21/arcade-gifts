@@ -823,18 +823,59 @@ body[data-mistakes="3"] .archive-note {
     padding: 8px 8px 16px;
   }
 
+  /* 1. Edge-to-edge top utility row + surveillance bar */
   .topbar {
+    flex-direction: column;
+    align-items: stretch;
     gap: 6px;
-    margin-bottom: 6px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 8px;
+  }
+
+  .top-left-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
   }
 
   .back-link,
+  .arcade-return-btn,
   .bgm-btn,
-  .sfx-btn,
-  .cart-pill {
-    padding: 6px 9px;
-    font-size: 10px;
-    letter-spacing: 0.06em;
+  .sfx-btn {
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .surveillance {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 38px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .surveillance-title {
+    font-size: 9px;
+  }
+
+  .surveillance-status {
+    font-size: 9px;
+  }
+
+  .surveillance-wave {
+    height: 20px;
+    margin-left: auto;
+  }
+
+  .surveillance-camera {
+    display: inline-block;
+    font-size: 8.5px;
+    padding: 2px 5px;
   }
 
   .title-block {
@@ -850,34 +891,30 @@ body[data-mistakes="3"] .archive-note {
   h1 {
     font-size: clamp(22px, 6.6vw, 28px);
     margin-bottom: 3px;
-    text-shadow:
-      0 2px 0 #134e3a,
-      0 0 16px rgba(52, 211, 153, 0.25);
   }
 
   .subtitle {
     display: none;
   }
 
-  /* Compact, organized HUD on mobile */
+    /* 2. Clean 2-row HUD: Difficulty on row 1, 3 Stats + New Dossier centered on row 2 */
   .hud-bar {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "diff newbtn"
-      "stats stats";
-    align-items: center;
-    gap: 7px 8px;
-    padding: 8px 9px;
-    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 8px;
+    padding: 7px 8px;
     border-radius: 8px;
   }
 
   .difficulty-group {
-    grid-area: diff;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
+    width: 100%;
   }
 
   .diff-btn {
@@ -887,30 +924,34 @@ body[data-mistakes="3"] .archive-note {
     text-align: center;
   }
 
-  .new-btn {
-    grid-area: newbtn;
-    padding: 6px 9px;
-    font-size: 9.5px;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-  }
-
   .stats-group {
-    grid-area: stats;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
   }
 
   .stat-box {
-    padding: 4px 6px;
+    padding: 4px 5px;
     align-items: center;
+    justify-content: center;
     text-align: center;
   }
 
+  .new-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
   .stat-label {
-    font-size: 8.5px;
-    letter-spacing: 0.08em;
+    font-size: 8px;
+    letter-spacing: 0.07em;
     margin-bottom: 1px;
   }
 
@@ -918,12 +959,12 @@ body[data-mistakes="3"] .archive-note {
     font-size: 11px;
   }
 
-  /* Board + Controls + Dossier Quote stacked cleanly */
+  /* 3. Board + Controls + Dossier Quote stacked cleanly */
   .play-area {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
     max-width: 520px;
     margin: 0 auto;
@@ -935,8 +976,8 @@ body[data-mistakes="3"] .archive-note {
     max-width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
-    padding: 7px 8px;
-    gap: 5px;
+    padding: 6px 7px;
+    gap: 4px;
     border-radius: 9px;
   }
 
@@ -956,18 +997,18 @@ body[data-mistakes="3"] .archive-note {
   }
 
   .cell {
-    font-size: clamp(16px, 4.4vw, 22px);
+    font-size: clamp(19px, 5.4vw, 26px);
   }
 
   .notes-grid {
-    font-size: clamp(8px, 1.9vw, 10px);
+    font-size: clamp(8.5px, 2.2vw, 11px);
   }
 
   .controls-panel {
     order: 2;
     width: 100%;
-    padding: 8px 9px;
-    gap: 7px;
+    padding: 6px 7px;
+    gap: 6px;
     border-radius: 9px;
   }
 
@@ -977,35 +1018,41 @@ body[data-mistakes="3"] .archive-note {
 
   .tools-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    gap: 4px;
   }
 
   .tool-btn {
-    flex-direction: column;
-    gap: 2px;
-    min-height: 38px;
-    padding: 5px 3px;
+    flex-direction: row;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px;
     font-size: 8.5px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     border-radius: 6px;
   }
 
   .tool-icon {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .numpad {
     grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 4px;
+    gap: 3.5px;
   }
 
   .num-btn {
     aspect-ratio: auto;
-    min-height: 38px;
-    padding: 4px 1px;
-    font-size: clamp(15px, 4.1vw, 19px);
+    min-height: 42px;
+    padding: 2px 0;
+    font-size: clamp(16px, 4.4vw, 20px);
     border-radius: 5px;
     box-shadow: 0 2px 0 #1b4332;
+  }
+
+  .num-btn.is-complete::after {
+    top: 2px;
+    right: 3px;
+    font-size: 8px;
   }
 
   .key-hint {
@@ -1015,9 +1062,9 @@ body[data-mistakes="3"] .archive-note {
   .dossier-footer {
     order: 3;
     width: 100%;
-    max-width: 440px;
-    margin: 8px auto 0;
-    padding: 8px 11px 8px 13px;
+    max-width: 520px;
+    margin: 6px auto 0;
+    padding: 6px 10px 6px 12px;
     border-left-width: 4px;
     border-radius: 8px;
   }
@@ -1040,11 +1087,10 @@ body[data-mistakes="3"] .archive-note {
   }
 
   .archive-note {
-    font-size: 12.5px;
-    line-height: 1.38;
+    font-size: 11.5px;
+    line-height: 1.32;
   }
 }
-
 
 /* Signal Spike & Anomaly Pulse on Mistakes */
 @keyframes signalSpike {
@@ -1272,277 +1318,200 @@ body[data-mistakes="3"] .archive-note {
   to { transform: rotate(360deg); }
 }
 
+@keyframes phosphorBreathe {
+  0%, 100% {
+    filter: brightness(0.95);
+    text-shadow:
+      0 3px 0 #134e3a,
+      0 0 14px rgba(52, 211, 153, 0.25);
+  }
+  50% {
+    filter: brightness(1.18);
+    text-shadow:
+      0 3px 0 #134e3a,
+      0 0 24px rgba(110, 231, 183, 0.78),
+      0 0 46px rgba(52, 211, 153, 0.45);
+  }
+}
+
+@keyframes stampPulse {
+  0%, 100% {
+    border-color: rgba(167, 243, 208, 0.35);
+    box-shadow: 0 0 0 rgba(52, 211, 153, 0);
+  }
+  50% {
+    border-color: rgba(167, 243, 208, 0.9);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.42);
+  }
+}
+
+h1 {
+  animation: phosphorBreathe 3.2s ease-in-out infinite;
+}
+
+.dossier-stamp {
+  animation: stampPulse 3.2s ease-in-out infinite;
+}
+
 /* =================================
    LIVE SURVEILLANCE TERMINAL
 ================================= */
 
 .surveillance {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 42px;
-    padding: 6px 11px;
-    border: 1px solid rgba(52, 211, 153, 0.28);
-    border-radius: 5px;
-    background: rgba(3, 12, 9, 0.88);
-    box-shadow: inset 0 0 14px rgba(52, 211, 153, 0.05);
-    font-family: var(--font-display);
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(8, 24, 19, 0.94), rgba(3, 12, 9, 0.96));
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    inset 0 0 18px rgba(52, 211, 153, 0.09);
+  font-family: var(--font-display);
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .surveillance-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 9px #34d399;
-    animation: surveillanceBlink 1.8s infinite;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+  animation: surveillanceBlink 1.6s infinite;
 }
 
 .surveillance-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .surveillance-title {
-    color: #a7f3d0;
-    font-size: 9px;
-    letter-spacing: 0.13em;
-    white-space: nowrap;
+  color: #d1fae5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
 }
 
 .surveillance-status {
-    color: #6ee7b7;
-    font-family: monospace;
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
+  color: #6ee7b7;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
 .surveillance-wave {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 23px;
-    margin-left: 5px;
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 28px;
+  margin-left: 6px;
 }
 
 .surveillance-wave i {
-    display: block;
-    width: 2px;
-    height: 5px;
-    background: #34d399;
-    opacity: 0.8;
-    animation: surveillanceWave 0.8s ease-in-out infinite alternate;
+  display: block;
+  width: 2.5px;
+  height: 6px;
+  border-radius: 2px;
+  background: #34d399;
+  opacity: 0.88;
+  animation: surveillanceWave 0.75s ease-in-out infinite alternate;
 }
 
 .surveillance-wave i:nth-child(3n) {
-    animation-delay: -0.5s;
+  animation-delay: -0.5s;
 }
 
 .surveillance-wave i:nth-child(3n + 1) {
-    animation-delay: -0.2s;
+  animation-delay: -0.2s;
 }
 
 .surveillance-wave i:nth-child(3n + 2) {
-    animation-delay: -0.7s;
+  animation-delay: -0.7s;
 }
 
 .surveillance-camera {
-    color: #64877a;
-    font-family: monospace;
-    font-size: 8px;
-    letter-spacing: 0.08em;
-    margin-left: 4px;
+  color: #86efac;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  border-radius: 4px;
+  background: rgba(6, 78, 59, 0.35);
+}
+
+/* Active keypress / solved cell pulse */
+.surveillance.is-pulse {
+  border-color: #a7f3d0;
+  box-shadow:
+    0 0 18px rgba(52, 211, 153, 0.45),
+    inset 0 0 20px rgba(52, 211, 153, 0.2);
+}
+
+.surveillance.is-pulse .surveillance-wave i {
+  background: #a7f3d0;
+  animation-duration: 0.28s;
 }
 
 /* Signal states */
-
 .surveillance.is-interference {
-    border-color: rgba(251, 191, 36, 0.65);
-    animation: surveillanceGlitch 0.18s steps(2) 3;
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+  animation: surveillanceGlitch 0.18s steps(2) 3;
 }
 
 .surveillance.is-interference .surveillance-dot {
-    background: #fbbf24;
-    box-shadow: 0 0 10px #fbbf24;
+  background: #fbbf24;
+  box-shadow: 0 0 12px #fbbf24;
 }
 
 .surveillance.is-interference .surveillance-status {
-    color: #fbbf24;
+  color: #fbbf24;
 }
 
 .surveillance.is-lost {
-    border-color: rgba(225, 29, 72, 0.7);
+  border-color: rgba(225, 29, 72, 0.8);
 }
 
 .surveillance.is-lost .surveillance-dot {
-    background: #e11d48;
-    box-shadow: 0 0 10px #e11d48;
-    animation: none;
+  background: #e11d48;
+  box-shadow: 0 0 12px #e11d48;
+  animation: none;
 }
 
 .surveillance.is-lost .surveillance-status {
-    color: #fb7185;
+  color: #fb7185;
 }
 
 .surveillance.is-lost .surveillance-wave i {
-    animation-play-state: paused;
-    opacity: 0.15;
+  animation-play-state: paused;
+  opacity: 0.15;
 }
 
-/* Animations */
-
 @keyframes surveillanceBlink {
-    50% { opacity: 0.35; }
+  50% { opacity: 0.35; }
 }
 
 @keyframes surveillanceWave {
-    from { height: 3px; }
-    to { height: 20px; }
+  from { height: 4px; }
+  to { height: 24px; }
 }
 
 @keyframes surveillanceGlitch {
-    0% { transform: translateX(0); }
-    25% { transform: translateX(-2px); }
-    50% { transform: translateX(2px); }
-    75% { transform: translateX(-1px); }
-    100% { transform: translateX(0); }
-}
-
-@media (max-width: 900px) {
-  /* Board + Controls + Dossier Quote stacked cleanly */
-  .play-area {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-
-  .board-wrap {
-    order: 1;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    padding: 6px 7px;
-    gap: 4px;
-    border-radius: 9px;
-  }
-
-  .overlay-card {
-    inset: 6px;
-    padding: 12px;
-  }
-
-  .board-frame-header,
-  .board-frame-footer {
-    font-size: 8px;
-    letter-spacing: 0.12em;
-  }
-
-  .frame-tick {
-    width: 14px;
-  }
-
-  .cell {
-    font-size: clamp(19px, 5.4vw, 26px);
-  }
-
-  .notes-grid {
-    font-size: clamp(8.5px, 2.2vw, 11px);
-  }
-
-  .controls-panel {
-    order: 2;
-    width: 100%;
-    padding: 6px 7px;
-    gap: 6px;
-    border-radius: 9px;
-  }
-
-  .sigil-header {
-    display: none;
-  }
-
-  .tools-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .tool-btn {
-    flex-direction: row;
-    gap: 4px;
-    min-height: 32px;
-    padding: 4px 4px;
-    font-size: 8.5px;
-    letter-spacing: 0.03em;
-    border-radius: 6px;
-  }
-
-  .tool-icon {
-    font-size: 11px;
-  }
-
-  .numpad {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 3.5px;
-  }
-
-  .num-btn {
-    aspect-ratio: auto;
-    min-height: 36px;
-    padding: 2px 0;
-    font-size: clamp(16px, 4.4vw, 20px);
-    border-radius: 5px;
-    box-shadow: 0 2px 0 #1b4332;
-  }
-
-  .num-btn.is-complete::after {
-    top: 2px;
-    right: 3px;
-    font-size: 8px;
-  }
-
-  .key-hint {
-    display: none;
-  }
-
-  .dossier-footer {
-    order: 3;
-    width: 100%;
-    max-width: 520px;
-    margin: 6px auto 0;
-    padding: 6px 10px 6px 12px;
-    border-left-width: 4px;
-    border-radius: 8px;
-  }
-
-  .dossier-meta {
-    gap: 6px;
-    margin-bottom: 4px;
-  }
-
-  .dossier-tag {
-    padding: 2px 7px;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-  }
-
-  .dossier-stamp {
-    padding: 2px 6px;
-    font-size: 8.5px;
-    letter-spacing: 0.1em;
-  }
-
-  .archive-note {
-    font-size: 11.5px;
-    line-height: 1.32;
-  }
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
 }
 
 /* Archive Division — Basement Tape */
@@ -1606,4 +1575,29 @@ body[data-mistakes="3"] .archive-note {
   .ufo-cursor {
     transition: opacity 100ms ease;
   }
+}
+
+@keyframes cellDeclassifyWave {
+  0% {
+    background: rgba(52, 211, 153, 0.9);
+    color: #ffffff;
+    box-shadow:
+      inset 0 0 0 2px #ecfdf5,
+      inset 0 0 18px rgba(167, 243, 208, 0.95);
+  }
+  55% {
+    background: rgba(16, 185, 129, 0.45);
+    color: #ecfdf5;
+    box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.6);
+  }
+  100% {
+    background: var(--cell-given);
+    color: var(--brass-bright);
+    box-shadow: none;
+  }
+}
+
+.cell.is-victory-wave {
+  animation: cellDeclassifyWave 0.65s ease-out forwards !important;
+  z-index: 4;
 }

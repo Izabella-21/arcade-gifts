@@ -64,6 +64,19 @@
 
     const surveillanceStatus = surveillance.querySelector("#surveillanceStatus")
 
+    let surveillancePulseTimer = null
+
+    function pulseSurveillanceWave(statusText = "CIPHER VERIFIED") {
+        if (!surveillance || !surveillanceStatus || gameOver) return
+        clearTimeout(surveillancePulseTimer)
+        surveillance.classList.add("is-pulse")
+        surveillanceStatus.textContent = statusText
+        surveillancePulseTimer = setTimeout(() => {
+            surveillance.classList.remove("is-pulse")
+            if (!gameOver) setSurveillanceState("stable")
+        }, 900)
+    }
+
     function setSurveillanceState(state) {
         if (!surveillanceStatus) return
 
@@ -378,6 +391,9 @@
         if (archiveNoteEl) {
             const quotes = pack.quotes || {}
             archiveNoteEl.textContent = quotes[clampedMistakes] || quotes[0] || ""
+            archiveNoteEl.classList.remove("is-transmitting")
+            void archiveNoteEl.offsetWidth
+            archiveNoteEl.classList.add("is-transmitting")
         }
         if (caseLogTagEl && !gameOver && clampedMistakes === 0) {
             caseLogTagEl.textContent = pack.logIntercept || "CASE LOG // MISTAKE INTERCEPT"
@@ -581,7 +597,7 @@
     function startTimer() {
         clearInterval(timerId)
         timerId = setInterval(() => {
-            if (gameOver) return
+            if (gameOver || document.hidden) return
             seconds += 1
             timerEl.textContent = formatTime(seconds)
         }, 1000)
@@ -827,13 +843,36 @@
         gameOver = true
         setSurveillanceState("scanning")
         clearInterval(timerId)
-        showCaseSummary({
-            won: true,
-            elapsedText: formatTime(seconds),
-            mistakesCount: mistakes,
-            maxMistakes: 3,
-        })
         playWinFanfare()
+
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+
+        if (boardEl) {
+            boardEl.querySelectorAll(".cell").forEach((cellEl) => {
+                const r = Number(cellEl.dataset.row)
+                const c = Number(cellEl.dataset.col)
+                cellEl.style.animationDelay = `${(r + c) * 38}ms`
+                cellEl.classList.add("is-victory-wave")
+            })
+            setTimeout(() => {
+                showCaseSummary({
+                    won: true,
+                    elapsedText: formatTime(seconds),
+                    mistakesCount: mistakes,
+                    maxMistakes: 3,
+                })
+            }, 950)
+        }
+        else {
+            showCaseSummary({
+                won: true,
+                elapsedText: formatTime(seconds),
+                mistakesCount: mistakes,
+                maxMistakes: 3,
+            })
+        }
     }
 
     function handleNumberInput(num) {
@@ -864,6 +903,7 @@
 
         if (num === solution[r][c]) {
             clearPeerNotes(r, c, num)
+            pulseSurveillanceWave("CIPHER VERIFIED")
             playSfx(659.25, 0.08, "triangle", 0.028)
         } else {
             mistakes += 1
@@ -901,16 +941,6 @@
         grid[r][c] = 0
         notes[r][c].clear()
         playSfx(311.13, 0.06, "triangle", 0.02)
-        updateHud()
-        renderBoard()
-    }
-
-    function handleUndo() {
-        if (gameOver || history.length === 0) return
-        const prev = history.pop()
-        grid = prev.grid
-        notes = prev.notes
-        playSfx(440, 0.06, "triangle", 0.02)
         updateHud()
         renderBoard()
     }
