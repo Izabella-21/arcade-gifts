@@ -1793,6 +1793,70 @@ button:hover {
 .endgame-panel::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 190, 88, 0.85);
 }
+/* Color-coded Mode Preview transition & CTA shimmer */
+@keyframes modeCardSwap {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mode-preview.is-swapping {
+  animation: modeCardSwap 0.22s ease-out;
+}
+
+.mode-preview[data-mode="easy"] {
+  border-left-color: #60a5fa;
+}
+.mode-preview[data-mode="easy"] #modePace {
+  color: #93c5fd;
+}
+
+.mode-preview[data-mode="hard"] {
+  border-left-color: #f87171;
+}
+.mode-preview[data-mode="hard"] #modePace {
+  color: #fca5a5;
+}
+
+.mode-preview[data-mode="christmas"] {
+  border-left-color: #fbbf24;
+}
+.mode-preview[data-mode="christmas"] #modePace {
+  color: #fde047;
+}
+
+#titleScreen .cta-button {
+  position: relative;
+  overflow: hidden;
+}
+
+#titleScreen .cta-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  transform: skewX(-22deg);
+  animation: ctaShimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaShimmer {
+  0%, 65% { left: -120%; }
+  100% { left: 160%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -296,7 +296,6 @@ const I18N = {
     floatDoubleScore: "2× SCOR · 5 s",
     floatZenPace: "RITM ZEN · 4 s",
     floatClearVision: "VEDERE CLARĂ · 5 s",
-    floatLifeLost: "VIAȚĂ PIERDUTĂ",
     nextUp: (label) => `Urmează: ${label}`,
     hudZen: (seconds) => `Ritm Zen · ${seconds} s`,
     hudClearVision: (seconds) => `Vedere Clară · ${seconds} s`,
@@ -486,7 +485,6 @@ const I18N = {
     floatDoubleScore: "2× SCORE · 5 s",
     floatZenPace: "ZEN PACE · 4 s",
     floatClearVision: "CLEAR VISION · 5 s",
-    floatLifeLost: "LIFE LOST",
     nextUp: (label) => `Next up: ${label}`,
     hudZen: (seconds) => `Zen Pace · ${seconds} s`,
     hudClearVision: (seconds) => `Clear Vision · ${seconds} s`,
@@ -2365,12 +2363,34 @@ function triggerHitStop(duration = 0.035) {
     game.hitStopTime = Math.max(game.hitStopTime, duration)
   }
 }
+const biteCrumbs = []
+
+function spawnBiteCrumbs(x, y, isXmasMode = false) {
+  if (prefersReducedMotion) return
+  const count = isXmasMode ? 3 : 4
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI * 0.85 + Math.random() * (Math.PI * 0.7)
+    const speed = 1.4 + Math.random() * 2.2
+    biteCrumbs.push({
+      x: x + (Math.random() - 0.5) * 18,
+      y: y - 8,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      r: isXmasMode ? 3 + Math.random() * 2 : 1.8 + Math.random() * 1.4,
+      life: 0.34,
+      maxLife: 0.34,
+      isSteam: isXmasMode,
+    })
+  }
+}
+
 function collectObject(o) {
   if (o.dead) return
   o.dead = true
   const strings = getStrings()
   if (o.boxWiden) {
     game.chompTime = 0.22
+    spawnBiteCrumbs(cursorX, cursorY, selectedDifficultyKey === "christmas")
     game.boxWidenTime = 5
     playHolidayChime()
     showFloatingText(o.x, o.y, strings.floatBoxWiden, o.glow)
@@ -2380,6 +2400,7 @@ function collectObject(o) {
   }
   if (o.powerUp) {
     game.chompTime = 0.14
+    spawnBiteCrumbs(cursorX, cursorY, selectedDifficultyKey === "christmas")
     if (o.kind === "bere") game.achievementStats.espressosCaught += 1
     game.multiplierTime = 5
     updateMultiplierHud()
@@ -2392,6 +2413,7 @@ function collectObject(o) {
   }
   if (o.good) {
     game.chompTime = 0.14
+    spawnBiteCrumbs(cursorX, cursorY, selectedDifficultyKey === "christmas")
     game.shiftStats.itemsCaught += 1
     game.shiftStats.currentStreak += 1
     if (game.shiftStats.currentStreak > game.shiftStats.bestStreak) {
@@ -2672,6 +2694,15 @@ function updateDifficultyMenu(difficultyKey) {
   const strings = getStrings()
   const isXmas = Boolean(difficulty.christmas)
   selectedDifficultyKey = difficultyKey
+
+  const modePreviewEl = document.querySelector(".mode-preview")
+  if (modePreviewEl) {
+    modePreviewEl.dataset.mode = difficultyKey
+    modePreviewEl.classList.remove("is-swapping")
+    void modePreviewEl.offsetWidth
+    modePreviewEl.classList.add("is-swapping")
+  }
+
   document.getElementById("modePace").textContent = difficultyText.pace
   document.getElementById("difficultyHint").textContent =
     difficultyText.description
@@ -3544,24 +3575,31 @@ function drawTimerBar() {
 }
 
 function drawOrderTargetRings() {
-  if (!game.activeOrder || game.activeOrder.completing) return
-  const nextSlot = game.activeOrder.slots.find((s) => !s.done)
-  if (!nextSlot) return
+  const nextSlot =
+    game.activeOrder && !game.activeOrder.completing
+      ? game.activeOrder.slots.find((s) => !s.done)
+      : null
 
   const pulse = 0.55 + 0.45 * Math.sin(game.elapsedTime * 10)
 
   for (let i = 0; i < game.objects.length; i++) {
     const o = game.objects[i]
-    if (o.dead || o.kind !== nextSlot.kind) continue
+    if (o.dead) continue
+
+    const isOrderTarget = nextSlot && o.kind === nextSlot.kind
+    const isScheduledBonus =
+      o.kind === "greenPipeline" || o.kind === "chocolateCake"
+
+    if (!isOrderTarget && !isScheduledBonus) continue
 
     ctx.save()
-    ctx.globalAlpha = pulse
-    ctx.strokeStyle = "#fde047"
-    ctx.lineWidth = 2.6
-    ctx.shadowColor = "#fbbf24"
-    ctx.shadowBlur = 14
+    ctx.globalAlpha = isOrderTarget ? pulse : 0.45 + 0.25 * Math.sin(game.elapsedTime * 7)
+    ctx.strokeStyle = isOrderTarget ? "#fde047" : "#4ade80"
+    ctx.lineWidth = isOrderTarget ? 2.6 : 2
+    ctx.shadowColor = isOrderTarget ? "#fbbf24" : "#22c55e"
+    ctx.shadowBlur = isOrderTarget ? 14 : 10
     ctx.beginPath()
-    ctx.arc(o.x, o.y, o.r + 7 + pulse * 3, 0, Math.PI * 2)
+    ctx.arc(o.x, o.y, o.r + 7 + (isOrderTarget ? pulse * 3 : 2), 0, Math.PI * 2)
     ctx.stroke()
     ctx.restore()
   }
@@ -6130,6 +6168,26 @@ function draw() {
   cursorHatSway *= 0.84
   cursorHatBob *= 0.78
   ctx.restore()
+
+  for (let i = biteCrumbs.length - 1; i >= 0; i--) {
+    const c = biteCrumbs[i]
+    c.life -= 1 / 60
+    if (c.life <= 0) {
+      biteCrumbs.splice(i, 1)
+      continue
+    }
+    c.x += c.vx
+    c.y += c.vy
+    if (!c.isSteam) c.vy += 0.16
+    const alpha = Math.max(0, c.life / c.maxLife)
+    ctx.save()
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = c.isSteam ? "rgba(241, 245, 249, 0.75)" : "#f59e0b"
+    ctx.beginPath()
+    ctx.arc(c.x, c.y, c.isSteam ? c.r * (1.6 - alpha * 0.6) : c.r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
 
   if (game.difficultyKey === "easy") {
     drawNightLighting()

@@ -1484,6 +1484,9 @@ button:hover {
     left: calc(10px + env(safe-area-inset-left, 0px));
     right: calc(10px + env(safe-area-inset-right, 0px));
   }
+    #hud .key-hint {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1510,9 +1513,6 @@ button:hover {
   .hud-heart {
     width: 16px;
     height: 16px;
-  }
-  #hud .key-hint {
-    display: none;
   }
   #multiplier {
     padding: 3px 6px;
@@ -1637,7 +1637,8 @@ button:hover {
     transform: translateY(0) scale(1);
   }
 }
-#pauseScreen h1
+
+#pauseScreen h1,
 .pause-panel,
 .endgame-panel {
   animation: panelPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1820,6 +1821,70 @@ button:hover {
 .receipt-row b {
   color: #fde047;
   font-size: 13px;
+}
+/* Color-coded Mode Preview transition & CTA shimmer */
+@keyframes modeCardSwap {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mode-preview.is-swapping {
+  animation: modeCardSwap 0.22s ease-out;
+}
+
+.mode-preview[data-mode="easy"] {
+  border-left-color: #60a5fa;
+}
+.mode-preview[data-mode="easy"] #modePace {
+  color: #93c5fd;
+}
+
+.mode-preview[data-mode="hard"] {
+  border-left-color: #f87171;
+}
+.mode-preview[data-mode="hard"] #modePace {
+  color: #fca5a5;
+}
+
+.mode-preview[data-mode="christmas"] {
+  border-left-color: #fbbf24;
+}
+.mode-preview[data-mode="christmas"] #modePace {
+  color: #fde047;
+}
+
+#titleScreen .cta-button {
+  position: relative;
+  overflow: hidden;
+}
+
+#titleScreen .cta-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  transform: skewX(-22deg);
+  animation: ctaShimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaShimmer {
+  0%, 65% { left: -120%; }
+  100% { left: 160%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

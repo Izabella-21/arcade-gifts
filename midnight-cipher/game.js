@@ -648,6 +648,15 @@
         syncThemeState()
         updateHud()
         renderBoard()
+        if (boardEl) {
+            boardEl.querySelectorAll(".cell").forEach((cellEl) => {
+                const r = Number(cellEl.dataset.row)
+                const c = Number(cellEl.dataset.col)
+                const sector = Math.floor(r / 3) * 3 + Math.floor(c / 3)
+                cellEl.style.animationDelay = `${sector * 28}ms`
+                cellEl.classList.add("is-booting")
+            })
+        }
         startTimer()
     }
 
