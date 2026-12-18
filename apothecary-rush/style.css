@@ -65,7 +65,9 @@ body {
 .frame-corner {
   position: absolute;
   color: #44613b;
-  font: 22px/1 Georgia, serif;
+  font:
+    22px/1 Georgia,
+    serif;
   text-shadow:
     1px 1px 0 #d9b866,
     0 0 3px rgba(27, 45, 28, 0.75);
@@ -75,7 +77,9 @@ body {
   content: "•";
   position: absolute;
   color: #a33332;
-  font: bold 12px/1 Georgia, serif;
+  font:
+    bold 12px/1 Georgia,
+    serif;
   text-shadow: 0 1px 2px #4a2018;
 }
 
@@ -242,7 +246,9 @@ button:hover {
   background: rgba(24, 15, 10, 0.88);
   backdrop-filter: blur(6px);
   color: #fdf0d5;
-  font: bold 14px/1.2 Georgia, serif;
+  font:
+    bold 14px/1.2 Georgia,
+    serif;
   letter-spacing: 0.4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -253,7 +259,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(54, 35, 22, 0.9);
   color: #f9ead0;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.4px;
   white-space: nowrap;
   cursor: pointer;
@@ -354,7 +362,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(28, 18, 12, 0.92);
   color: #fff0c2;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.3px;
   text-align: center;
   white-space: nowrap;
@@ -419,7 +429,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(28, 18, 12, 0.92);
   color: #ffe4a8;
-  font: bold 11px/1.2 Georgia, serif;
+  font:
+    bold 11px/1.2 Georgia,
+    serif;
   white-space: nowrap;
 }
 
@@ -449,7 +461,9 @@ button:hover {
     0 2px 0 rgba(0, 0, 0, 0.5),
     0 5px 12px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  font: 900 17px/1.1 system-ui, sans-serif;
+  font:
+    900 17px/1.1 system-ui,
+    sans-serif;
   letter-spacing: 0.025em;
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.34),
@@ -474,7 +488,7 @@ button:hover {
 }
 
 /* Top Bar: All 3 controls side-by-side above the game title */
-#titleScreen .top-controls-bar, 
+#titleScreen .top-controls-bar,
 #titleScreen .top-left-controls {
   display: flex;
   flex-direction: row;
@@ -511,7 +525,9 @@ button:hover {
   background: rgba(44, 29, 19, 0.88);
   backdrop-filter: blur(6px);
   color: #f9ead0;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.5px;
   margin: 0;
   cursor: pointer;
@@ -559,7 +575,9 @@ button:hover {
   border-radius: 999px;
   background: transparent;
   color: #f3dfb8;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.6px;
   white-space: nowrap;
   box-shadow: none;
@@ -589,7 +607,7 @@ button:hover {
   max-width: 100vw;
   max-height: 100vh;
   max-height: 100dvh;
-  padding: 52px 30px 24px;
+  padding: 18px 30px 24px;
   color: #3b2314;
   text-align: left;
   touch-action: pan-y;
@@ -772,7 +790,9 @@ button:hover {
   gap: 6px;
   margin: 0;
   color: #9e2a2b;
-  font: bold 20px/1.1 Georgia, serif;
+  font:
+    bold 20px/1.1 Georgia,
+    serif;
 }
 
 #titleScreen .menu-stat strong svg {
@@ -801,7 +821,9 @@ button:hover {
   border-radius: 6px;
   background: linear-gradient(180deg, #fbf4e4, #efe1c6);
   color: #5b3924;
-  font: bold 12px/1.3 Georgia, serif;
+  font:
+    bold 12px/1.3 Georgia,
+    serif;
   letter-spacing: 0.8px;
   text-transform: uppercase;
   box-shadow: 0 2px 6px rgba(31, 18, 8, 0.14);
@@ -1083,7 +1105,9 @@ button:hover {
 #titleScreen .legend .hazard-heading {
   margin: 0 0 7px;
   color: #5b3924;
-  font: bold 13px/1.2 Georgia, serif;
+  font:
+    bold 13px/1.2 Georgia,
+    serif;
   letter-spacing: 1px;
   text-align: center;
   text-transform: uppercase;
@@ -1463,7 +1487,9 @@ button:hover {
 #gameOver .achievements h2 {
   margin: 0 0 8px;
   color: #5b3924;
-  font: bold 13px/1.25 Georgia, serif;
+  font:
+    bold 13px/1.25 Georgia,
+    serif;
   letter-spacing: 0.6px;
   text-align: center;
   text-transform: uppercase;
@@ -1854,8 +1880,13 @@ button:hover {
 }
 
 @keyframes ctaShimmer {
-  0%, 65% { left: -120%; }
-  100% { left: 160%; }
+  0%,
+  65% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

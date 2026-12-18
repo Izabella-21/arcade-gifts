@@ -66,11 +66,12 @@
 
     let surveillancePulseTimer = null
 
-    function pulseSurveillanceWave(statusText = "CIPHER VERIFIED") {
+    function pulseSurveillanceWave(statusText) {
         if (!surveillance || !surveillanceStatus || gameOver) return
         clearTimeout(surveillancePulseTimer)
         surveillance.classList.add("is-pulse")
-        surveillanceStatus.textContent = statusText
+        surveillanceStatus.textContent =
+            statusText || (currentLang === "ro" ? "CIFRU VERIFICAT" : "CIPHER VERIFIED")
         surveillancePulseTimer = setTimeout(() => {
             surveillance.classList.remove("is-pulse")
             if (!gameOver) setSurveillanceState("stable")
@@ -89,12 +90,19 @@
 
         surveillance.classList.add(`is-${state}`)
 
-        const labels = {
-            stable: "SIGNAL STABLE",
-            scanning: "SCANNING FREQUENCIES",
-            interference: "SIGNAL INTERFERENCE",
-            lost: "SIGNAL LOST"
-        }
+        const labels = currentLang === "ro"
+            ? {
+                stable: "SEMNAL STABIL",
+                scanning: "SCANARE FRECVENȚE",
+                interference: "INTERFERENȚĂ SEMNAL",
+                lost: "SEMNAL PIERDUT"
+            }
+            : {
+                stable: "SIGNAL STABLE",
+                scanning: "SCANNING FREQUENCIES",
+                interference: "SIGNAL INTERFERENCE",
+                lost: "SIGNAL LOST"
+            }
 
         surveillanceStatus.textContent = labels[state] || labels.stable
     }
@@ -425,14 +433,6 @@
         const keyHint = document.getElementById("keyHint")
         const dossierFooter = document.getElementById("dossierFooter")
 
-        if (backLink && pack.backLink) backLink.textContent = pack.backLink
-        if (langBtn) {
-            langBtn.addEventListener("click", () => {
-                currentLang = currentLang === "en" ? "ro" : "en"
-                localStorage.setItem("arcade_lang", currentLang)
-                applyStaticLanguage()
-            })
-        }
         if (gameTitle && pack.gameTitle) gameTitle.textContent = pack.gameTitle
         if (gameSubtitle && pack.gameSubtitle) gameSubtitle.textContent = pack.gameSubtitle
         if (hudBar && pack.hudAria) hudBar.setAttribute("aria-label", pack.hudAria)
@@ -456,6 +456,13 @@
             const lvl = btn.dataset.diff
             if (lvl) btn.textContent = getClearanceName(lvl)
         })
+
+        const survTitleEl = surveillance.querySelector(".surveillance-title")
+        if (survTitleEl) {
+            survTitleEl.textContent =
+                currentLang === "ro" ? "SUPRAVEGHERE LIVE" : "LIVE SURVEILLANCE"
+        }
+        setSurveillanceState(gameOver && mistakes >= 3 ? "lost" : "stable")
 
         syncAudioButtons()
         applyCaseDossier(difficulty, false)
@@ -868,6 +875,9 @@
                 const c = Number(cellEl.dataset.col)
                 cellEl.style.animationDelay = `${(r + c) * 38}ms`
                 cellEl.classList.add("is-victory-wave")
+                cellEl.addEventListener("animationend", () => {
+                    cellEl.style.animationDelay = ""
+                }, { once: true })
             })
             setTimeout(() => {
                 showCaseSummary({
@@ -916,7 +926,7 @@
 
         if (num === solution[r][c]) {
             clearPeerNotes(r, c, num)
-            pulseSurveillanceWave("CIPHER VERIFIED")
+            pulseSurveillanceWave()
             playSfx(659.25, 0.08, "triangle", 0.028)
         } else {
             mistakes += 1
@@ -995,6 +1005,7 @@
     if (langBtn) {
         langBtn.addEventListener("click", () => {
             currentLang = currentLang === "en" ? "ro" : "en"
+            localStorage.setItem("arcade_lang", currentLang)
             applyStaticLanguage()
         })
     }
@@ -1059,6 +1070,9 @@
             e.preventDefault()
             notesMode = !notesMode
             updateHud()
+        } else if (e.key.toLowerCase() === "h") {
+            e.preventDefault()
+            handleHint()
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
             e.preventDefault()
             handleUndo()

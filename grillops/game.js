@@ -210,7 +210,7 @@ const DIFFICULTIES = {
 }
 
 let selectedDifficultyKey = "normal"
-const LANGUAGE_STORAGE_KEY = "grillOpsLanguage"
+const LANGUAGE_STORAGE_KEY = "arcade_lang"
 
 const I18N = {
   ro: {
@@ -595,7 +595,7 @@ const I18N = {
 
 function loadSavedLanguage() {
   try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem("grillOpsLanguage")
     return saved && I18N[saved] ? saved : "en"
   } catch {
     return "en"
@@ -674,7 +674,7 @@ function createNightDropTimers(difficulty) {
 
 let audioCtx = null,
   audioUnavailable = false,
-  isMuted = false
+  isMuted = localStorage.getItem("arcade_bgm") === "off" && localStorage.getItem("arcade_sfx") === "off"
 let masterGain = null,
   delayNode = null,
   feedbackGain = null,
@@ -1248,11 +1248,10 @@ function updateMuteButtons() {
   })
 }
 
-isMuted = localStorage.getItem("arcade_bgm") === "off"
-
 function toggleMute() {
   isMuted = !isMuted
   localStorage.setItem("arcade_bgm", isMuted ? "off" : "on")
+  localStorage.setItem("arcade_sfx", isMuted ? "off" : "on")
   const bgmVolume = isMuted ? 0 : 0.28
   mainBgmAudio.volume = bgmVolume
   xmasBgmAudio.volume = bgmVolume
@@ -2826,11 +2825,7 @@ difficultyOptionsElement.addEventListener("change", (event) => {
 difficultyOptionsElement.addEventListener("click", (event) => {
   const key = handleDifficultySelectionTarget(event.target)
   if (!key) return
-  if (key !== selectedDifficultyKey) {
-    updateDifficultyMenu(key)
-  } else {
-    updateDifficultyMenu(key)
-  }
+  updateDifficultyMenu(key)
 })
 
 document

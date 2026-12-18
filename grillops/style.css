@@ -65,7 +65,9 @@ body {
 .frame-corner {
   position: absolute;
   color: #44613b;
-  font: 22px/1 Georgia, serif;
+  font:
+    22px/1 Georgia,
+    serif;
   text-shadow:
     1px 1px 0 #d9b866,
     0 0 3px rgba(27, 45, 28, 0.75);
@@ -75,7 +77,9 @@ body {
   content: "•";
   position: absolute;
   color: #a33332;
-  font: bold 12px/1 Georgia, serif;
+  font:
+    bold 12px/1 Georgia,
+    serif;
   text-shadow: 0 1px 2px #4a2018;
 }
 
@@ -242,7 +246,9 @@ button:hover {
   background: rgba(24, 15, 10, 0.88);
   backdrop-filter: blur(6px);
   color: #fdf0d5;
-  font: bold 14px/1.2 Georgia, serif;
+  font:
+    bold 14px/1.2 Georgia,
+    serif;
   letter-spacing: 0.4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -253,7 +259,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(54, 35, 22, 0.9);
   color: #f9ead0;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.4px;
   white-space: nowrap;
   cursor: pointer;
@@ -329,7 +337,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(28, 18, 12, 0.92);
   color: #fff0c2;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 0.3px;
   text-align: center;
   white-space: nowrap;
@@ -394,7 +404,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(28, 18, 12, 0.92);
   color: #ffe4a8;
-  font: bold 11px/1.2 Georgia, serif;
+  font:
+    bold 11px/1.2 Georgia,
+    serif;
   white-space: nowrap;
 }
 
@@ -424,7 +436,9 @@ button:hover {
     0 2px 0 rgba(0, 0, 0, 0.5),
     0 5px 12px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  font: 900 17px/1.1 system-ui, sans-serif;
+  font:
+    900 17px/1.1 system-ui,
+    sans-serif;
   letter-spacing: 0.025em;
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.34),
@@ -489,6 +503,19 @@ button:hover {
   position: relative;
 }
 
+#titleScreen .top-controls-bar,
+#titleScreen .top-left-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: min(880px, 100%);
+  margin: 0 auto 4px;
+  z-index: 6;
+}
+
 #titleScreen .arcade-return-btn,
 #titleScreen #fullscreenButton,
 #fullscreenButton {
@@ -504,7 +531,9 @@ button:hover {
   background: rgba(24, 15, 10, 0.88);
   backdrop-filter: blur(6px);
   color: #f9ead0;
-  font: bold 11.5px/1.15 Georgia, serif;
+  font:
+    bold 11.5px/1.15 Georgia,
+    serif;
   letter-spacing: 0.5px;
   margin: 0;
   cursor: pointer;
@@ -547,7 +576,9 @@ button:hover {
   border-radius: 999px;
   background: transparent;
   color: #e6cfa7;
-  font: bold 11px/1.1 Georgia, serif;
+  font:
+    bold 11px/1.1 Georgia,
+    serif;
   letter-spacing: 0.6px;
   white-space: nowrap;
 }
@@ -702,7 +733,9 @@ button:hover {
   border-radius: 999px;
   background: rgba(54, 34, 21, 0.8);
   color: #f3dfb8;
-  font: bold 12.5px/1.2 Georgia, serif;
+  font:
+    bold 12.5px/1.2 Georgia,
+    serif;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -762,7 +795,9 @@ button:hover {
   border-radius: 6px;
   background: rgba(48, 30, 19, 0.72);
   color: #fbbf24;
-  font: bold 11.5px/1.2 Georgia, serif;
+  font:
+    bold 11.5px/1.2 Georgia,
+    serif;
   letter-spacing: 1px;
   text-align: center;
   text-transform: uppercase;
@@ -1006,7 +1041,9 @@ button:hover {
 #titleScreen .legend .hazard-heading {
   margin: 0 0 8px;
   color: #fbbf24;
-  font: bold 12px/1.2 Georgia, serif;
+  font:
+    bold 12px/1.2 Georgia,
+    serif;
   letter-spacing: 1px;
   text-align: center;
   text-transform: uppercase;
@@ -1313,7 +1350,9 @@ button:hover {
 #gameOver .achievements h2 {
   margin: 0 0 8px;
   color: #fbbf24;
-  font: bold 13px/1.25 Georgia, serif;
+  font:
+    bold 13px/1.25 Georgia,
+    serif;
   letter-spacing: 0.6px;
   text-align: center;
   text-transform: uppercase;
@@ -1484,7 +1523,7 @@ button:hover {
     left: calc(10px + env(safe-area-inset-left, 0px));
     right: calc(10px + env(safe-area-inset-right, 0px));
   }
-    #hud .key-hint {
+  #hud .key-hint {
     display: none;
   }
 }
@@ -1679,6 +1718,33 @@ button:hover {
     inset 0 0 24px rgba(251, 146, 60, 0.35);
 }
 
+@keyframes grillHitShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-6px, 2px);
+  }
+  40% {
+    transform: translate(6px, -2px);
+  }
+  60% {
+    transform: translate(-4px, 1px);
+  }
+  80% {
+    transform: translate(4px, -1px);
+  }
+}
+
+#game.is-hit {
+  border-color: #ef4444;
+  box-shadow:
+    0 0 0 2px #fca5a5,
+    0 0 28px rgba(239, 68, 68, 0.75);
+  animation: grillHitShake 0.28s ease-out;
+}
+
 .order-ticket {
   position: absolute;
   top: calc(58px + env(safe-area-inset-top, 0px));
@@ -1694,10 +1760,14 @@ button:hover {
   background: rgba(24, 15, 10, 0.88);
   backdrop-filter: blur(6px);
   color: #fff3d6;
-  font: bold 11.5px/1.2 Georgia, serif;
+  font:
+    bold 11.5px/1.2 Georgia,
+    serif;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .order-ticket.is-complete {
@@ -1774,7 +1844,9 @@ button:hover {
   border-radius: 999px;
   background: linear-gradient(90deg, #f59e0b, #fde047);
   box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
-  transition: width 0.15s ease-out, background 0.2s ease;
+  transition:
+    width 0.15s ease-out,
+    background 0.2s ease;
 }
 
 .fever-fill.is-active {
@@ -1883,8 +1955,13 @@ button:hover {
 }
 
 @keyframes ctaShimmer {
-  0%, 65% { left: -120%; }
-  100% { left: 160%; }
+  0%,
+  65% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -159,7 +159,7 @@ const DIFFICULTIES = {
   },
 }
 let selectedDifficultyKey = "normal"
-const LANGUAGE_STORAGE_KEY = "farmaciaDianaLanguage"
+const LANGUAGE_STORAGE_KEY = "arcade_lang"
 const I18N = {
   ro: {
     gameTitle: "Farmacia Diana",
@@ -240,7 +240,7 @@ const I18N = {
       easy: {
         label: "Tura de Noapte",
         description:
-          "Naoapte cu surprize: felinarul urmărește cutia, iar lumina se schimbă pe parcursul turei.",
+          "Noapte cu surprize: felinarul urmărește cutia, iar lumina se schimbă pe parcursul turei.",
         pace: "Lejer",
         tip: "Bonusuri de gardă: Ceai de tei (+30) pentru o cutie mai mare. Esspresso dublu (+20) pentru vedere clară. Melatonina (+35) - prinde 3 pentru badge Bufnița farmaciei. Termină cu 3 vieți și prinde 2 Rețete de Urgență (+45) pentru badge Îngerul de Gardă.",
       },
@@ -500,7 +500,7 @@ const I18N = {
 }
 function loadSavedLanguage() {
   try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem("farmaciaDianaLanguage")
     return saved && I18N[saved] ? saved : "en"
   } catch {
     return "en"
@@ -572,7 +572,7 @@ function createNightDropTimers(difficulty) {
 
 let audioCtx = null,
   audioUnavailable = false,
-  isMuted = false
+  isMuted = localStorage.getItem("arcade_bgm") === "off" && localStorage.getItem("arcade_sfx") === "off"
 let masterGain = null,
   delayNode = null,
   feedbackGain = null,
@@ -1135,12 +1135,11 @@ function updateMuteButtons() {
     button.title = aria
   })
 }
-// Optional: remember mute state across reloads
-isMuted = localStorage.getItem("arcade_bgm") === "off"
 
 function toggleMute() {
   isMuted = !isMuted
   localStorage.setItem("arcade_bgm", isMuted ? "off" : "on")
+  localStorage.setItem("arcade_sfx", isMuted ? "off" : "on")
   const bgmVolume = isMuted ? 0 : 0.28
   mainBgmAudio.volume = bgmVolume
   xmasBgmAudio.volume = bgmVolume
@@ -2313,6 +2312,13 @@ function updateDifficultyMenu(difficultyKey) {
   const strings = getStrings()
   const isXmas = Boolean(difficulty.christmas)
   selectedDifficultyKey = difficultyKey
+  const previewEl = document.querySelector(".mode-preview")
+  if (previewEl) {
+    previewEl.dataset.mode = difficultyKey
+    previewEl.classList.remove("is-swapping")
+    void previewEl.offsetWidth
+    previewEl.classList.add("is-swapping")
+  }
   document.getElementById("modePace").textContent = difficultyText.pace
   document.getElementById("difficultyHint").textContent =
     difficultyText.description
