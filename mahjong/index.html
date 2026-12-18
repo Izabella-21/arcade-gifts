@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SysOp Solitaire · Izabella's Mini Arcade</title>
+    <meta
+      name="description"
+      content="90s retro hardware Mahjong Solitaire. Pair unblocked floppy disks, CRTs, and microchips before the server room overheats."
+    />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-level="easy">
+    <div class="archive-backdrop" aria-hidden="true"></div>
+    <div class="sanctum-vignette" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <div class="top-left-controls">
+          <button
+            type="button"
+            class="back-link"
+            id="langToggleBtn"
+            aria-pressed="false"
+            title="Switch to Romanian"
+          >
+            EN / RO
+          </button>
+          <a
+            href="../index.html"
+            class="arcade-return-btn"
+            id="backLink"
+            data-arcade-return
+          >
+            ← Arcade
+          </a>
+          <div class="audio-controls">
+            <button
+              type="button"
+              class="bgm-btn"
+              id="bgmToggleBtn"
+              aria-pressed="false"
+            >
+              BGM: OFF
+            </button>
+            <button
+              type="button"
+              class="sfx-btn is-on"
+              id="sfxToggleBtn"
+              aria-pressed="true"
+            >
+              SFX: ON
+            </button>
+          </div>
+        </div>
+
+        <div class="surveillance" id="surveillanceWidget">
+          <span class="surveillance-dot"></span>
+          <div class="surveillance-info">
+            <span class="surveillance-title" id="rackTitle"
+              >SERVER RACK // 04</span
+            >
+            <span class="surveillance-status" id="surveillanceStatus">
+              BUS IDLE · READY
+            </span>
+          </div>
+          <div class="surveillance-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i> <i></i><i></i><i></i
+            ><i></i><i></i><i></i>
+          </div>
+          <span class="surveillance-camera">IRQ-07</span>
+        </div>
+      </header>
+
+      <section class="title-block">
+        <p class="eyebrow" id="caseEyebrow">
+          CART 04 · 1996 MAINFRAME CLEANUP · DEFRAG MODE
+        </p>
+        <h1 id="gameTitle">SYSOP SOLITAIRE</h1>
+        <p class="subtitle" id="gameSubtitle">
+          Match identical unblocked hardware tiles with at least one open side
+          and nothing stacked above. Clear the rack.
+        </p>
+      </section>
+
+      <section
+        class="hud-bar"
+        id="hudBar"
+        aria-label="Game status and controls"
+      >
+        <div
+          class="difficulty-group"
+          id="difficultyGroup"
+          role="group"
+          aria-label="Board layout size"
+        >
+          <button type="button" class="diff-btn is-active" data-diff="easy">
+            WORKSTATION
+          </button>
+          <button type="button" class="diff-btn" data-diff="medium">
+            DATACENTER
+          </button>
+          <button type="button" class="diff-btn" data-diff="hard">
+            MAINFRAME
+          </button>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-box">
+            <span class="stat-label" id="pairsLabel">PAIRS LEFT</span>
+            <strong id="pairsVal">24</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="movesLabel">OPEN MATCHES</span>
+            <strong id="openMatchesVal">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="timerLabel">UPTIME</span>
+            <strong id="timerVal">00:00</strong>
+          </div>
+          <button type="button" class="new-btn" id="newGameBtn">
+            NEW RACK
+          </button>
+        </div>
+      </section>
+
+      <section class="play-area">
+        <div class="board-wrap" id="boardWrap">
+          <div class="board-frame-header">
+            <span class="frame-code" id="frameCaseCode">SYS-96</span>
+            <span class="frame-line"></span>
+            <span class="frame-clearance" id="frameClearance"
+              >3D STACK ACTIVE</span
+            >
+          </div>
+
+          <div class="mahjong-viewport">
+            <div
+              class="mahjong-board"
+              id="mahjongBoard"
+              role="grid"
+              aria-label="Mahjong Solitaire hardware board"
+            ></div>
+          </div>
+
+          <div class="board-frame-footer">
+            <span class="frame-coord" id="frameCoord">SELECTED: NONE</span>
+            <span class="frame-tick"></span>
+            <span class="frame-coord" id="shufflesLeftReadout"
+              >SHUFFLES: 3</span
+            >
+          </div>
+
+          <div class="overlay-card is-hidden" id="statusOverlay">
+            <span class="overlay-badge" id="overlayBadge"
+              >SYSTEM DEFRAGMENTED</span
+            >
+            <h2 id="overlayTitle">RACK CLEARED!</h2>
+            <p id="overlayText">
+              Cleared Workstation in 00:00 with 0 shuffles.
+            </p>
+            <button type="button" class="primary-btn" id="overlayActionBtn">
+              ▶ NEXT RACK
+            </button>
+          </div>
+        </div>
+
+        <aside
+          class="controls-panel"
+          id="controlsPanel"
+          aria-label="SysOp utilities"
+        >
+          <div class="sigil-header">
+            <span class="sigil-eye">◈</span>
+            <span id="panelHeader">DIAGNOSTIC TOOLS</span>
+          </div>
+
+          <div class="sigil-caption">
+            <span class="sigil-caption-label" id="selectedTag"
+              >ACTIVE BUFFER</span
+            >
+            <span class="sigil-caption-title" id="selectedTileName">
+              NO TILE LOCKED
+            </span>
+            <span class="sigil-caption-subtitle" id="selectedTileSub">
+              SELECT ANY LIT HARDWARE TILE
+            </span>
+          </div>
+
+          <div class="tools-row">
+            <button type="button" class="tool-btn" id="undoBtn">
+              <span class="tool-icon">↶</span>
+              <span id="undoLabel">UNDO</span>
+            </button>
+            <button type="button" class="tool-btn" id="hintBtn">
+              <span class="tool-icon">◈</span>
+              <span id="hintLabel">SCAN (3)</span>
+            </button>
+            <button type="button" class="tool-btn" id="shuffleBtn">
+              <span class="tool-icon">⇄</span>
+              <span id="shuffleLabel">REINDEX (3)</span>
+            </button>
+            <button type="button" class="tool-btn" id="deselectBtn">
+              <span class="tool-icon">✕</span>
+              <span id="clearLabel">CLEAR</span>
+            </button>
+          </div>
+
+          <div class="legend-card">
+            <span class="legend-title" id="rulesTitle">HARDWARE RULES</span>
+            <ul class="legend-list" id="rulesList">
+              <li>Lit tiles have a free left or right edge and an open top.</li>
+              <li>Dimmed tiles are physically wedged inside the stack.</li>
+              <li>
+                Use <strong>REINDEX</strong> if open matches drop to zero.
+              </li>
+            </ul>
+          </div>
+
+          <p class="key-hint" id="keyHint">
+            Keys: <strong>H</strong> for scan hint, <strong>S</strong> to
+            reindex, <strong>Ctrl+Z</strong> to undo, <strong>Esc</strong> to
+            clear selection.
+          </p>
+        </aside>
+      </section>
+
+      <footer class="dossier-footer" id="dossierFooter" aria-label="SysOp log">
+        <div class="dossier-meta">
+          <span class="dossier-tag" id="caseLogTag">
+            ◉ SYSOP LOG // HARDWARE DIAGNOSTIC
+          </span>
+          <span class="dossier-stamp" id="dossierStamp">
+            Y2K COMPLIANT // VER 4.0
+          </span>
+        </div>
+        <p class="archive-note" id="archiveStatusNote">
+          "Have you tried turning the stack off and pairing the floppies again?"
+        </p>
+      </footer>
+    </main>
+
+    <script src="./i18n.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>
