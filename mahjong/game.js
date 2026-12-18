@@ -6,48 +6,206 @@
     const INITIAL_HINTS = 3
     const INITIAL_SHUFFLES = 3
 
-    // --- 18 Retro 90s Hardware Tile SVGs matching i18n.js keys ---
+    // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
-        { id: "floppy", tag: "3.5\"", svg: '<rect x="6" y="4" width="20" height="24" rx="2" fill="#1e293b" stroke="#0284c7" stroke-width="1.8"/><rect x="10" y="4" width="12" height="8" fill="#cbd5e1"/><rect x="9" y="16" width="14" height="10" rx="1" fill="#f8fafc"/><line x1="11" y1="20" x2="21" y2="20" stroke="#0284c7" stroke-width="1.6"/>' },
-        { id: "crt", tag: "CRT", svg: '<rect x="4" y="5" width="24" height="17" rx="2" fill="#1e293b" stroke="#16a34a" stroke-width="1.8"/><rect x="7" y="8" width="18" height="11" fill="#052e16"/><polyline points="9,15 13,11 17,16 22,10" fill="none" stroke="#4ade80" stroke-width="1.8"/><rect x="11" y="23" width="10" height="3" fill="#475569"/>' },
-        { id: "cpu", tag: "P5-90", svg: '<rect x="9" y="9" width="14" height="14" rx="1.5" fill="#1e293b" stroke="#d97706" stroke-width="1.8"/><rect x="12" y="12" width="8" height="8" fill="#fbbf24" opacity="0.35"/><path d="M12 4v5M16 4v5M20 4v5M12 23v5M16 23v5M20 23v5M4 12h5M4 16h5M4 20h5M23 12h5M23 16h5M23 20h5" stroke="#d97706" stroke-width="1.7"/>' },
-        { id: "coffee", tag: "JAVA", svg: '<path d="M7 12h13v9a4 4 0 0 1-4 4h-5a4 4 0 0 1-4-4v-9z" fill="#334155" stroke="#ea580c" stroke-width="1.8"/><path d="M20 14h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#ea580c" stroke-width="1.8"/><path d="M11 8c0-2 2-2 2-4M15 8c0-2 2-2 2-4" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/>' },
-        { id: "server", tag: "RACK", svg: '<rect x="6" y="4" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><rect x="6" y="12.5" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><rect x="6" y="21" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><circle cx="10" cy="7.5" r="1.2" fill="#4ade80"/><circle cx="10" cy="16" r="1.2" fill="#4ade80"/><circle cx="10" cy="24.5" r="1.2" fill="#f43f5e"/>' },
-        { id: "cart", tag: "ROM", svg: '<path d="M7 5h18v22H7z" fill="#1e293b" stroke="#db2777" stroke-width="1.8"/><rect x="10" y="8" width="12" height="10" fill="#f472b6" opacity="0.35"/><path d="M10 22h12" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2 2"/>' },
-        { id: "cable", tag: "DB-9", svg: '<polygon points="6,10 26,10 24,22 8,22" fill="#1e293b" stroke="#0284c7" stroke-width="1.8"/><circle cx="11" cy="14" r="1.1" fill="#fbbf24"/><circle cx="16" cy="14" r="1.1" fill="#fbbf24"/><circle cx="21" cy="14" r="1.1" fill="#fbbf24"/><circle cx="13.5" cy="18" r="1.1" fill="#fbbf24"/><circle cx="18.5" cy="18" r="1.1" fill="#fbbf24"/>' },
-        { id: "modem", tag: "56K", svg: '<rect x="4" y="15" width="24" height="10" rx="2" fill="#1e293b" stroke="#e11d48" stroke-width="1.8"/><circle cx="9" cy="20" r="1.3" fill="#4ade80"/><circle cx="13.5" cy="20" r="1.3" fill="#fbbf24"/><circle cx="18" cy="20" r="1.3" fill="#f43f5e"/><line x1="24" y1="15" x2="26" y2="6" stroke="#475569" stroke-width="2" stroke-linecap="round"/>' },
-        { id: "mouse", tag: "PS/2", svg: '<rect x="9" y="9" width="14" height="18" rx="7" fill="#1e293b" stroke="#0d9488" stroke-width="1.8"/><line x1="16" y1="9" x2="16" y2="16" stroke="#2dd4bf" stroke-width="1.6"/><line x1="9" y1="16" x2="23" y2="16" stroke="#2dd4bf" stroke-width="1.6"/><path d="M16 9c0-3-3-3-3-5" fill="none" stroke="#0d9488" stroke-width="1.6"/>' },
-        { id: "ram", tag: "SIMM", svg: '<rect x="4" y="10" width="24" height="11" rx="1.2" fill="#064e3b" stroke="#059669" stroke-width="1.8"/><rect x="7" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><rect x="12.5" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><rect x="18" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><path d="M6 23h20" stroke="#d97706" stroke-width="2.2" stroke-dasharray="1.8 1.5"/>' },
-        { id: "cdrom", tag: "4X-CD", svg: '<circle cx="16" cy="16" r="11" fill="#1e293b" stroke="#2563eb" stroke-width="1.8"/><circle cx="16" cy="16" r="3.2" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/><path d="M16 5a11 11 0 0 1 9.5 5.5" fill="none" stroke="#93c5fd" stroke-width="1.8"/>' },
-        { id: "battery", tag: "CMOS", svg: '<circle cx="16" cy="16" r="10" fill="#334155" stroke="#d97706" stroke-width="1.8"/><path d="M16 10v6M13 13h6M13 20h6" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>' },
-        { id: "keyboard", tag: "AT-101", svg: '<rect x="3" y="9" width="26" height="14" rx="2" fill="#1e293b" stroke="#9333ea" stroke-width="1.8"/><path d="M6 13h2M10 13h2M14 13h2M18 13h2M22 13h4M6 16.5h3M11 16.5h3M16 16.5h3M21 16.5h4M9 20h14" stroke="#e9d5ff" stroke-width="1.7" stroke-linecap="round"/>' },
-        { id: "tape", tag: "DAT", svg: '<rect x="5" y="8" width="22" height="16" rx="2" fill="#1e293b" stroke="#4f46e5" stroke-width="1.8"/><circle cx="11.5" cy="16" r="3" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><circle cx="20.5" cy="16" r="3" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><line x1="11.5" y1="13" x2="20.5" y2="13" stroke="#818cf8" stroke-width="1.3"/>' },
-        { id: "power", tag: "AT-PSU", svg: '<rect x="5" y="6" width="22" height="20" rx="2" fill="#1e293b" stroke="#dc2626" stroke-width="1.8"/><circle cx="14" cy="16" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M14 10v12M8 16h12" stroke="#94a3b8" stroke-width="1.4"/><rect x="22" y="10" width="2.5" height="5" fill="#ef4444"/>' },
-        { id: "speaker", tag: "TURBO", svg: '<rect x="8" y="4" width="16" height="24" rx="2" fill="#1e293b" stroke="#0891b2" stroke-width="1.8"/><circle cx="16" cy="10" r="2.2" fill="#38bdf8"/><circle cx="16" cy="20" r="4.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>' },
-        { id: "zip", tag: "ZIP100", svg: '<rect x="6" y="4" width="20" height="24" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.8"/><rect x="10" y="4" width="12" height="6" fill="#cbd5e1"/><rect x="9" y="14" width="14" height="10" rx="1" fill="#f8fafc"/><text x="16" y="21" text-anchor="middle" font-size="6" font-family="monospace" font-weight="bold" fill="#1d4ed8">ZIP</text>' },
-        { id: "terminal", tag: "TTY", svg: '<rect x="5" y="6" width="22" height="18" rx="2" fill="#052e16" stroke="#16a34a" stroke-width="1.8"/><path d="M9 12l3 2.5-3 2.5M14 17h6" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="25" width="14" height="2.5" fill="#475569"/>' }
+        // Romanian Savory (9)
+        {
+            id: "sarmale", suit: "ro-savory",
+            svg: '<ellipse cx="24" cy="34" rx="18" ry="6.5" fill="#e2e8f0" stroke="#2a1810" stroke-width="2.2"/><rect x="10" y="19" width="15" height="8.5" rx="4.2" transform="rotate(-18 17 23)" fill="#d97706" stroke="#2a1810" stroke-width="2.2"/><path d="M13 21l6-2" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/><rect x="21" y="20" width="15" height="8.5" rx="4.2" transform="rotate(-14 28 24)" fill="#b45309" stroke="#2a1810" stroke-width="2.2"/><ellipse cx="27" cy="29" rx="5.5" ry="3" fill="#ffffff" stroke="#2a1810" stroke-width="1.8"/><circle cx="27" cy="28.5" r="1.4" fill="#16a34a"/>'
+        },
+        {
+            id: "mici", suit: "ro-savory",
+            svg: '<rect x="7" y="13" width="25" height="8.5" rx="4.2" transform="rotate(-8 19 17)" fill="#7c2d12" stroke="#2a1810" stroke-width="2.2"/><path d="M13 14l1 7M19 13l1 7M25 13l1 7" stroke="#2a1810" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="25" width="25" height="8.5" rx="4.2" transform="rotate(6 20 29)" fill="#9a3412" stroke="#2a1810" stroke-width="2.2"/><path d="M14 25l-1 7M20 26l-1 7M26 26l-1 7" stroke="#2a1810" stroke-width="1.8" stroke-linecap="round"/><circle cx="38" cy="24" r="5.5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><circle cx="36.5" cy="22.5" r="1.5" fill="#fef9c3"/>'
+        },
+        {
+            id: "ciorba", suit: "ro-savory",
+            svg: '<path d="M8 21h32c0 11-6.5 17-16 17S8 32 8 21z" fill="#dc2626" stroke="#2a1810" stroke-width="2.3"/><path d="M13 33h22" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="16" ry="5" fill="#fef3c7" stroke="#2a1810" stroke-width="2.2"/><ellipse cx="24" cy="21" rx="11" ry="2.8" fill="#fde68a"/><circle cx="19" cy="21" r="2.2" fill="#ea580c"/><circle cx="28" cy="20" r="2" fill="#16a34a"/><circle cx="24" cy="22" r="1.6" fill="#dc2626"/>'
+        },
+        {
+            id: "tochitura", suit: "ro-savory",
+            svg: '<ellipse cx="24" cy="28" rx="18" ry="10" fill="#7c2d12" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="27" rx="14" ry="7" fill="#b45309"/><circle cx="17" cy="26" r="5.5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><circle cx="29" cy="25" r="5.5" fill="#ffffff" stroke="#2a1810" stroke-width="2"/><circle cx="29" cy="25" r="2.4" fill="#f59e0b"/><circle cx="22" cy="31" r="2.2" fill="#dc2626"/>'
+        },
+        {
+            id: "mamaliga", suit: "ro-savory",
+            svg: '<ellipse cx="24" cy="35" rx="17" ry="4.5" fill="#cbd5e1" stroke="#2a1810" stroke-width="2"/><polygon points="10,34 38,34 24,11" fill="#facc15" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,11 38,34 29,34" fill="#eab308"/><path d="M18 26h12M20 20h8" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>'
+        },
+        {
+            id: "zacusca", suit: "ro-savory",
+            svg: '<rect x="13" y="16" width="22" height="23" rx="4.5" fill="#ea580c" stroke="#2a1810" stroke-width="2.3"/><rect x="12" y="10" width="24" height="6" rx="2.5" fill="#facc15" stroke="#2a1810" stroke-width="2.2"/><path d="M15 10v6M21 10v6M27 10v6M33 10v6" stroke="#ca8a04" stroke-width="1.5"/><rect x="16" y="21" width="16" height="12" rx="2" fill="#fffbeb" stroke="#2a1810" stroke-width="1.6"/><circle cx="24" cy="27" r="3" fill="#dc2626"/>'
+        },
+        {
+            id: "placintaBranza", suit: "ro-savory",
+            svg: '<path d="M9 32A15 15 0 0 1 39 32Z" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 30A13 13 0 0 1 37 30" fill="none" stroke="#fef3c7" stroke-width="2" stroke-dasharray="3 3"/><path d="M17 26l3.5-4 3.5 4 3.5-4 3.5 4" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>'
+        },
+        {
+            id: "vinete", suit: "ro-savory",
+            svg: '<path d="M9 23h30c0 9.5-6.5 15-15 15S9 32.5 9 23z" fill="#6d28d9" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="23" rx="15" ry="4.5" fill="#fef08a" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="22" r="3.4" fill="#dc2626" stroke="#2a1810" stroke-width="1.5"/><path d="M24 18l3-3" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>'
+        },
+        {
+            id: "icre", suit: "ro-savory",
+            svg: '<rect x="9" y="23" width="30" height="12" rx="5.5" fill="#b45309" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="21" rx="13" ry="5" fill="#fb923c" stroke="#2a1810" stroke-width="2"/><circle cx="19" cy="21" r="1.4" fill="#fef3c7"/><circle cx="24" cy="20" r="1.4" fill="#fef3c7"/><circle cx="29" cy="21" r="1.4" fill="#fef3c7"/><path d="M21 15c2-2 4-2 6 0" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>'
+        },
+
+        // Romanian Desserts (9)
+        {
+            id: "papanasi", suit: "ro-sweet",
+            svg: '<ellipse cx="24" cy="32" rx="14" ry="6.5" fill="#d97706" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="24" rx="11" ry="5.5" fill="#ffffff" stroke="#2a1810" stroke-width="2.1"/><path d="M16 26c3 2 13 2 16 0" fill="none" stroke="#be123c" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15.5" r="5.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="11" r="2.8" fill="#be123c"/>'
+        },
+        {
+            id: "cozonac", suit: "ro-sweet",
+            svg: '<path d="M12 36V22a12 12 0 0 1 24 0v14z" fill="#fde68a" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 22a12 12 0 0 1 24 0" fill="none" stroke="#92400e" stroke-width="4.5"/><path d="M18 30c0-6 12-6 12 0" fill="none" stroke="#5c2d16" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="29" r="2" fill="#5c2d16"/>'
+        },
+        {
+            id: "coltunasi", suit: "ro-sweet",
+            svg: '<path d="M9 28c2-11 28-11 30 0-6.5 6-23.5 6-30 0z" fill="#fef3c7" stroke="#2a1810" stroke-width="2.3"/><path d="M12 24c4-3 20-3 24 0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><ellipse cx="24" cy="26" rx="5" ry="3" fill="#9f1239"/>'
+        },
+        {
+            id: "placintaMere", suit: "ro-sweet",
+            svg: '<rect x="9" y="18" width="30" height="16" rx="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.3"/><path d="M15 18v16M24 18v16M33 18v16M9 26h30" stroke="#fef3c7" stroke-width="2"/><circle cx="24" cy="14" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.6"/>'
+        },
+        {
+            id: "kurtos", suit: "ro-sweet",
+            svg: '<rect x="14" y="10" width="20" height="28" rx="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.4"/><path d="M14 16l20 2M14 22l20 2M14 28l20 2M14 34l20 2" stroke="#78350f" stroke-width="2.4"/><path d="M17 13h14" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>'
+        },
+        {
+            id: "strudel", suit: "ro-sweet",
+            svg: '<ellipse cx="24" cy="25" rx="15" ry="10" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="25" rx="10" ry="6.5" fill="#fef3c7"/><path d="M24 25a4.5 4.5 0 1 1 3.5-3.5" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16l4 3M32 16l-4 3" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>'
+        },
+        {
+            id: "visine", suit: "ro-sweet",
+            svg: '<rect x="10" y="21" width="28" height="15" rx="3.5" fill="#fde68a" stroke="#2a1810" stroke-width="2.3"/><path d="M10 27h28" stroke="#f59e0b" stroke-width="2.2"/><circle cx="18" cy="18" r="3.8" fill="#be123c" stroke="#2a1810" stroke-width="1.8"/><circle cx="30" cy="18" r="3.8" fill="#be123c" stroke="#2a1810" stroke-width="1.8"/><path d="M18 14l6-4 6 4" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>'
+        },
+        {
+            id: "gogosi", suit: "ro-sweet",
+            svg: '<circle cx="24" cy="24" r="14.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4"/><path d="M11 21c4-7 22-7 26 0 0 4-5 5-9 3-3-1-5-1-8 0-4 2-9 1-9-3z" fill="#f472b6" stroke="#2a1810" stroke-width="1.8"/><circle cx="24" cy="24" r="5" fill="#fffdf7" stroke="#2a1810" stroke-width="2.2"/><circle cx="18" cy="16" r="1.2" fill="#ffffff"/><circle cx="29" cy="17" r="1.2" fill="#fef08a"/>'
+        },
+        {
+            id: "turtaDulce", suit: "ro-sweet",
+            svg: '<path d="M24 37S10 27.5 10 19a7.5 7.5 0 0 1 14-3.8A7.5 7.5 0 0 1 38 19c0 8.5-14 18-14 18z" fill="#b45309" stroke="#2a1810" stroke-width="2.4"/><path d="M24 33S14 25.5 14 19.5a4.5 4.5 0 0 1 10-2 4.5 4.5 0 0 1 10 2c0 6-10 13.5-10 13.5z" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="2.5 2.5"/>'
+        },
+
+        // European Savory (9)
+        {
+            id: "pizza", suit: "eu-savory",
+            svg: '<polygon points="24,8 39,36 9,36" fill="#facc15" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 36h30" stroke="#d97706" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="21" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="19" cy="30" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="29" cy="30" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="24" cy="27" r="1.6" fill="#16a34a"/>'
+        },
+        {
+            id: "risotto", suit: "eu-savory",
+            svg: '<path d="M8 24h32c0 8.5-6.5 14-16 14S8 32.5 8 24z" fill="#0284c7" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="24" rx="15" ry="5" fill="#fef08a" stroke="#2a1810" stroke-width="2.1"/><circle cx="21" cy="23" r="2.2" fill="#f59e0b"/><circle cx="27" cy="24" r="2.2" fill="#16a34a"/>'
+        },
+        {
+            id: "schnitzel", suit: "eu-savory",
+            svg: '<ellipse cx="24" cy="26" rx="16" ry="10.5" transform="rotate(-12 24 26)" fill="#d97706" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="23" cy="25" rx="12" ry="7" fill="#f59e0b"/><circle cx="32" cy="19" r="5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><path d="M32 14v10M27 19h10" stroke="#fef9c3" stroke-width="1.4"/>'
+        },
+        {
+            id: "bratwurst", suit: "eu-savory",
+            svg: '<rect x="9" y="17" width="30" height="14" rx="7" fill="#fde68a" stroke="#2a1810" stroke-width="2.3"/><rect x="6" y="21" width="36" height="6.5" rx="3.2" fill="#b45309" stroke="#2a1810" stroke-width="2.3"/><path d="M11 24l4.5-2.2 4.5 2.2 4.5-2.2 4.5 2.2 4.5-2.2" fill="none" stroke="#facc15" stroke-width="2.1" stroke-linecap="round"/>'
+        },
+        {
+            id: "fishChips", suit: "eu-savory",
+            svg: '<polygon points="9,22 31,14 35,24 13,32" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 24l12-4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="31" width="22" height="4.5" rx="2" fill="#facc15" stroke="#2a1810" stroke-width="2"/><rect x="16" y="34.5" width="18" height="4" rx="2" fill="#fde047" stroke="#2a1810" stroke-width="1.8"/>'
+        },
+        {
+            id: "gyros", suit: "eu-savory",
+            svg: '<polygon points="13,14 35,14 27.5,38 20.5,38" fill="#fde68a" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><circle cx="18.5" cy="14" r="4.2" fill="#22c55e" stroke="#2a1810" stroke-width="1.9"/><circle cx="29.5" cy="14" r="4.2" fill="#dc2626" stroke="#2a1810" stroke-width="1.9"/><circle cx="24" cy="13" r="4.8" fill="#9a3412" stroke="#2a1810" stroke-width="2"/><path d="M17 24h14" stroke="#d97706" stroke-width="1.8"/>'
+        },
+        {
+            id: "fondue", suit: "eu-savory",
+            svg: '<path d="M11 22h26v8a8.5 8.5 0 0 1-8.5 8.5h-9A8.5 8.5 0 0 1 11 30v-8z" fill="#dc2626" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="24" cy="22" rx="13" ry="4" fill="#facc15" stroke="#2a1810" stroke-width="2.2"/><line x1="31" y1="9" x2="23" y2="21" stroke="#2a1810" stroke-width="2.4" stroke-linecap="round"/><rect x="29" y="8" width="4" height="4" rx="1" fill="#fde68a" stroke="#2a1810" stroke-width="1.5"/>'
+        },
+        {
+            id: "goulash", suit: "eu-savory",
+            svg: '<path d="M9 21h30v7.5a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10V21z" fill="#334155" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="24" cy="21" rx="15" ry="4.5" fill="#b91c1c" stroke="#2a1810" stroke-width="2.2"/><circle cx="20" cy="21" r="2.2" fill="#f59e0b"/><circle cx="28" cy="21" r="2" fill="#fef08a"/>'
+        },
+        {
+            id: "moussaka", suit: "eu-savory",
+            svg: '<rect x="10" y="16" width="28" height="20" rx="3.5" fill="#fde68a" stroke="#2a1810" stroke-width="2.4"/><rect x="10" y="22.5" width="28" height="6.5" fill="#7c2d12"/><rect x="10" y="29" width="28" height="6.5" fill="#581c87"/><path d="M15 19h18" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>'
+        },
+
+        // European Desserts (7)
+        {
+            id: "sachertorte", suit: "eu-sweet",
+            svg: '<polygon points="10,27 34,14 38,24 38,35 10,35" fill="#451a03" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><line x1="10" y1="29.5" x2="38" y2="29.5" stroke="#f59e0b" stroke-width="2.6"/><circle cx="29" cy="19" r="2.5" fill="#dc2626"/>'
+        },
+        {
+            id: "tiramisu", suit: "eu-sweet",
+            svg: '<rect x="10" y="17" width="28" height="19" rx="3.5" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4"/><rect x="10" y="17" width="28" height="5.5" fill="#78350f"/><rect x="10" y="27" width="28" height="3.5" fill="#92400e"/><circle cx="24" cy="14" r="2.5" fill="#f59e0b" stroke="#2a1810" stroke-width="1.5"/>'
+        },
+        {
+            id: "cremeBrulee", suit: "eu-sweet",
+            svg: '<rect x="10" y="22" width="28" height="13" rx="4.5" fill="#ffffff" stroke="#2a1810" stroke-width="2.4"/><path d="M14 25v7M20 25v7M28 25v7M34 25v7" stroke="#cbd5e1" stroke-width="1.6"/><ellipse cx="24" cy="22" rx="14" ry="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="19" r="2.6" fill="#dc2626"/>'
+        },
+        {
+            id: "eclair", suit: "eu-sweet",
+            svg: '<rect x="8" y="19" width="32" height="12" rx="6" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4"/><path d="M10 22.5h28" stroke="#451a03" stroke-width="5" stroke-linecap="round"/><path d="M14 21.5h20" stroke="#92400e" stroke-width="1.6" stroke-linecap="round"/>'
+        },
+        {
+            id: "baklava", suit: "eu-sweet",
+            svg: '<polygon points="24,9 39,24 24,39 9,24" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,14 34,24 24,34 14,24" fill="#fde68a"/><circle cx="24" cy="24" r="4.5" fill="#16a34a" stroke="#2a1810" stroke-width="1.6"/>'
+        },
+        {
+            id: "pannaCotta", suit: "eu-sweet",
+            svg: '<path d="M13 35l3.5-16h15l3.5 16z" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 19h16l-1 4.5H17z" fill="#e11d48"/><circle cx="24" cy="15.5" r="3" fill="#be123c" stroke="#2a1810" stroke-width="1.5"/>'
+        },
+        {
+            id: "profiteroles", suit: "eu-sweet",
+            svg: '<circle cx="17.5" cy="29.5" r="6.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><circle cx="30.5" cy="29.5" r="6.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><circle cx="24" cy="19.5" r="6.5" fill="#451a03" stroke="#2a1810" stroke-width="2.3"/><path d="M14 27c3 2 17 2 20 0" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round"/>'
+        },
+
+        // Special Bonus Suit 1: Cutlery (4 x 1 — any two Cutlery tiles match!)
+        {
+            id: "fork", suit: "bonus-cutlery", bonus: true,
+            svg: '<path d="M18.5 9v10.5a5.5 5.5 0 0 0 11 0V9M24 9v30" fill="none" stroke="#2a1810" stroke-width="2.8" stroke-linecap="round"/>'
+        },
+        {
+            id: "knife", suit: "bonus-cutlery", bonus: true,
+            svg: '<path d="M22 9c5.5 0 7.5 6 7.5 15.5H22V9z" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><rect x="22" y="24.5" width="4.5" height="14.5" rx="2" fill="#78350f" stroke="#2a1810" stroke-width="2.3"/>'
+        },
+        {
+            id: "spoon", suit: "bonus-cutlery", bonus: true,
+            svg: '<ellipse cx="24" cy="16" rx="5.8" ry="7.8" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="22.5" cy="14.5" rx="1.8" ry="3" fill="#ffffff"/><rect x="22" y="23.8" width="4" height="15" rx="2" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.3"/>'
+        },
+        {
+            id: "ladle", suit: "bonus-cutlery", bonus: true,
+            svg: '<path d="M27 10v20a6.5 6.5 0 0 1-13 0h13" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 10h4" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+        },
+
+        // Special Bonus Suit 2: Dishes (4 x 1 — any two Dishes tiles match!)
+        {
+            id: "plate", suit: "bonus-dishes", bonus: true,
+            svg: '<circle cx="24" cy="24" r="14.5" fill="#f8fafc" stroke="#2a1810" stroke-width="2.4"/><circle cx="24" cy="24" r="8.8" fill="none" stroke="#0284c7" stroke-width="2.1"/>'
+        },
+        {
+            id: "bowl", suit: "bonus-dishes", bonus: true,
+            svg: '<path d="M9.5 21h29c0 9.5-6 15.5-14.5 15.5S9.5 30.5 9.5 21z" fill="#38bdf8" stroke="#2a1810" stroke-width="2.4"/><line x1="17.5" y1="36.5" x2="30.5" y2="36.5" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+        },
+        {
+            id: "cup", suit: "bonus-dishes", bonus: true,
+            svg: '<path d="M11 17h18v11a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V17z" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4"/><path d="M29 19h4.5a3.2 3.2 0 0 1 0 6.4H29" fill="none" stroke="#2a1810" stroke-width="2.4"/><line x1="9" y1="37" x2="33" y2="37" stroke="#2a1810" stroke-width="2.8" stroke-linecap="round"/>'
+        },
+        {
+            id: "pot", suit: "bonus-dishes", bonus: true,
+            svg: '<rect x="11" y="18" width="26" height="18" rx="4.5" fill="#dc2626" stroke="#2a1810" stroke-width="2.4"/><path d="M9 18h30M21 13.5h6M7 23h4M37 23h4" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+        }
     ]
 
-    // --- Board Layouts for Workstation (48), Datacenter (64), Mainframe (84) ---
+    // --- Board Layouts for Lunch (48), Dinner (72), Banquet (144) ---
     // Half-grid coordinates: 1 tile = 2 units wide x 2 units tall.
     function buildLayout(diff) {
         const coords = []
 
         if (diff === "easy") {
-            // WORKSTATION: 48 tiles (24 pairs)
-            // Layer 0: 8x4 = 32
+            // LUNCH: 48 tiles (24 pairs)
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 8; c++) {
                     coords.push({ x: c * 2, y: r * 2, z: 0 })
                 }
             }
-            // Layer 1: 4x3 = 12
             for (let r = 0; r < 3; r++) {
                 for (let c = 0; c < 4; c++) {
                     coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
                 }
             }
-            // Layer 2: 2x2 = 4
             for (let r = 0; r < 2; r++) {
                 for (let c = 0; c < 2; c++) {
                     coords.push({ x: (c + 3) * 2, y: (r + 1) * 2, z: 2 })
@@ -57,54 +215,60 @@
         }
 
         if (diff === "medium") {
-            // DATACENTER: 64 tiles (32 pairs)
-            // Layer 0: 8x5 = 40
+            // DINNER: 72 tiles (36 pairs)
             for (let r = 0; r < 5; r++) {
-                for (let c = 0; c < 8; c++) {
+                for (let c = 0; c < 9; c++) {
                     coords.push({ x: c * 2, y: r * 2, z: 0 })
                 }
             }
-            // Layer 1: 6x3 = 18
-            for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 6; c++) {
-                    coords.push({ x: (c + 1) * 2, y: (r + 1) * 2, z: 1 })
+            // Trim 1 corner tile to keep 44 on layer 0 -> 44 + 20 + 6 + 2 = 72
+            coords.pop()
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 5; c++) {
+                    coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
                 }
             }
-            // Layer 2: 2x2 = 4
             for (let r = 0; r < 2; r++) {
-                for (let c = 0; c < 2; c++) {
+                for (let c = 0; c < 3; c++) {
                     coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
                 }
             }
-            // Layer 3: 2 apex capstones
-            coords.push({ x: 6, y: 4, z: 3 })
-            coords.push({ x: 8, y: 4, z: 3 })
-            return coords // 40 + 18 + 4 + 2 = 64 tiles
+            coords.push({ x: 7, y: 4, z: 3 })
+            coords.push({ x: 9, y: 4, z: 3 })
+            return coords // 44 + 20 + 6 + 2 = 72 tiles
         }
 
-        // MAINFRAME (hard): 84 tiles (42 pairs)
-        // Layer 0: 10x5 = 50
-        for (let r = 0; r < 5; r++) {
-            for (let c = 0; c < 10; c++) {
-                coords.push({ x: c * 2, y: r * 2, z: 0 })
+        // BANQUET (hard): 144 tiles (72 pairs — full 42-face set!)
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                coords.push({ x: (c + 1) * 2, y: r * 2, z: 0 })
             }
         }
-        // Layer 1: 6x4 = 24
-        for (let r = 0; r < 4; r++) {
+        coords.push({ x: 0, y: 5, z: 0 })
+        coords.push({ x: 26, y: 4, z: 0 })
+        coords.push({ x: 26, y: 6, z: 0 })
+        coords.push({ x: 28, y: 5, z: 0 })
+        for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 6; c++) {
-                coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
+                coords.push({ x: (c + 4) * 2, y: r * 2, z: 1 })
             }
         }
-        // Layer 2: 4x2 = 8
+        for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 5; c++) {
+                coords.push({ x: (c + 4.5) * 2, y: (r + 1) * 2, z: 2 })
+            }
+        }
         for (let r = 0; r < 2; r++) {
             for (let c = 0; c < 4; c++) {
-                coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
+                coords.push({ x: (c + 5) * 2, y: (r + 2) * 2, z: 3 })
             }
         }
-        // Layer 3: 2 apex capstones
-        coords.push({ x: 8, y: 4, z: 3 })
-        coords.push({ x: 10, y: 4, z: 3 })
-        return coords // 50 + 24 + 8 + 2 = 84 tiles
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 2; c++) {
+                coords.push({ x: (c + 6) * 2, y: (r + 2) * 2, z: 4 })
+            }
+        }
+        return coords // 76 + 36 + 20 + 8 + 4 = 144 tiles
     }
 
     // --- Shared Arcade Web Audio Synth ---
@@ -209,6 +373,7 @@
             return this.sfxEnabled
         }
     }
+
     // --- Mahjong Rules & Solvable Generator ---
     function isTileFree(tile, activeTiles) {
         if (tile.removed) return false
@@ -228,6 +393,15 @@
         }
         return !(blockedLeft && blockedRight)
     }
+
+    function canTilesMatch(a, b) {
+        if (!a || !b || a.id === b.id) return false
+        if (a.def.bonus && b.def.bonus) {
+            return a.def.suit === b.def.suit
+        }
+        return a.def.id === b.def.id
+    }
+
     function shuffleArray(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -235,13 +409,33 @@
         }
         return arr
     }
+
     function buildPairPool(pairCount) {
+        const standard = TILE_DEFS.filter((d) => !d.bonus)
+        const cutlery = TILE_DEFS.filter((d) => d.suit === "bonus-cutlery")
+        const dishes = TILE_DEFS.filter((d) => d.suit === "bonus-dishes")
+
+        if (pairCount === 72) {
+            const pairs = []
+            standard.forEach((def) => {
+                pairs.push([def, def], [def, def])
+            })
+            const cShuf = shuffleArray([...cutlery])
+            const dShuf = shuffleArray([...dishes])
+            pairs.push([cShuf[0], cShuf[1]], [cShuf[2], cShuf[3]])
+            pairs.push([dShuf[0], dShuf[1]], [dShuf[2], dShuf[3]])
+            return shuffleArray(pairs)
+        }
+
         const pool = []
+        const shuffledDefs = shuffleArray([...standard])
         for (let i = 0; i < pairCount; i++) {
-            pool.push(TILE_DEFS[i % TILE_DEFS.length])
+            const def = shuffledDefs[i % shuffledDefs.length]
+            pool.push([def, def])
         }
         return shuffleArray(pool)
     }
+
     function generateSolvableTiles(diff) {
         const layout = buildLayout(diff)
         const pairPool = buildPairPool(layout.length / 2)
@@ -279,21 +473,24 @@
                     def: null
                 }))
                 removalOrder.forEach(([idA, idB], pairIdx) => {
-                    const chosenDef = pairPool[pairIdx]
-                    finalTiles[idA].def = chosenDef
-                    finalTiles[idB].def = chosenDef
+                    const [defA, defB] = pairPool[pairIdx]
+                    finalTiles[idA].def = defA
+                    finalTiles[idB].def = defB
                 })
                 return finalTiles
             }
         }
-        return layout.map((pos, idx) => ({
-            id: idx,
-            x: pos.x,
-            y: pos.y,
-            z: pos.z,
-            removed: false,
-            def: pairPool[Math.floor(idx / 2)]
-        }))
+        return layout.map((pos, idx) => {
+            const pair = pairPool[Math.floor(idx / 2)]
+            return {
+                id: idx,
+                x: pos.x,
+                y: pos.y,
+                z: pos.z,
+                removed: false,
+                def: pair[idx % 2]
+            }
+        })
     }
     // --- Game State & DOM References ---
     const audio = new ArcadeAudio()
@@ -310,7 +507,7 @@
         seconds: 0,
         timerHandle: null,
         statusMode: "idle",
-        overlayMode: null // null | "win" | "stuck"
+        overlayMode: null
     }
     const boardEl = document.getElementById("mahjongBoard")
     const pairsValEl = document.getElementById("pairsVal")
@@ -425,10 +622,10 @@
             selectedNameEl.textContent = d.noTileLocked
             selectedSubEl.textContent = d.selectPrompt
         } else {
-            const tileTitle = d.tiles[selTile.def.id] || selTile.def.tag
-            frameCoordEl.textContent = d.selectedPrefix + " " + selTile.def.tag
+            const tileTitle = d.tiles[selTile.def.id] || selTile.def.id.toUpperCase()
+            frameCoordEl.textContent = d.selectedPrefix + " " + tileTitle
             selectedNameEl.textContent = tileTitle
-            selectedSubEl.textContent = d.tileReadySub
+            selectedSubEl.textContent = selTile.def.bonus ? d.bonusReadySub : d.tileReadySub
         }
     }
     function findAvailableMatches() {
@@ -436,7 +633,7 @@
         const matches = []
         for (let i = 0; i < free.length; i++) {
             for (let j = i + 1; j < free.length; j++) {
-                if (free[i].def.id === free[j].def.id) {
+                if (canTilesMatch(free[i], free[j])) {
                     matches.push([free[i], free[j]])
                 }
             }
@@ -446,7 +643,7 @@
     function startTimer() {
         clearInterval(state.timerHandle)
         state.timerHandle = setInterval(() => {
-            if (!state.overlayMode) {
+            if (!state.overlayMode && !document.hidden) {
                 state.seconds++
                 timerValEl.textContent = formatTime(state.seconds)
             }
@@ -471,31 +668,30 @@
             handleWin()
             return
         }
-        // Compute dynamic bounding box so every difficulty fits cleanly inside .mahjong-board
         let maxX = 0
         let maxY = 0
         for (const tile of state.tiles) {
             if (tile.x + 2 > maxX) maxX = tile.x + 2
             if (tile.y + 2 > maxY) maxY = tile.y + 2
         }
-        const padX = 5 // % padding around outer edges
-        const padY = 6
+        const padX = 4
+        const padY = 5
         const usableW = 100 - padX * 2
         const usableH = 100 - padY * 2
         const tileW = (2 / maxX) * usableW
         const tileH = (2 / maxY) * usableH
-        // Painter's order: layer z, then row y, then col x
         const sorted = [...active].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
+        const d = dict()
         for (const tile of sorted) {
             const free = isTileFree(tile, state.tiles)
             const el = document.createElement("button")
             el.type = "button"
             el.className = "mj-tile " + (free ? "is-free" : "is-blocked")
+            if (tile.def.bonus) el.classList.add("is-bonus")
             if (state.selectedId === tile.id) el.classList.add("is-selected")
             if (state.hintIds.includes(tile.id)) el.classList.add("is-hint")
-            // 2.5D upward-right stack offset per z-level
-            const offsetX = tile.z * 0.75
-            const offsetY = -tile.z * 1.15
+            const offsetX = tile.z * 0.65
+            const offsetY = -tile.z * 1.0
             const leftPct = padX + (tile.x / maxX) * usableW + offsetX
             const topPct = padY + (tile.y / maxY) * usableH + offsetY
             el.style.left = leftPct.toFixed(2) + "%"
@@ -503,15 +699,20 @@
             el.style.width = (tileW * 0.96).toFixed(2) + "%"
             el.style.height = (tileH * 0.95).toFixed(2) + "%"
             el.style.zIndex = String(tile.z * 100 + tile.y * 5 + tile.x)
-            const tileTitle = dict().tiles[tile.def.id] || tile.def.tag
-            el.setAttribute("aria-label", tileTitle)
+            const fullTitle = d.tiles[tile.def.id] || tile.def.id.toUpperCase()
+            const shortLabel = (d.shortTiles && d.shortTiles[tile.def.id]) || fullTitle
+            el.setAttribute("aria-label", fullTitle)
+            el.title = fullTitle
             el.innerHTML =
-                '' + tile.def.svg + "" +
-                '' + tile.def.tag + ""
+                `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.svg}</svg>` +
+                `<span class="mj-tile-tag">${shortLabel}</span>`
             el.addEventListener("click", () => handleTileClick(tile, el))
             boardEl.appendChild(el)
         }
         updateSelectionUI()
+        const isDeadlockedWithShuffles = openMatches.length === 0 && state.shufflesLeft > 0
+        shuffleBtn.classList.toggle("is-urgent", isDeadlockedWithShuffles)
+
         if (openMatches.length === 0) {
             if (state.shufflesLeft > 0) {
                 setStatus("stuck")
@@ -549,7 +750,7 @@
             return
         }
         const first = state.tiles.find((t) => t.id === state.selectedId)
-        if (first && first.def.id === tile.def.id) {
+        if (canTilesMatch(first, tile)) {
             first.removed = true
             tile.removed = true
             state.history.push([first.id, tile.id])
@@ -578,6 +779,7 @@
         setStatus("idle")
         renderBoard()
     }
+
     function handleHint() {
         audio.init()
         if (state.hintsLeft <= 0 || state.overlayMode) return
@@ -587,25 +789,45 @@
             setStatus("stuck")
             return
         }
-        state.hintsLeft--
+        // Pick a different pair if one is already highlighted
+        let chosen = matches[0]
+        if (state.hintIds.length === 2 && matches.length > 1) {
+            const alt = matches.find(
+                ([a, b]) => !state.hintIds.includes(a.id) || !state.hintIds.includes(b.id)
+            )
+            if (alt) chosen = alt
+        }
+        state.hintsLeft = Math.max(0, state.hintsLeft - 1)
         state.selectedId = null
-        state.hintIds = [matches[0][0].id, matches[0][1].id]
+        state.hintIds = [chosen[0].id, chosen[1].id]
         audio.sfxSelect()
         renderBoard()
     }
+
     function handleShuffle() {
         audio.init()
         if (state.shufflesLeft <= 0 || state.overlayMode) return
         const active = state.tiles.filter((t) => !t.removed)
         if (active.length < 2) return
-        const pairDefs = []
-        const seen = {}
+
+        // Group remaining tiles into valid match pairs (preserving Cutlery & Dishes pairs)
+        const buckets = {}
         active.forEach((tile) => {
-            seen[tile.def.id] = (seen[tile.def.id] || 0) + 1
-            if (seen[tile.def.id] % 2 === 0) pairDefs.push(tile.def)
+            const key = tile.def.bonus ? tile.def.suit : tile.def.id
+            if (!buckets[key]) buckets[key] = []
+            buckets[key].push(tile.def)
+        })
+        const pairDefs = []
+        Object.values(buckets).forEach((defs) => {
+            shuffleArray(defs)
+            for (let i = 0; i + 1 < defs.length; i += 2) {
+                pairDefs.push([defs[i], defs[i + 1]])
+            }
         })
         shuffleArray(pairDefs)
-        for (let attempt = 0; attempt < 40; attempt++) {
+
+        let solvedOrder = null
+        for (let attempt = 0; attempt < 150; attempt++) {
             const sim = active.map((t) => ({ ...t, removed: false }))
             const order = []
             let failed = false
@@ -621,15 +843,30 @@
                 order.push([free[0].id, free[1].id])
             }
             if (!failed) {
-                order.forEach(([idA, idB], idx) => {
-                    const def = pairDefs[idx]
-                    state.tiles.find((t) => t.id === idA).def = def
-                    state.tiles.find((t) => t.id === idB).def = def
-                })
+                solvedOrder = order
                 break
             }
         }
-        state.shufflesLeft--
+
+        if (solvedOrder) {
+            solvedOrder.forEach(([idA, idB], idx) => {
+                const [defA, defB] = pairDefs[idx]
+                state.tiles.find((t) => t.id === idA).def = defA
+                state.tiles.find((t) => t.id === idB).def = defB
+            })
+        } else {
+            // Fallback: place at least one matching pair on currently free tiles
+            const freeNow = shuffleArray(active.filter((t) => isTileFree(t, active)))
+            const rest = shuffleArray(active.filter((t) => !freeNow.includes(t)))
+            const orderedTiles = [...freeNow, ...rest]
+            for (let i = 0; i + 1 < orderedTiles.length; i += 2) {
+                const [defA, defB] = pairDefs[i / 2]
+                orderedTiles[i].def = defA
+                orderedTiles[i + 1].def = defB
+            }
+        }
+
+        state.shufflesLeft = Math.max(0, state.shufflesLeft - 1)
         state.shufflesUsed++
         state.selectedId = null
         state.hintIds = []
@@ -637,6 +874,7 @@
         setStatus("reindexed")
         renderBoard()
     }
+
     function handleClearSelection() {
         audio.init()
         if (state.selectedId === null && state.hintIds.length === 0) return
@@ -648,7 +886,7 @@
     }
     function getRankTitle() {
         const d = dict()
-        const par = state.diff === "easy" ? 120 : state.diff === "medium" ? 210 : 320
+        const par = state.diff === "easy" ? 120 : state.diff === "medium" ? 210 : 420
         if (state.seconds <= par && state.shufflesUsed === 0) return d.ranks.ace
         if (state.seconds <= par * 1.6) return d.ranks.pro
         return d.ranks.rookie
@@ -779,3 +1017,4 @@
     applyLocalization()
     startNewGame("easy")
 })()
+
