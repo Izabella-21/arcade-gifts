@@ -37,27 +37,37 @@
       <header class="hero">
         <div class="banner-row">
           <div class="coin-banner">
-            <span class="blink">▶</span>
-            <span>1UP · FREE PLAY · READY</span>
+            <span class="blink">▶</span> 1UP · FREE PLAY · READY
           </div>
           <button
             type="button"
-            class="bgm-btn"
-            id="bgmToggleBtn"
+            class="mood-btn"
+            id="arcadeLangBtn"
             aria-pressed="false"
           >
-            <span class="bgm-note" aria-hidden="true">♪</span>
-            <span id="bgmLabel">MUSIC: OFF</span>
+            🌐 EN / RO
           </button>
           <button
             type="button"
-            class="mood-btn"
-            id="moodToggleBtn"
-            title="Switch synth mood"
+            class="bgm-btn"
+            id="arcadeBgmBtn"
+            aria-pressed="false"
           >
-            <span id="moodLabel">MOOD: TURBO CART</span>
+            <span class="bgm-note">♪</span> MUSIC: OFF
+          </button>
+          <button
+            type="button"
+            class="bgm-btn"
+            id="arcadeSfxBtn"
+            aria-pressed="true"
+          >
+            🔊 SFX: ON
+          </button>
+          <button type="button" class="mood-btn" id="arcadeMoodBtn">
+            MOOD: TURBO CART
           </button>
         </div>
+
         <h1>IZABELLA’S<br />MINI ARCADE</h1>
         <p class="subtitle">
           Handcrafted retro browser games and puzzles made for people I love.
@@ -169,43 +179,26 @@
           <span class="play-btn">▶ PRESS START</span>
         </a>
 
-        CART 04: Retro Tech Mahjong
-        <a
-          href="./retro-mahjong/index.html"
-          class="game-card card-mahjong"
-          aria-label="CART 04 — Retro Tech Mahjong"
-        >
+        <!-- CART 04: Feast Mahjong -->
+        <a class="game-card card-mahjong" href="./mahjong/index.html">
           <div class="card-top">
             <span class="slot-label">CART 04</span>
             <span class="lang-tag">RO / EN</span>
           </div>
           <div class="card-title-row">
-            <div class="card-badge" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="4" y="3" width="16" height="18" rx="2" />
-                <rect x="8" y="3" width="8" height="5" />
-                <rect x="7" y="13" width="10" height="5" />
-              </svg>
-            </div>
-            <h2>RETRO TECH MAHJONG</h2>
+            <span class="card-badge" aria-hidden="true">🍲</span>
+            <h2 data-i18n="mTitle">FEAST MAHJONG</h2>
           </div>
-          <p>
-            "Floppy disks, 486 chips, and CRT glow—unstack the mainframe before
-            the clock runs out."
+          <p data-i18n="mDesc">
+            "Warm sarmale, flaky pastries, and 3D porcelain tiles—clear the
+            Sunday banquet table."
           </p>
           <div class="feature-pills">
-            <span>90s Hardware</span>
-            <span>3D Layers</span>
-            <span>Mainframe</span>
+            <span data-i18n="mPill1">Romanian Feast</span>
+            <span data-i18n="mPill2">3D Layers</span>
+            <span data-i18n="mPill3">144 Tiles</span>
           </div>
-          <div class="play-btn">▶ PRESS START</div>
+          <span class="play-btn" data-i18n="playBtn">▶ PRESS START</span>
         </a>
       </section>
 
@@ -472,5 +465,6 @@
         });
       })();
     </script>
+    <script src="./arcade-shared.js"></script>
   </body>
 </html>
