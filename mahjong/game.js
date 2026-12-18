@@ -1,59 +1,113 @@
 (() => {
     "use strict"
 
-    const { t, getLang, setLang, applyTranslations } = window.RetroMahjongI18n
+    const I18N = window.MAHJONG_I18N
+    const DIFFICULTIES = ["easy", "medium", "hard"]
+    const INITIAL_HINTS = 3
+    const INITIAL_SHUFFLES = 3
 
-    // --- 90s Retro Hardware Tile Definitions (18 unique designs = 72 tiles / 36 pairs) ---
+    // --- 18 Retro 90s Hardware Tile SVGs matching i18n.js keys ---
     const TILE_DEFS = [
-        { id: "floppy", code: "3.5\"", accent: "#38bdf8", svg: `<rect x="6" y="5" width="20" height="22" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/><rect x="10" y="5" width="12" height="7" fill="#94a3b8"/><rect x="9" y="16" width="14" height="9" rx="1" fill="#f8fafc"/><line x1="11" y1="19" x2="21" y2="19" stroke="#38bdf8" stroke-width="1.5"/>` },
-        { id: "crt", code: "CRT", accent: "#4ade80", svg: `<rect x="5" y="6" width="22" height="16" rx="2" fill="#1e293b" stroke="#4ade80" stroke-width="1.8"/><rect x="8" y="9" width="16" height="10" fill="#052e16"/><polyline points="10,15 13,12 16,16 21,11" fill="none" stroke="#4ade80" stroke-width="1.6"/><rect x="11" y="23" width="10" height="3" fill="#64748b"/>` },
-        { id: "cpu", code: "486", accent: "#facc15", svg: `<rect x="9" y="9" width="14" height="14" rx="1.5" fill="#1e293b" stroke="#facc15" stroke-width="1.8"/><rect x="12" y="12" width="8" height="8" fill="#facc15" opacity="0.25"/><path d="M12 5v4M16 5v4M20 5v4M12 23v4M16 23v4M20 23v4M5 12h4M5 16h4M5 20h4M23 12h4M23 16h4M23 20h4" stroke="#facc15" stroke-width="1.6"/>` },
-        { id: "coffee", code: "JAVA", accent: "#fb923c", svg: `<path d="M8 12h12v9a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-9z" fill="#1e293b" stroke="#fb923c" stroke-width="1.8"/><path d="M20 14h3a2 2 0 0 1 0 4h-3" fill="none" stroke="#fb923c" stroke-width="1.8"/><path d="M11 8c0-2 2-2 2-4M15 8c0-2 2-2 2-4" fill="none" stroke="#fed7aa" stroke-width="1.5" stroke-linecap="round"/>` },
-        { id: "server", code: "SRV", accent: "#a78bfa", svg: `<rect x="7" y="5" width="18" height="6" rx="1" fill="#1e293b" stroke="#a78bfa" stroke-width="1.6"/><rect x="7" y="13" width="18" height="6" rx="1" fill="#1e293b" stroke="#a78bfa" stroke-width="1.6"/><rect x="7" y="21" width="18" height="6" rx="1" fill="#1e293b" stroke="#a78bfa" stroke-width="1.6"/><circle cx="10" cy="8" r="1" fill="#4ade80"/><circle cx="10" cy="16" r="1" fill="#4ade80"/><circle cx="10" cy="24" r="1" fill="#f43f5e"/>` },
-        { id: "cart", code: "ROM", accent: "#f472b6", svg: `<path d="M7 6h18v20H7z" fill="#1e293b" stroke="#f472b6" stroke-width="1.8"/><rect x="10" y="9" width="12" height="9" fill="#f472b6" opacity="0.3"/><path d="M10 22h12" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2 2"/>` },
-        { id: "mouse", code: "PS/2", accent: "#2dd4bf", svg: `<rect x="10" y="9" width="12" height="17" rx="6" fill="#1e293b" stroke="#2dd4bf" stroke-width="1.8"/><line x1="16" y1="9" x2="16" y2="16" stroke="#2dd4bf" stroke-width="1.5"/><line x1="10" y1="16" x2="22" y2="16" stroke="#2dd4bf" stroke-width="1.5"/><path d="M16 9c0-3-3-3-3-5" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>` },
-        { id: "modem", code: "56K", accent: "#f87171", svg: `<rect x="5" y="15" width="22" height="9" rx="2" fill="#1e293b" stroke="#f87171" stroke-width="1.8"/><circle cx="9" cy="19.5" r="1.2" fill="#4ade80"/><circle cx="13" cy="19.5" r="1.2" fill="#facc15"/><circle cx="17" cy="19.5" r="1.2" fill="#f87171"/><line x1="23" y1="15" x2="25" y2="7" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>` },
-        { id: "cdrom", code: "CD-R", accent: "#60a5fa", svg: `<circle cx="16" cy="16" r="10" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="16" cy="16" r="3" fill="#0f172a" stroke="#60a5fa" stroke-width="1.4"/><path d="M16 6a10 10 0 0 1 8.6 5" fill="none" stroke="#e0f2fe" stroke-width="1.6"/>` },
-        { id: "keyboard", code: "AT-K", accent: "#c084fc", svg: `<rect x="4" y="10" width="24" height="13" rx="2" fill="#1e293b" stroke="#c084fc" stroke-width="1.8"/><path d="M7 14h2M11 14h2M15 14h2M19 14h2M23 14h2M7 17h3M12 17h3M17 17h3M22 17h3M10 20h12" stroke="#e9d5ff" stroke-width="1.6" stroke-linecap="round"/>` },
-        { id: "ram", code: "SIMM", accent: "#34d399", svg: `<rect x="5" y="11" width="22" height="10" rx="1" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/><rect x="8" y="13" width="3" height="5" fill="#1e293b"/><rect x="13" y="13" width="3" height="5" fill="#1e293b"/><rect x="18" y="13" width="3" height="5" fill="#1e293b"/><path d="M7 22h18" stroke="#facc15" stroke-width="2" stroke-dasharray="1.5 1.5"/>` },
-        { id: "battery", code: "CMOS", accent: "#fbbf24", svg: `<circle cx="16" cy="16" r="9" fill="#334155" stroke="#fbbf24" stroke-width="1.8"/><path d="M16 11v6M13 14h6M13 20h6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>` },
-        { id: "cable", code: "DB-9", accent: "#38bdf8", svg: `<polygon points="7,11 25,11 23,21 9,21" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/><circle cx="11" cy="14.5" r="1" fill="#facc15"/><circle cx="16" cy="14.5" r="1" fill="#facc15"/><circle cx="21" cy="14.5" r="1" fill="#facc15"/><circle cx="13.5" cy="18" r="1" fill="#facc15"/><circle cx="18.5" cy="18" r="1" fill="#facc15"/>` },
-        { id: "gamepad", code: "PAD", accent: "#fb7185", svg: `<rect x="5" y="11" width="22" height="11" rx="4" fill="#1e293b" stroke="#fb7185" stroke-width="1.8"/><path d="M10 14v5M7.5 16.5h5" stroke="#f8fafc" stroke-width="1.6"/><circle cx="20" cy="17.5" r="1.3" fill="#fb7185"/><circle cx="23" cy="15.5" r="1.3" fill="#fb7185"/>` },
-        { id: "pager", code: "BEEP", accent: "#a3e635", svg: `<rect x="6" y="9" width="20" height="14" rx="2.5" fill="#1e293b" stroke="#a3e635" stroke-width="1.8"/><rect x="9" y="12" width="14" height="6" fill="#1a2e05"/><circle cx="11" cy="20.5" r="1" fill="#a3e635"/><circle cx="16" cy="20.5" r="1" fill="#a3e635"/>` },
-        { id: "walkman", code: "TAPE", accent: "#818cf8", svg: `<rect x="7" y="6" width="18" height="20" rx="2" fill="#1e293b" stroke="#818cf8" stroke-width="1.8"/><rect x="10" y="10" width="12" height="9" fill="#0f172a" stroke="#818cf8" stroke-width="1.2"/><circle cx="13.5" cy="14.5" r="1.8" fill="#e0e7ff"/><circle cx="18.5" cy="14.5" r="1.8" fill="#e0e7ff"/>` },
-        { id: "hdd", code: "HDD", accent: "#94a3b8", svg: `<rect x="7" y="5" width="18" height="22" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/><circle cx="16" cy="14" r="5" fill="none" stroke="#38bdf8" stroke-width="1.5"/><path d="M16 14l4 7" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>` },
-        { id: "folder", code: "C:\\", accent: "#fcd34d", svg: `<path d="M5 9h8l2 3h12v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9z" fill="#1e293b" stroke="#fcd34d" stroke-width="1.8"/>` }
+        { id: "floppy", tag: "3.5\"", svg: '<rect x="6" y="4" width="20" height="24" rx="2" fill="#1e293b" stroke="#0284c7" stroke-width="1.8"/><rect x="10" y="4" width="12" height="8" fill="#cbd5e1"/><rect x="9" y="16" width="14" height="10" rx="1" fill="#f8fafc"/><line x1="11" y1="20" x2="21" y2="20" stroke="#0284c7" stroke-width="1.6"/>' },
+        { id: "crt", tag: "CRT", svg: '<rect x="4" y="5" width="24" height="17" rx="2" fill="#1e293b" stroke="#16a34a" stroke-width="1.8"/><rect x="7" y="8" width="18" height="11" fill="#052e16"/><polyline points="9,15 13,11 17,16 22,10" fill="none" stroke="#4ade80" stroke-width="1.8"/><rect x="11" y="23" width="10" height="3" fill="#475569"/>' },
+        { id: "cpu", tag: "P5-90", svg: '<rect x="9" y="9" width="14" height="14" rx="1.5" fill="#1e293b" stroke="#d97706" stroke-width="1.8"/><rect x="12" y="12" width="8" height="8" fill="#fbbf24" opacity="0.35"/><path d="M12 4v5M16 4v5M20 4v5M12 23v5M16 23v5M20 23v5M4 12h5M4 16h5M4 20h5M23 12h5M23 16h5M23 20h5" stroke="#d97706" stroke-width="1.7"/>' },
+        { id: "coffee", tag: "JAVA", svg: '<path d="M7 12h13v9a4 4 0 0 1-4 4h-5a4 4 0 0 1-4-4v-9z" fill="#334155" stroke="#ea580c" stroke-width="1.8"/><path d="M20 14h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#ea580c" stroke-width="1.8"/><path d="M11 8c0-2 2-2 2-4M15 8c0-2 2-2 2-4" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round"/>' },
+        { id: "server", tag: "RACK", svg: '<rect x="6" y="4" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><rect x="6" y="12.5" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><rect x="6" y="21" width="20" height="7" rx="1.2" fill="#1e293b" stroke="#7c3aed" stroke-width="1.7"/><circle cx="10" cy="7.5" r="1.2" fill="#4ade80"/><circle cx="10" cy="16" r="1.2" fill="#4ade80"/><circle cx="10" cy="24.5" r="1.2" fill="#f43f5e"/>' },
+        { id: "cart", tag: "ROM", svg: '<path d="M7 5h18v22H7z" fill="#1e293b" stroke="#db2777" stroke-width="1.8"/><rect x="10" y="8" width="12" height="10" fill="#f472b6" opacity="0.35"/><path d="M10 22h12" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2 2"/>' },
+        { id: "cable", tag: "DB-9", svg: '<polygon points="6,10 26,10 24,22 8,22" fill="#1e293b" stroke="#0284c7" stroke-width="1.8"/><circle cx="11" cy="14" r="1.1" fill="#fbbf24"/><circle cx="16" cy="14" r="1.1" fill="#fbbf24"/><circle cx="21" cy="14" r="1.1" fill="#fbbf24"/><circle cx="13.5" cy="18" r="1.1" fill="#fbbf24"/><circle cx="18.5" cy="18" r="1.1" fill="#fbbf24"/>' },
+        { id: "modem", tag: "56K", svg: '<rect x="4" y="15" width="24" height="10" rx="2" fill="#1e293b" stroke="#e11d48" stroke-width="1.8"/><circle cx="9" cy="20" r="1.3" fill="#4ade80"/><circle cx="13.5" cy="20" r="1.3" fill="#fbbf24"/><circle cx="18" cy="20" r="1.3" fill="#f43f5e"/><line x1="24" y1="15" x2="26" y2="6" stroke="#475569" stroke-width="2" stroke-linecap="round"/>' },
+        { id: "mouse", tag: "PS/2", svg: '<rect x="9" y="9" width="14" height="18" rx="7" fill="#1e293b" stroke="#0d9488" stroke-width="1.8"/><line x1="16" y1="9" x2="16" y2="16" stroke="#2dd4bf" stroke-width="1.6"/><line x1="9" y1="16" x2="23" y2="16" stroke="#2dd4bf" stroke-width="1.6"/><path d="M16 9c0-3-3-3-3-5" fill="none" stroke="#0d9488" stroke-width="1.6"/>' },
+        { id: "ram", tag: "SIMM", svg: '<rect x="4" y="10" width="24" height="11" rx="1.2" fill="#064e3b" stroke="#059669" stroke-width="1.8"/><rect x="7" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><rect x="12.5" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><rect x="18" y="12.5" width="3.5" height="5.5" fill="#1e293b"/><path d="M6 23h20" stroke="#d97706" stroke-width="2.2" stroke-dasharray="1.8 1.5"/>' },
+        { id: "cdrom", tag: "4X-CD", svg: '<circle cx="16" cy="16" r="11" fill="#1e293b" stroke="#2563eb" stroke-width="1.8"/><circle cx="16" cy="16" r="3.2" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/><path d="M16 5a11 11 0 0 1 9.5 5.5" fill="none" stroke="#93c5fd" stroke-width="1.8"/>' },
+        { id: "battery", tag: "CMOS", svg: '<circle cx="16" cy="16" r="10" fill="#334155" stroke="#d97706" stroke-width="1.8"/><path d="M16 10v6M13 13h6M13 20h6" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>' },
+        { id: "keyboard", tag: "AT-101", svg: '<rect x="3" y="9" width="26" height="14" rx="2" fill="#1e293b" stroke="#9333ea" stroke-width="1.8"/><path d="M6 13h2M10 13h2M14 13h2M18 13h2M22 13h4M6 16.5h3M11 16.5h3M16 16.5h3M21 16.5h4M9 20h14" stroke="#e9d5ff" stroke-width="1.7" stroke-linecap="round"/>' },
+        { id: "tape", tag: "DAT", svg: '<rect x="5" y="8" width="22" height="16" rx="2" fill="#1e293b" stroke="#4f46e5" stroke-width="1.8"/><circle cx="11.5" cy="16" r="3" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><circle cx="20.5" cy="16" r="3" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><line x1="11.5" y1="13" x2="20.5" y2="13" stroke="#818cf8" stroke-width="1.3"/>' },
+        { id: "power", tag: "AT-PSU", svg: '<rect x="5" y="6" width="22" height="20" rx="2" fill="#1e293b" stroke="#dc2626" stroke-width="1.8"/><circle cx="14" cy="16" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M14 10v12M8 16h12" stroke="#94a3b8" stroke-width="1.4"/><rect x="22" y="10" width="2.5" height="5" fill="#ef4444"/>' },
+        { id: "speaker", tag: "TURBO", svg: '<rect x="8" y="4" width="16" height="24" rx="2" fill="#1e293b" stroke="#0891b2" stroke-width="1.8"/><circle cx="16" cy="10" r="2.2" fill="#38bdf8"/><circle cx="16" cy="20" r="4.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>' },
+        { id: "zip", tag: "ZIP100", svg: '<rect x="6" y="4" width="20" height="24" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.8"/><rect x="10" y="4" width="12" height="6" fill="#cbd5e1"/><rect x="9" y="14" width="14" height="10" rx="1" fill="#f8fafc"/><text x="16" y="21" text-anchor="middle" font-size="6" font-family="monospace" font-weight="bold" fill="#1d4ed8">ZIP</text>' },
+        { id: "terminal", tag: "TTY", svg: '<rect x="5" y="6" width="22" height="18" rx="2" fill="#052e16" stroke="#16a34a" stroke-width="1.8"/><path d="M9 12l3 2.5-3 2.5M14 17h6" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="25" width="14" height="2.5" fill="#475569"/>' }
     ]
 
-    // --- Classic Layered Pyramid Coordinates (72 tiles = 36 pairs) ---
-    function buildClassicLayout() {
+    // --- Board Layouts for Workstation (48), Datacenter (64), Mainframe (84) ---
+    // Half-grid coordinates: 1 tile = 2 units wide x 2 units tall.
+    function buildLayout(diff) {
         const coords = []
-        // Layer 0 (Bottom): 8 cols x 6 rows = 48 tiles
-        for (let r = 0; r < 6; r++) {
-            for (let c = 0; c < 8; c++) {
+
+        if (diff === "easy") {
+            // WORKSTATION: 48 tiles (24 pairs)
+            // Layer 0: 8x4 = 32
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 8; c++) {
+                    coords.push({ x: c * 2, y: r * 2, z: 0 })
+                }
+            }
+            // Layer 1: 4x3 = 12
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 4; c++) {
+                    coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
+                }
+            }
+            // Layer 2: 2x2 = 4
+            for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < 2; c++) {
+                    coords.push({ x: (c + 3) * 2, y: (r + 1) * 2, z: 2 })
+                }
+            }
+            return coords // 32 + 12 + 4 = 48 tiles
+        }
+
+        if (diff === "medium") {
+            // DATACENTER: 64 tiles (32 pairs)
+            // Layer 0: 8x5 = 40
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 8; c++) {
+                    coords.push({ x: c * 2, y: r * 2, z: 0 })
+                }
+            }
+            // Layer 1: 6x3 = 18
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 6; c++) {
+                    coords.push({ x: (c + 1) * 2, y: (r + 1) * 2, z: 1 })
+                }
+            }
+            // Layer 2: 2x2 = 4
+            for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < 2; c++) {
+                    coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
+                }
+            }
+            // Layer 3: 2 apex capstones
+            coords.push({ x: 6, y: 4, z: 3 })
+            coords.push({ x: 8, y: 4, z: 3 })
+            return coords // 40 + 18 + 4 + 2 = 64 tiles
+        }
+
+        // MAINFRAME (hard): 84 tiles (42 pairs)
+        // Layer 0: 10x5 = 50
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 10; c++) {
                 coords.push({ x: c * 2, y: r * 2, z: 0 })
             }
         }
-        // Layer 1: 4 cols x 4 rows centered = 16 tiles
+        // Layer 1: 6x4 = 24
         for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 4; c++) {
-                coords.push({ x: (c + 2) * 2, y: (r + 1) * 2, z: 1 })
+            for (let c = 0; c < 6; c++) {
+                coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
             }
         }
-        // Layer 2: 2 cols x 3 rows centered = 6 tiles
-        for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 2; c++) {
+        // Layer 2: 4x2 = 8
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 4; c++) {
                 coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
             }
         }
-        // Layer 3 (Apex): 2 side-by-side capstone tiles = 2 tiles
-        coords.push({ x: 6, y: 5, z: 3 })
-        coords.push({ x: 8, y: 5, z: 3 })
-
-        return coords
+        // Layer 3: 2 apex capstones
+        coords.push({ x: 8, y: 4, z: 3 })
+        coords.push({ x: 10, y: 4, z: 3 })
+        return coords // 50 + 24 + 8 + 2 = 84 tiles
     }
 
-    // --- Retro Web Audio Synth (BGM + SFX) ---
+    // --- Shared Arcade Web Audio Synth ---
     class ArcadeAudio {
         constructor() {
             this.ctx = null
@@ -78,7 +132,7 @@
             }
         }
 
-        playTone(freq, duration = 0.08, type = "square", gainVal = 0.05, delay = 0) {
+        playTone(freq, duration = 0.08, type = "square", gainVal = 0.045, delay = 0) {
             if (!this.sfxEnabled || !this.ctx) return
             const now = this.ctx.currentTime + delay
             const osc = this.ctx.createOscillator()
@@ -92,9 +146,8 @@
             osc.start(now)
             osc.stop(now + duration)
         }
-
-        sfxSelect() { this.playTone(520, 0.06, "square", 0.04) }
-        sfxBlocked() { this.playTone(150, 0.10, "sawtooth", 0.04) }
+        sfxSelect() { this.playTone(540, 0.06, "square", 0.04) }
+        sfxBlocked() { this.playTone(145, 0.11, "sawtooth", 0.045) }
         sfxMatch() {
             this.playTone(587.33, 0.07, "square", 0.05, 0)
             this.playTone(880.00, 0.12, "square", 0.05, 0.06)
@@ -104,11 +157,11 @@
             this.playTone(330, 0.08, "triangle", 0.05, 0.05)
         }
         sfxWin() {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const notes = [523.25, 659.25, 783.99, 1046.5]
+            notes.forEach((f, i) => {
                 this.playTone(f, 0.14, "square", 0.05, i * 0.09)
             })
         }
-
         startBgm() {
             if (this.bgmTimer || !this.bgmEnabled) return
             const seq = [
@@ -126,7 +179,7 @@
                 const gain = this.ctx.createGain()
                 osc.type = "triangle"
                 osc.frequency.setValueAtTime(freq, now)
-                gain.gain.setValueAtTime(0.022, now)
+                gain.gain.setValueAtTime(0.02, now)
                 gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24)
                 osc.connect(gain)
                 gain.connect(this.ctx.destination)
@@ -182,14 +235,17 @@
         }
         return arr
     }
-    function generateSolvableTiles() {
-        const layout = buildClassicLayout()
-        const pairPool = []
-        TILE_DEFS.forEach((def) => {
-            pairPool.push(def, def)
-        })
-        shuffleArray(pairPool)
-        for (let attempt = 0; attempt < 40; attempt++) {
+    function buildPairPool(pairCount) {
+        const pool = []
+        for (let i = 0; i < pairCount; i++) {
+            pool.push(TILE_DEFS[i % TILE_DEFS.length])
+        }
+        return shuffleArray(pool)
+    }
+    function generateSolvableTiles(diff) {
+        const layout = buildLayout(diff)
+        const pairPool = buildPairPool(layout.length / 2)
+        for (let attempt = 0; attempt < 50; attempt++) {
             const simTiles = layout.map((pos, idx) => ({
                 id: idx,
                 x: pos.x,
@@ -239,64 +295,142 @@
             def: pairPool[Math.floor(idx / 2)]
         }))
     }
-    // --- Main Game Controller ---
+    // --- Game State & DOM References ---
     const audio = new ArcadeAudio()
     const state = {
+        lang: localStorage.getItem("arcade_lang") === "ro" ? "ro" : "en",
+        diff: "easy",
         tiles: [],
         selectedId: null,
         hintIds: [],
         history: [],
-        moves: 0,
+        hintsLeft: INITIAL_HINTS,
+        shufflesLeft: INITIAL_SHUFFLES,
+        shufflesUsed: 0,
         seconds: 0,
         timerHandle: null,
-        gameOver: false
+        statusMode: "idle",
+        overlayMode: null // null | "win" | "stuck"
     }
-
-    const boardEl = document.getElementById("mahjong-board")
-    const pairsEl = document.getElementById("stat-pairs")
-    const freePairsEl = document.getElementById("stat-free-pairs")
-    const movesEl = document.getElementById("stat-moves")
-    const timerEl = document.getElementById("stat-timer")
-    const toastEl = document.getElementById("status-toast")
-    const winModalEl = document.getElementById("win-modal")
-    const winStatsEl = document.getElementById("win-stats-summary")
-    const winRankEl = document.getElementById("win-rank-badge")
-
-    const btnUndo = document.getElementById("btn-undo")
-    const btnHint = document.getElementById("btn-hint")
-    const btnShuffle = document.getElementById("btn-shuffle")
-    const btnNew = document.getElementById("btn-new")
-    const btnModalNew = document.getElementById("btn-modal-new")
-    const btnBgm = document.getElementById("btn-bgm")
-    const btnSfx = document.getElementById("btn-sfx")
-    const btnLang = document.getElementById("btn-lang")
-
-    function showToast(msgKey) {
-        if (!toastEl) return
-        toastEl.textContent = t(msgKey)
-        toastEl.classList.add("visible")
-        clearTimeout(toastEl._hideTimer)
-        toastEl._hideTimer = setTimeout(() => {
-            toastEl.classList.remove("visible")
-        }, 2200)
+    const boardEl = document.getElementById("mahjongBoard")
+    const pairsValEl = document.getElementById("pairsVal")
+    const openMatchesValEl = document.getElementById("openMatchesVal")
+    const timerValEl = document.getElementById("timerVal")
+    const surveillanceEl = document.getElementById("surveillanceWidget")
+    const survStatusEl = document.getElementById("surveillanceStatus")
+    const frameCoordEl = document.getElementById("frameCoord")
+    const shufflesReadoutEl = document.getElementById("shufflesLeftReadout")
+    const selectedNameEl = document.getElementById("selectedTileName")
+    const selectedSubEl = document.getElementById("selectedTileSub")
+    const overlayEl = document.getElementById("statusOverlay")
+    const overlayBadgeEl = document.getElementById("overlayBadge")
+    const overlayTitleEl = document.getElementById("overlayTitle")
+    const overlayTextEl = document.getElementById("overlayText")
+    const overlayBtnEl = document.getElementById("overlayActionBtn")
+    const caseLogTagEl = document.getElementById("caseLogTag")
+    const quoteNoteEl = document.getElementById("archiveStatusNote")
+    const langToggleBtn = document.getElementById("langToggleBtn")
+    const bgmToggleBtn = document.getElementById("bgmToggleBtn")
+    const sfxToggleBtn = document.getElementById("sfxToggleBtn")
+    const newGameBtn = document.getElementById("newGameBtn")
+    const undoBtn = document.getElementById("undoBtn")
+    const hintBtn = document.getElementById("hintBtn")
+    const shuffleBtn = document.getElementById("shuffleBtn")
+    const deselectBtn = document.getElementById("deselectBtn")
+    const diffButtons = Array.from(document.querySelectorAll(".diff-btn"))
+    function dict() {
+        return I18N[state.lang] || I18N.en
     }
-
     function formatTime(sec) {
         const m = String(Math.floor(sec / 60)).padStart(2, "0")
         const s = String(sec % 60).padStart(2, "0")
         return m + ":" + s
     }
-
-    function startTimer() {
-        clearInterval(state.timerHandle)
-        state.timerHandle = setInterval(() => {
-            if (!state.gameOver) {
-                state.seconds++
-                timerEl.textContent = formatTime(state.seconds)
-            }
-        }, 1000)
+    function setStatus(mode) {
+        state.statusMode = mode
+        const d = dict()
+        surveillanceEl.classList.remove("is-pulse", "is-warning")
+        if (mode === "paired") {
+            survStatusEl.textContent = d.statusPaired
+            surveillanceEl.classList.add("is-pulse")
+        } else if (mode === "blocked") {
+            survStatusEl.textContent = d.statusBlocked
+            surveillanceEl.classList.add("is-warning")
+        } else if (mode === "reindexed") {
+            survStatusEl.textContent = d.statusReindexed
+            surveillanceEl.classList.add("is-pulse")
+        } else if (mode === "stuck") {
+            survStatusEl.textContent = d.statusStuck
+            surveillanceEl.classList.add("is-warning")
+        } else if (mode === "cleared") {
+            survStatusEl.textContent = d.statusCleared
+            surveillanceEl.classList.add("is-pulse")
+        } else {
+            survStatusEl.textContent = d.statusIdle
+        }
     }
-
+    function applyLocalization() {
+        const d = dict()
+        document.documentElement.lang = d.htmlLang
+        document.title = d.pageTitle
+        const metaDesc = document.querySelector('meta[name="description"]')
+        if (metaDesc) metaDesc.setAttribute("content", d.metaDesc)
+        langToggleBtn.textContent = d.langBtn
+        langToggleBtn.title = d.langTitle
+        langToggleBtn.setAttribute("aria-pressed", String(state.lang === "ro"))
+        document.getElementById("backLink").textContent = d.backLink
+        bgmToggleBtn.textContent = audio.bgmEnabled ? d.bgmOn : d.bgmOff
+        bgmToggleBtn.classList.toggle("is-playing", audio.bgmEnabled)
+        bgmToggleBtn.setAttribute("aria-pressed", String(audio.bgmEnabled))
+        sfxToggleBtn.textContent = audio.sfxEnabled ? d.sfxOn : d.sfxOff
+        sfxToggleBtn.classList.toggle("is-on", audio.sfxEnabled)
+        sfxToggleBtn.setAttribute("aria-pressed", String(audio.sfxEnabled))
+        document.getElementById("rackTitle").textContent = d.rackTitle
+        document.getElementById("caseEyebrow").textContent = d.eyebrow
+        document.getElementById("gameTitle").textContent = d.gameTitle
+        document.getElementById("gameSubtitle").textContent = d.gameSubtitle
+        diffButtons.forEach((btn) => {
+            const level = btn.dataset.diff
+            if (d.diffLabels[level]) btn.textContent = d.diffLabels[level]
+        })
+        document.getElementById("pairsLabel").textContent = d.pairsLabel
+        document.getElementById("movesLabel").textContent = d.movesLabel
+        document.getElementById("timerLabel").textContent = d.timerLabel
+        newGameBtn.textContent = d.newGameBtn
+        document.getElementById("frameClearance").textContent = d.stackActive
+        document.getElementById("panelHeader").textContent = d.panelHeader
+        document.getElementById("selectedTag").textContent = d.selectedTag
+        document.getElementById("undoLabel").textContent = d.undoLabel
+        document.getElementById("hintLabel").textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
+        document.getElementById("shuffleLabel").textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
+        document.getElementById("clearLabel").textContent = d.clearLabel
+        document.getElementById("rulesTitle").textContent = d.rulesTitle
+        document.getElementById("rulesList").innerHTML = d.rulesHtml
+        document.getElementById("keyHint").innerHTML = d.keyHintHtml
+        document.getElementById("dossierStamp").textContent = d.stampDefault
+        shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
+        setStatus(state.statusMode)
+        updateSelectionUI()
+        if (state.overlayMode === "win") {
+            renderWinOverlay()
+        } else if (state.overlayMode === "stuck") {
+            renderStuckOverlay()
+        }
+    }
+    function updateSelectionUI() {
+        const d = dict()
+        const selTile = state.tiles.find((t) => t.id === state.selectedId && !t.removed)
+        if (!selTile) {
+            frameCoordEl.textContent = d.selectedNone
+            selectedNameEl.textContent = d.noTileLocked
+            selectedSubEl.textContent = d.selectPrompt
+        } else {
+            const tileTitle = d.tiles[selTile.def.id] || selTile.def.tag
+            frameCoordEl.textContent = d.selectedPrefix + " " + selTile.def.tag
+            selectedNameEl.textContent = tileTitle
+            selectedSubEl.textContent = d.tileReadySub
+        }
+    }
     function findAvailableMatches() {
         const free = state.tiles.filter((tile) => isTileFree(tile, state.tiles))
         const matches = []
@@ -309,153 +443,172 @@
         }
         return matches
     }
-
-    function updateAudioButtons() {
-        btnBgm.classList.toggle("active", audio.bgmEnabled)
-        btnBgm.setAttribute("aria-pressed", String(audio.bgmEnabled))
-        btnBgm.textContent = audio.bgmEnabled ? t("bgmOn") : t("bgmOff")
-
-        btnSfx.classList.toggle("active", audio.sfxEnabled)
-        btnSfx.setAttribute("aria-pressed", String(audio.sfxEnabled))
-        btnSfx.textContent = audio.sfxEnabled ? t("sfxOn") : t("sfxOff")
+    function startTimer() {
+        clearInterval(state.timerHandle)
+        state.timerHandle = setInterval(() => {
+            if (!state.overlayMode) {
+                state.seconds++
+                timerValEl.textContent = formatTime(state.seconds)
+            }
+        }, 1000)
     }
-
     function renderBoard() {
         boardEl.innerHTML = ""
-        const remainingTiles = state.tiles.filter((tile) => !tile.removed)
-        const availableMatches = findAvailableMatches()
-
-        pairsEl.textContent = (remainingTiles.length / 2) + " / 36"
-        freePairsEl.textContent = String(availableMatches.length)
-        movesEl.textContent = String(state.moves)
-        btnUndo.disabled = state.history.length === 0
-
-        const sorted = [...remainingTiles].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
-
+        const active = state.tiles.filter((tile) => !tile.removed)
+        const openMatches = findAvailableMatches()
+        pairsValEl.textContent = String(active.length / 2)
+        openMatchesValEl.textContent = String(openMatches.length)
+        const openBox = openMatchesValEl.closest(".stat-box")
+        if (openBox) openBox.classList.toggle("is-alert", active.length > 0 && openMatches.length === 0)
+        undoBtn.disabled = state.history.length === 0 || Boolean(state.overlayMode)
+        hintBtn.disabled = state.hintsLeft <= 0 || openMatches.length === 0 || Boolean(state.overlayMode)
+        shuffleBtn.disabled = state.shufflesLeft <= 0 || active.length < 2 || Boolean(state.overlayMode)
+        deselectBtn.disabled = state.selectedId === null || Boolean(state.overlayMode)
+        document.getElementById("hintLabel").textContent = dict().hintPrefix + " (" + state.hintsLeft + ")"
+        document.getElementById("shuffleLabel").textContent = dict().shufflePrefix + " (" + state.shufflesLeft + ")"
+        shufflesReadoutEl.textContent = dict().shufflesReadout(state.shufflesLeft)
+        if (active.length === 0) {
+            handleWin()
+            return
+        }
+        // Compute dynamic bounding box so every difficulty fits cleanly inside .mahjong-board
+        let maxX = 0
+        let maxY = 0
+        for (const tile of state.tiles) {
+            if (tile.x + 2 > maxX) maxX = tile.x + 2
+            if (tile.y + 2 > maxY) maxY = tile.y + 2
+        }
+        const padX = 5 // % padding around outer edges
+        const padY = 6
+        const usableW = 100 - padX * 2
+        const usableH = 100 - padY * 2
+        const tileW = (2 / maxX) * usableW
+        const tileH = (2 / maxY) * usableH
+        // Painter's order: layer z, then row y, then col x
+        const sorted = [...active].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
         for (const tile of sorted) {
             const free = isTileFree(tile, state.tiles)
             const el = document.createElement("button")
             el.type = "button"
-            el.className = "mj-tile"
-            if (!free) el.classList.add("blocked")
-            if (state.selectedId === tile.id) el.classList.add("selected")
-            if (state.hintIds.includes(tile.id)) el.classList.add("hinted")
-
-            el.style.setProperty("--gx", tile.x)
-            el.style.setProperty("--gy", tile.y)
-            el.style.setProperty("--gz", tile.z)
-            el.style.setProperty("--tile-accent", tile.def.accent)
+            el.className = "mj-tile " + (free ? "is-free" : "is-blocked")
+            if (state.selectedId === tile.id) el.classList.add("is-selected")
+            if (state.hintIds.includes(tile.id)) el.classList.add("is-hint")
+            // 2.5D upward-right stack offset per z-level
+            const offsetX = tile.z * 0.75
+            const offsetY = -tile.z * 1.15
+            const leftPct = padX + (tile.x / maxX) * usableW + offsetX
+            const topPct = padY + (tile.y / maxY) * usableH + offsetY
+            el.style.left = leftPct.toFixed(2) + "%"
+            el.style.top = topPct.toFixed(2) + "%"
+            el.style.width = (tileW * 0.96).toFixed(2) + "%"
+            el.style.height = (tileH * 0.95).toFixed(2) + "%"
             el.style.zIndex = String(tile.z * 100 + tile.y * 5 + tile.x)
-
-            const label = t("tiles." + tile.def.id)
-            const statusText = free ? t("free") : t("locked")
-            el.setAttribute("aria-label", label + " (" + statusText + ")")
-
+            const tileTitle = dict().tiles[tile.def.id] || tile.def.tag
+            el.setAttribute("aria-label", tileTitle)
             el.innerHTML =
-                '<span class="mj-tile-code">' + tile.def.code + '</span>' +
-                '<svg viewBox="0 0 32 32" class="mj-tile-svg" aria-hidden="true">' + tile.def.svg + '</svg>' +
-                '<span class="mj-tile-name">' + label + '</span>'
-
-            el.addEventListener("click", () => handleTileClick(tile))
+                '' + tile.def.svg + "" +
+                '' + tile.def.tag + ""
+            el.addEventListener("click", () => handleTileClick(tile, el))
             boardEl.appendChild(el)
         }
-
-        if (remainingTiles.length === 0 && !state.gameOver) {
-            handleWin()
-        } else if (remainingTiles.length > 0 && availableMatches.length === 0) {
-            showToast("noMoves")
+        updateSelectionUI()
+        if (openMatches.length === 0) {
+            if (state.shufflesLeft > 0) {
+                setStatus("stuck")
+            } else {
+                handleDeadlock()
+            }
         }
     }
-
-    function handleTileClick(tile) {
+    function handleTileClick(tile, tileEl) {
         audio.init()
-        if (state.gameOver) return
-
+        if (state.overlayMode) return
         if (!isTileFree(tile, state.tiles)) {
             audio.sfxBlocked()
-            showToast("tileBlocked")
+            setStatus("blocked")
+            if (tileEl) {
+                tileEl.classList.remove("is-shake")
+                void tileEl.offsetWidth
+                tileEl.classList.add("is-shake")
+            }
             return
         }
         state.hintIds = []
         if (state.selectedId === tile.id) {
             state.selectedId = null
             audio.sfxSelect()
+            setStatus("idle")
             renderBoard()
             return
         }
         if (state.selectedId === null) {
             state.selectedId = tile.id
             audio.sfxSelect()
+            setStatus("idle")
             renderBoard()
             return
         }
-        const firstTile = state.tiles.find((t) => t.id === state.selectedId)
-        if (firstTile && firstTile.def.id === tile.def.id) {
-            firstTile.removed = true
+        const first = state.tiles.find((t) => t.id === state.selectedId)
+        if (first && first.def.id === tile.def.id) {
+            first.removed = true
             tile.removed = true
-            state.history.push([firstTile.id, tile.id])
+            state.history.push([first.id, tile.id])
             state.selectedId = null
-            state.moves++
             audio.sfxMatch()
+            setStatus("paired")
             renderBoard()
         } else {
             state.selectedId = tile.id
             audio.sfxSelect()
+            setStatus("idle")
             renderBoard()
         }
     }
     function handleUndo() {
         audio.init()
-        if (state.history.length === 0 || state.gameOver) return
+        if (state.history.length === 0 || state.overlayMode) return
         const [idA, idB] = state.history.pop()
-        const tileA = state.tiles.find((t) => t.id === idA)
-        const tileB = state.tiles.find((t) => t.id === idB)
-        if (tileA) tileA.removed = false
-        if (tileB) tileB.removed = false
+        const a = state.tiles.find((t) => t.id === idA)
+        const b = state.tiles.find((t) => t.id === idB)
+        if (a) a.removed = false
+        if (b) b.removed = false
         state.selectedId = null
         state.hintIds = []
-        state.moves++
         audio.sfxUndo()
+        setStatus("idle")
         renderBoard()
     }
-
     function handleHint() {
         audio.init()
-        if (state.gameOver) return
+        if (state.hintsLeft <= 0 || state.overlayMode) return
         const matches = findAvailableMatches()
         if (matches.length === 0) {
             audio.sfxBlocked()
-            showToast("noMoves")
+            setStatus("stuck")
             return
         }
-        const [a, b] = matches[0]
+        state.hintsLeft--
         state.selectedId = null
-        state.hintIds = [a.id, b.id]
+        state.hintIds = [matches[0][0].id, matches[0][1].id]
         audio.sfxSelect()
         renderBoard()
     }
-
-    function handleShuffleRemaining() {
+    function handleShuffle() {
         audio.init()
-        if (state.gameOver) return
+        if (state.shufflesLeft <= 0 || state.overlayMode) return
         const active = state.tiles.filter((t) => !t.removed)
         if (active.length < 2) return
-
         const pairDefs = []
-        const counts = {}
+        const seen = {}
         active.forEach((tile) => {
-            counts[tile.def.id] = (counts[tile.def.id] || 0) + 1
-            if (counts[tile.def.id] % 2 === 0) {
-                pairDefs.push(tile.def)
-            }
+            seen[tile.def.id] = (seen[tile.def.id] || 0) + 1
+            if (seen[tile.def.id] % 2 === 0) pairDefs.push(tile.def)
         })
         shuffleArray(pairDefs)
-
-        for (let attempt = 0; attempt < 30; attempt++) {
+        for (let attempt = 0; attempt < 40; attempt++) {
             const sim = active.map((t) => ({ ...t, removed: false }))
             const order = []
             let failed = false
-
             while (order.length < sim.length) {
                 const free = sim.filter((t) => isTileFree(t, sim))
                 if (free.length < 2) {
@@ -467,7 +620,6 @@
                 free[1].removed = true
                 order.push([free[0].id, free[1].id])
             }
-
             if (!failed) {
                 order.forEach(([idA, idB], idx) => {
                     const def = pairDefs[idx]
@@ -477,85 +629,153 @@
                 break
             }
         }
-
+        state.shufflesLeft--
+        state.shufflesUsed++
         state.selectedId = null
         state.hintIds = []
-        state.moves++
         audio.sfxUndo()
-        showToast("shuffled")
+        setStatus("reindexed")
         renderBoard()
     }
-
-    function getRankKey(seconds) {
-        if (seconds <= 150) return "rankS"
-        if (seconds <= 270) return "rankA"
-        return "rankB"
+    function handleClearSelection() {
+        audio.init()
+        if (state.selectedId === null && state.hintIds.length === 0) return
+        state.selectedId = null
+        state.hintIds = []
+        audio.sfxSelect()
+        setStatus("idle")
+        renderBoard()
     }
-
+    function getRankTitle() {
+        const d = dict()
+        const par = state.diff === "easy" ? 120 : state.diff === "medium" ? 210 : 320
+        if (state.seconds <= par && state.shufflesUsed === 0) return d.ranks.ace
+        if (state.seconds <= par * 1.6) return d.ranks.pro
+        return d.ranks.rookie
+    }
+    function renderWinOverlay() {
+        const d = dict()
+        overlayEl.classList.remove("is-hidden", "is-stuck")
+        overlayBadgeEl.textContent = d.winBadge
+        overlayTitleEl.textContent = d.winTitle
+        overlayTextEl.textContent = d.winText({
+            layout: d.diffLabels[state.diff],
+            time: formatTime(state.seconds),
+            shuffles: state.shufflesUsed,
+            rank: getRankTitle()
+        })
+        overlayBtnEl.textContent = d.nextRackBtn
+        caseLogTagEl.textContent = d.logWin
+    }
+    function renderStuckOverlay() {
+        const d = dict()
+        overlayEl.classList.remove("is-hidden")
+        overlayEl.classList.add("is-stuck")
+        overlayBadgeEl.textContent = d.stuckBadge
+        overlayTitleEl.textContent = d.stuckTitle
+        overlayTextEl.textContent = d.stuckText
+        overlayBtnEl.textContent = d.retryBtn
+        caseLogTagEl.textContent = d.logDeadlock
+    }
     function handleWin() {
-        state.gameOver = true
+        state.overlayMode = "win"
         clearInterval(state.timerHandle)
         audio.sfxWin()
-
-        const rankKey = getRankKey(state.seconds)
-        winRankEl.textContent = t(rankKey)
-        winStatsEl.textContent = t("winSummary", {
-            time: formatTime(state.seconds),
-            moves: state.moves
-        })
-        winModalEl.hidden = false
+        setStatus("cleared")
+        renderWinOverlay()
     }
-
-    function startNewGame() {
-        state.tiles = generateSolvableTiles()
+    function handleDeadlock() {
+        state.overlayMode = "stuck"
+        clearInterval(state.timerHandle)
+        audio.sfxBlocked()
+        setStatus("stuck")
+        renderStuckOverlay()
+    }
+    function startNewGame(newDiff) {
+        if (newDiff && DIFFICULTIES.includes(newDiff)) {
+            state.diff = newDiff
+        }
+        document.body.dataset.level = state.diff
+        diffButtons.forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.diff === state.diff)
+        })
+        state.tiles = generateSolvableTiles(state.diff)
         state.selectedId = null
         state.hintIds = []
         state.history = []
-        state.moves = 0
+        state.hintsLeft = INITIAL_HINTS
+        state.shufflesLeft = INITIAL_SHUFFLES
+        state.shufflesUsed = 0
         state.seconds = 0
-        state.gameOver = false
-        winModalEl.hidden = true
-        timerEl.textContent = "00:00"
+        state.overlayMode = null
+        overlayEl.classList.add("is-hidden")
+        overlayEl.classList.remove("is-stuck")
+        timerValEl.textContent = "00:00"
+        const d = dict()
+        caseLogTagEl.textContent = d.logDefault
+        quoteNoteEl.textContent = d.quotes[Math.floor(Math.random() * d.quotes.length)]
+        setStatus("idle")
         renderBoard()
         startTimer()
     }
-
-    // --- Event Listeners ---
-    btnUndo.addEventListener("click", handleUndo)
-    btnHint.addEventListener("click", handleHint)
-    btnShuffle.addEventListener("click", handleShuffleRemaining)
-    btnNew.addEventListener("click", () => {
+    // --- Wire Up UI Events ---
+    diffButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            audio.init()
+            audio.sfxSelect()
+            startNewGame(btn.dataset.diff)
+        })
+    })
+    newGameBtn.addEventListener("click", () => {
         audio.init()
         audio.sfxSelect()
         startNewGame()
     })
-    btnModalNew.addEventListener("click", () => {
+    overlayBtnEl.addEventListener("click", () => {
         audio.init()
         audio.sfxSelect()
-        startNewGame()
+        if (state.overlayMode === "win") {
+            const nextIdx = (DIFFICULTIES.indexOf(state.diff) + 1) % DIFFICULTIES.length
+            startNewGame(DIFFICULTIES[nextIdx])
+        } else {
+            startNewGame()
+        }
     })
-
-    btnBgm.addEventListener("click", () => {
+    undoBtn.addEventListener("click", handleUndo)
+    hintBtn.addEventListener("click", handleHint)
+    shuffleBtn.addEventListener("click", handleShuffle)
+    deselectBtn.addEventListener("click", handleClearSelection)
+    bgmToggleBtn.addEventListener("click", () => {
         audio.toggleBgm()
-        updateAudioButtons()
+        applyLocalization()
     })
-
-    btnSfx.addEventListener("click", () => {
+    sfxToggleBtn.addEventListener("click", () => {
         audio.toggleSfx()
-        updateAudioButtons()
+        applyLocalization()
     })
-
-    btnLang.addEventListener("click", () => {
-        const next = getLang() === "ro" ? "en" : "ro"
-        setLang(next)
-        applyTranslations()
-        updateAudioButtons()
+    langToggleBtn.addEventListener("click", () => {
+        state.lang = state.lang === "ro" ? "en" : "ro"
+        localStorage.setItem("arcade_lang", state.lang)
+        applyLocalization()
         renderBoard()
+    })
+    window.addEventListener("keydown", (e) => {
+        if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+            e.preventDefault()
+            handleUndo()
+        } else if (e.key.toLowerCase() === "h") {
+            handleHint()
+        } else if (e.key.toLowerCase() === "s") {
+            handleShuffle()
+        } else if (e.key === "Escape") {
+            handleClearSelection()
+        }
     })
     window.addEventListener("pointerdown", () => {
         if (!audio.unlocked) audio.init()
     }, { once: true })
-    applyTranslations()
-    updateAudioButtons()
-    startNewGame()
+    // --- Initialize ---
+    applyLocalization()
+    startNewGame("easy")
 })()
