@@ -1033,6 +1033,7 @@
     if (bgmBtn) {
         bgmBtn.addEventListener("click", () => {
             setCipherBgm(!bgmPlaying)
+            localStorage.setItem("arcade_bgm", bgmPlaying ? "on" : "off")
         })
     }
 
@@ -1077,5 +1078,5 @@
 
     startNewGame({ rotateCase: false })
     applyStaticLanguage()
-    setCipherBgm(true)
+    setCipherBgm(localStorage.getItem("arcade_bgm") !== "off")
 })()

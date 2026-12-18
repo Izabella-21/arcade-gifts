@@ -205,7 +205,9 @@
         const moodLabel = document.getElementById("moodLabel");
 
         let audioCtx = null;
-        let bgmPlaying = false;
+        const BGM_KEY = "arcade_bgm";
+        let bgmEnabled = localStorage.getItem(BGM_KEY) !== "off";
+
         let moodIndex = 0; // 0 = TURBO CART, 1 = PALACE NIGHT
         let stepTimer = null;
         let step = 0;
@@ -358,7 +360,22 @@
 
         bgmBtn.addEventListener("click", () => {
           setBgmState(!bgmPlaying);
+          localStorage.setItem(BGM_KEY, bgmEnabled ? "on" : "off");
         });
+
+        if (bgmEnabled && bgmBtn) {
+          bgmBtn.classList.add("is-playing");
+          bgmBtn.setAttribute("aria-pressed", "true");
+          bgmBtn.innerHTML = `<span class="bgm-note">♪</span> MUSIC: ON`;
+
+          const startOnFirstTap = () => {
+            if (bgmEnabled) startBgm(); // <-- use your existing function name that starts the music
+            window.removeEventListener("pointerdown", startOnFirstTap);
+            window.removeEventListener("keydown", startOnFirstTap);
+          };
+          window.addEventListener("pointerdown", startOnFirstTap);
+          window.addEventListener("keydown", startOnFirstTap);
+        }
 
         moodBtn.addEventListener("click", () => {
           moodIndex = (moodIndex + 1) % TRACKS.length;

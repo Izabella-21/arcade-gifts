@@ -555,20 +555,32 @@ padding: 12px 12px 18px;
 .hero {
 margin-bottom: 14px;
 }
-.banner-row {
-flex-wrap: nowrap;
-gap: 5px;
-margin-bottom: 10px;
-}
-.coin-banner,
-.bgm-btn,
-.mood-btn {
-padding: 6px 8px;
-gap: 5px;
-font-size: 7.5px;
-letter-spacing: 0.03em;
-white-space: nowrap;
-}
+  .banner-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .coin-banner {
+    grid-column: 1 / -1;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .bgm-btn,
+  .mood-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 6px 6px;
+    gap: 4px;
+    font-size: 7.5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 h1 {
 font-size: clamp(18px, 5.4vw, 24px);
 line-height: 1.28;

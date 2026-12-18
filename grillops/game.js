@@ -1248,11 +1248,11 @@ function updateMuteButtons() {
   })
 }
 
-isMuted = localStorage.getItem("grillOpsMuted") === "true"
+isMuted = localStorage.getItem("arcade_bgm") === "off"
 
 function toggleMute() {
   isMuted = !isMuted
-  localStorage.setItem("grillOpsMuted", String(isMuted)) // ("farmaciaDianaMuted" in Apothecary)
+  localStorage.setItem("arcade_bgm", isMuted ? "off" : "on")
   const bgmVolume = isMuted ? 0 : 0.28
   mainBgmAudio.volume = bgmVolume
   xmasBgmAudio.volume = bgmVolume

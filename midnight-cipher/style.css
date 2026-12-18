@@ -853,28 +853,47 @@ body[data-mistakes="3"] .archive-note {
 
   .surveillance {
     width: 100%;
-    justify-content: space-between;
+    max-width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
     min-height: 38px;
-    padding: 6px 10px;
-    gap: 8px;
+    padding: 6px 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .surveillance-info {
+    min-width: 0;
   }
 
   .surveillance-title {
-    font-size: 9px;
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
   }
 
   .surveillance-status {
-    font-size: 9px;
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
   }
 
   .surveillance-wave {
-    height: 20px;
+    height: 18px;
+    gap: 2px;
     margin-left: auto;
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+
+  .surveillance-wave i {
+    width: 2px;
   }
 
   .surveillance-camera {
     display: inline-block;
-    font-size: 8.5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin-left: 4px;
+    font-size: 8px;
     padding: 2px 5px;
   }
 
