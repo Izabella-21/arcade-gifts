@@ -206,7 +206,7 @@
 
         let audioCtx = null;
         const BGM_KEY = "arcade_bgm";
-        let bgmEnabled = localStorage.getItem(BGM_KEY) !== "off";
+        let bgmPlaying = localStorage.getItem(BGM_KEY) !== "off";
 
         let moodIndex = 0; // 0 = TURBO CART, 1 = PALACE NIGHT
         let stepTimer = null;
@@ -360,16 +360,18 @@
 
         bgmBtn.addEventListener("click", () => {
           setBgmState(!bgmPlaying);
-          localStorage.setItem(BGM_KEY, bgmEnabled ? "on" : "off");
+          localStorage.setItem(BGM_KEY, bgmPlaying ? "on" : "off");
         });
 
-        if (bgmEnabled && bgmBtn) {
-          bgmBtn.classList.add("is-playing");
-          bgmBtn.setAttribute("aria-pressed", "true");
-          bgmBtn.innerHTML = `<span class="bgm-note">♪</span> MUSIC: ON`;
+        // Sync initial button UI & start synth on first tap/keypress if ON
+        setBgmState(bgmPlaying);
 
+        if (bgmPlaying) {
           const startOnFirstTap = () => {
-            if (bgmEnabled) startBgm(); // <-- use your existing function name that starts the music
+            if (bgmPlaying) {
+              ensureAudio();
+              restartLoopIfPlaying();
+            }
             window.removeEventListener("pointerdown", startOnFirstTap);
             window.removeEventListener("keydown", startOnFirstTap);
           };
