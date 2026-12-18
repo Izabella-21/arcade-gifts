@@ -287,7 +287,7 @@
 
     }
 
-    // --- Shared Arcade Web Audio Synth ---
+    // --- Shared Arcade Web Audio Synth + MP3 BGM ---
     class ArcadeAudio {
         constructor() {
             this.ctx = null
@@ -296,6 +296,18 @@
             this.bgmTimer = null
             this.step = 0
             this.unlocked = false
+
+            this.mp3Available = true
+            this.bgmAudio = new Audio("./assets/bgm-feast.mp3")
+            this.bgmAudio.loop = true
+            this.bgmAudio.preload = "auto"
+            this.bgmAudio.volume = 0.28
+            this.bgmAudio.addEventListener("error", () => {
+                this.mp3Available = false
+                if (this.bgmEnabled && this.unlocked && !document.hidden) {
+                    this.startSynthBgm()
+                }
+            })
         }
 
         init() {
@@ -307,7 +319,7 @@
                 this.ctx.resume().catch(() => { })
             }
             this.unlocked = true
-            if (this.bgmEnabled && !this.bgmTimer && !document.hidden) {
+            if (this.bgmEnabled && !document.hidden) {
                 this.startBgm()
             }
         }
@@ -326,6 +338,7 @@
             osc.start(now)
             osc.stop(now + duration)
         }
+
         sfxSelect() { this.playTone(540, 0.06, "square", 0.04) }
         sfxBlocked() { this.playTone(145, 0.11, "sawtooth", 0.045) }
         sfxMatch() {
@@ -342,7 +355,8 @@
                 this.playTone(f, 0.14, "square", 0.05, i * 0.09)
             })
         }
-        startBgm() {
+
+        startSynthBgm() {
             if (this.bgmTimer || !this.bgmEnabled || document.hidden) return
             const seq = [
                 261.63, 329.63, 392.00, 493.88,
@@ -367,12 +381,36 @@
                 osc.stop(now + 0.25)
             }, 280)
         }
-        stopBgm() {
+
+        stopSynthBgm() {
             if (this.bgmTimer) {
                 clearInterval(this.bgmTimer)
                 this.bgmTimer = null
             }
         }
+
+        startBgm() {
+            if (!this.bgmEnabled || document.hidden) return
+            if (this.mp3Available) {
+                this.bgmAudio.volume = 0.28
+                const p = this.bgmAudio.play()
+                if (p && typeof p.then === "function") {
+                    p.then(() => this.stopSynthBgm()).catch(() => {
+                        if (!this.mp3Available) this.startSynthBgm()
+                    })
+                } else if (!this.bgmAudio.paused) {
+                    this.stopSynthBgm()
+                }
+            } else {
+                this.startSynthBgm()
+            }
+        }
+
+        stopBgm() {
+            this.stopSynthBgm()
+            this.bgmAudio.pause()
+        }
+
         toggleBgm() {
             this.init()
             this.bgmEnabled = !this.bgmEnabled
@@ -381,6 +419,7 @@
             else this.stopBgm()
             return this.bgmEnabled
         }
+
         toggleSfx() {
             this.init()
             this.sfxEnabled = !this.sfxEnabled
