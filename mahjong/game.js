@@ -6,7 +6,25 @@
     const INITIAL_HINTS = 3
     const INITIAL_SHUFFLES = 3
     const SOLVER_BUDGET_MS = 80
-    const MATCH_CLEAR_MS = 200
+    const REDUCED_MOTION_QUERY = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const MATCH_CLEAR_MS = REDUCED_MOTION_QUERY.matches ? 0 : 200
+
+    function readStorage(key, fallback = null) {
+        try {
+            const val = localStorage.getItem(key)
+            return val !== null ? val : fallback
+        } catch {
+            return fallback
+        }
+    }
+
+    function writeStorage(key, value) {
+        try {
+            localStorage.setItem(key, value)
+        } catch {
+            // Storage may be blocked in restricted contexts
+        }
+    }
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
@@ -191,6 +209,12 @@
         }
     ]
 
+    TILE_DEFS.forEach((def) => {
+        def.refinedSvg = def.svg
+            .replace(/#2a1810/g, "#6b442a")
+            .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.35"')
+    })
+
     // --- Board Layouts for Lunch (48), Dinner (72), Banquet (144) ---
     // Half-grid coordinates: 1 tile = 2 units wide x 2 units tall.
     function buildLayout(diff) {
@@ -217,14 +241,12 @@
         }
 
         if (diff === "medium") {
-            // DINNER: 72 tiles (36 pairs)
+            // DINNER: 72 tiles (36 pairs) — Solid 5x9 base + 3 stepped pyramid tiers
             for (let r = 0; r < 5; r++) {
                 for (let c = 0; c < 9; c++) {
                     coords.push({ x: c * 2, y: r * 2, z: 0 })
                 }
             }
-            // Trim center-bottom edge tile to keep 44 on layer 0 -> 44 + 20 + 6 + 2 = 72
-            coords.splice(40, 1)
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 5; c++) {
                     coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
@@ -235,10 +257,10 @@
                     coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
                 }
             }
-            coords.push({ x: 8, y: 3, z: 3 })
-            coords.push({ x: 8, y: 5, z: 3 })
-            return coords // 44 + 20 + 6 + 2 = 72 tiles
+            coords.push({ x: 8, y: 4, z: 3 })
+            return coords // 45 + 20 + 6 + 1 = 72 tiles
         }
+
 
         // BANQUET (hard): 144 tiles — Classic Stepped Turtle Pyramid
         // Layer 0 (87 tiles)
@@ -291,8 +313,9 @@
     class ArcadeAudio {
         constructor() {
             this.ctx = null
-            this.bgmEnabled = localStorage.getItem("arcade_bgm") !== "off"
-            this.sfxEnabled = localStorage.getItem("arcade_sfx") !== "off"
+            this.bgmEnabled = readStorage("arcade_bgm") !== "off"
+            this.sfxEnabled = readStorage("arcade_sfx") !== "off"
+
             this.bgmTimer = null
             this.step = 0
             this.unlocked = false
@@ -301,7 +324,7 @@
             this.bgmAudio = new Audio("./assets/bgm-feast.mp3")
             this.bgmAudio.loop = true
             this.bgmAudio.preload = "auto"
-            this.bgmAudio.volume = 0.28
+            this.bgmAudio.volume = 0.08
             this.bgmAudio.addEventListener("error", () => {
                 this.mp3Available = false
                 if (this.bgmEnabled && this.unlocked && !document.hidden) {
@@ -324,35 +347,56 @@
             }
         }
 
-        playTone(freq, duration = 0.08, type = "square", gainVal = 0.045, delay = 0) {
+        playTone(freq, duration = 0.08, type = "sine", gainVal = 0.035, delay = 0, slideTo = null) {
             if (!this.sfxEnabled || !this.ctx) return
             const now = this.ctx.currentTime + delay
             const osc = this.ctx.createOscillator()
             const gain = this.ctx.createGain()
             osc.type = type
             osc.frequency.setValueAtTime(freq, now)
-            gain.gain.setValueAtTime(gainVal, now)
+            if (slideTo) {
+                osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration)
+            }
+            gain.gain.setValueAtTime(0.0001, now)
+            gain.gain.linearRampToValueAtTime(gainVal, now + 0.012)
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
             osc.connect(gain)
             gain.connect(this.ctx.destination)
             osc.start(now)
-            osc.stop(now + duration)
+            osc.stop(now + duration + 0.01)
         }
 
-        sfxSelect() { this.playTone(540, 0.06, "square", 0.04) }
-        sfxBlocked() { this.playTone(145, 0.11, "sawtooth", 0.045) }
+        // Cute Stardew / Animal Crossing style marimba pop (C6 -> G6)
+        sfxSelect() {
+            this.playTone(1046.50, 0.045, "sine", 0.036, 0)      // C6
+            this.playTone(1567.98, 0.065, "triangle", 0.028, 0.032) // G6
+        }
+
+        // Gentle double wood-tap ("tok-tok") for blocked tiles
+        sfxBlocked() {
+            this.playTone(320, 0.028, "triangle", 0.032, 0)
+            this.playTone(260, 0.032, "triangle", 0.028, 0.055)
+        }
+
+        // Warm jazz-chord bell chime (D5 -> F#5 -> A5 major triad shimmer)
         sfxMatch() {
-            this.playTone(587.33, 0.07, "square", 0.05, 0)
-            this.playTone(880.00, 0.12, "square", 0.05, 0.06)
+            this.playTone(587.33, 0.14, "sine", 0.04, 0)
+            this.playTone(739.99, 0.16, "sine", 0.035, 0.045)
+            this.playTone(880.00, 0.22, "triangle", 0.03, 0.09)
         }
+
+        // Gentle descending harp-like slide for undo / shuffle
         sfxUndo() {
-            this.playTone(440, 0.06, "triangle", 0.05, 0)
-            this.playTone(330, 0.08, "triangle", 0.05, 0.05)
+            this.playTone(523.25, 0.09, "sine", 0.032, 0)
+            this.playTone(392.00, 0.12, "sine", 0.032, 0.055)
         }
+
+        // Cozy bistro jazz major-9th arpeggio for clearing the table
         sfxWin() {
-            const notes = [523.25, 659.25, 783.99, 1046.5]
+            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66] // C5 E5 G5 B5 D6
             notes.forEach((f, i) => {
-                this.playTone(f, 0.14, "square", 0.05, i * 0.09)
+                this.playTone(f, 0.26, "sine", 0.038, i * 0.085)
+                this.playTone(f * 2, 0.14, "triangle", 0.01, i * 0.085)
             })
         }
 
@@ -392,7 +436,7 @@
         startBgm() {
             if (!this.bgmEnabled || document.hidden) return
             if (this.mp3Available) {
-                this.bgmAudio.volume = 0.28
+                this.bgmAudio.volume = 0.08
                 const p = this.bgmAudio.play()
                 if (p && typeof p.then === "function") {
                     p.then(() => this.stopSynthBgm()).catch(() => {
@@ -414,7 +458,7 @@
         toggleBgm() {
             this.init()
             this.bgmEnabled = !this.bgmEnabled
-            localStorage.setItem("arcade_bgm", this.bgmEnabled ? "on" : "off")
+            writeStorage("arcade_bgm", this.bgmEnabled ? "on" : "off")
             if (this.bgmEnabled) this.startBgm()
             else this.stopBgm()
             return this.bgmEnabled
@@ -423,7 +467,7 @@
         toggleSfx() {
             this.init()
             this.sfxEnabled = !this.sfxEnabled
-            localStorage.setItem("arcade_sfx", this.sfxEnabled ? "on" : "off")
+            writeStorage("arcade_sfx", this.sfxEnabled ? "on" : "off")
             if (this.sfxEnabled) this.sfxSelect()
             return this.sfxEnabled
         }
@@ -482,6 +526,15 @@
             return shuffleArray(pairs)
         }
 
+        if (pairCount === 36) {
+            const pairs = standard.map((def) => [def, def])
+            const cShuf = shuffleArray([...cutlery])
+            const dShuf = shuffleArray([...dishes])
+            pairs.push([cShuf[0], cShuf[1]])
+            pairs.push([dShuf[0], dShuf[1]])
+            return shuffleArray(pairs)
+        }
+
         const pool = []
         const shuffledDefs = shuffleArray([...standard])
         for (let i = 0; i < pairCount; i++) {
@@ -491,13 +544,89 @@
         return shuffleArray(pool)
     }
 
+    const verifiedSeeds = { easy: [], medium: [], hard: [] }
+
+    function isDeadEndState(simTiles) {
+        let remaining = 0
+        for (let i = 0; i < simTiles.length; i++) {
+            if (!simTiles[i].removed) remaining++
+        }
+        if (remaining === 0) return false
+        const free = simTiles.filter((t) => isTileFree(t, simTiles))
+        return free.length < 2
+    }
+
+    function solveRemovalOrder(layout, deadline) {
+        const simTiles = layout.map((pos, idx) => ({
+            id: idx,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+            removed: false
+        }))
+        const order = []
+
+        function backtrack() {
+            if (order.length * 2 === simTiles.length) return true
+            if (performance.now() > deadline) return false
+
+            const freeTiles = simTiles.filter((t) => isTileFree(t, simTiles))
+            if (freeTiles.length < 2) return false
+
+            shuffleArray(freeTiles)
+            freeTiles.sort((a, b) => (b.z - a.z) + (Math.random() * 2.0 - 1.0))
+
+            // Try up to 4 candidate pairs at this depth before backtracking
+            let tried = 0
+            for (let i = 0; i < freeTiles.length - 1 && tried < 4; i++) {
+                const a = freeTiles[i]
+                let partnerIdx = i + 1
+                for (let k = i + 1; k < freeTiles.length; k++) {
+                    const cand = freeTiles[k]
+                    const isAdjacent = cand.z === a.z && Math.abs(cand.x - a.x) <= 2 && Math.abs(cand.y - a.y) <= 2
+                    if (!isAdjacent) {
+                        partnerIdx = k
+                        break
+                    }
+                }
+                const b = freeTiles[partnerIdx]
+                tried++
+
+                a.removed = true
+                b.removed = true
+                order.push([a.id, b.id])
+
+                if (!isDeadEndState(simTiles) && backtrack()) {
+                    return true
+                }
+
+                order.pop()
+                a.removed = false
+                b.removed = false
+            }
+            return false
+        }
+
+        return backtrack() ? order : null
+    }
+
     function generateSolvableTiles(diff) {
         const layout = buildLayout(diff)
         const pairPool = buildPairPool(layout.length / 2)
         const deadline = performance.now() + SOLVER_BUDGET_MS
 
-        for (let attempt = 0; attempt < 200 && performance.now() < deadline; attempt++) {
-            const simTiles = layout.map((pos, idx) => ({
+        let removalOrder = solveRemovalOrder(layout, deadline)
+        if (removalOrder) {
+            if (verifiedSeeds[diff].length < 5) {
+                verifiedSeeds[diff].push(removalOrder)
+            }
+        } else if (verifiedSeeds[diff].length > 0) {
+            const pool = verifiedSeeds[diff]
+            removalOrder = pool[Math.floor(Math.random() * pool.length)]
+        }
+
+        if (removalOrder) {
+            const finalTiles = layout.map((pos, idx) => ({
                 id: idx,
                 x: pos.x,
                 y: pos.y,
@@ -505,53 +634,15 @@
                 removed: false,
                 def: null
             }))
-            const removalOrder = []
-            let failed = false
-            while (removalOrder.length < simTiles.length) {
-                const freeTiles = simTiles.filter((t) => isTileFree(t, simTiles))
-                if (freeTiles.length < 2) {
-                    failed = true
-                    break
-                }
-                // Shuffle, then lightly bias toward higher z-layers so top tiles clear before bottom traps
-                shuffleArray(freeTiles)
-                freeTiles.sort((a, b) => (b.z - a.z) + (Math.random() * 2.4 - 1.2))
-
-                // Pick two tiles that aren't immediately adjacent to avoid obvious side-by-side pairs
-                const a = freeTiles[0]
-                let b = freeTiles[1]
-                for (let k = 1; k < freeTiles.length; k++) {
-                    const cand = freeTiles[k]
-                    const isAdjacent = cand.z === a.z && Math.abs(cand.x - a.x) <= 2 && Math.abs(cand.y - a.y) <= 2
-                    if (!isAdjacent) {
-                        b = cand
-                        break
-                    }
-                }
-
-                a.removed = true
-                b.removed = true
-                removalOrder.push([a.id, b.id])
-            }
-            if (!failed) {
-                const finalTiles = layout.map((pos, idx) => ({
-                    id: idx,
-                    x: pos.x,
-                    y: pos.y,
-                    z: pos.z,
-                    removed: false,
-                    def: null
-                }))
-                removalOrder.forEach(([idA, idB], pairIdx) => {
-                    const pair = pairPool[Math.min(pairIdx, pairPool.length - 1)]
-                    finalTiles[idA].def = pair[0]
-                    finalTiles[idB].def = pair[1]
-                })
-                return finalTiles
-            }
+            removalOrder.forEach(([idA, idB], pairIdx) => {
+                const pair = pairPool[Math.min(pairIdx, pairPool.length - 1)]
+                finalTiles[idA].def = pair[0]
+                finalTiles[idB].def = pair[1]
+            })
+            return finalTiles
         }
 
-        // Scrambled fallback if budget ever expires
+        // Scrambled fallback if budget expires before any seed is cached
         const fallbackTiles = layout.map((pos, idx) => ({
             id: idx,
             x: pos.x,
@@ -574,11 +665,13 @@
     // --- Game State & DOM References ---
     const audio = new ArcadeAudio()
     const state = {
-        lang: localStorage.getItem("arcade_lang") === "ro" ? "ro" : "en",
+        lang: readStorage("arcade_lang") === "ro" ? "ro" : "en",
         diff: "easy",
         tiles: [],
         selectedId: null,
         hintIds: [],
+        blockerIds: [],
+        hintCycleCount: 0,
         clearingIds: [],
         clearTimerId: null,
         history: [],
@@ -590,6 +683,7 @@
         overlayMode: null
     }
     const tileEls = new Map()
+    const tileById = new Map()
     const boardEl = document.getElementById("mahjongBoard")
     const pairsValEl = document.getElementById("pairsVal")
     const openMatchesValEl = document.getElementById("openMatchesVal")
@@ -618,6 +712,13 @@
     const deselectBtn = document.getElementById("deselectBtn")
     const diffButtons = Array.from(document.querySelectorAll(".diff-btn"))
 
+    if (!boardEl || !I18N) return
+
+    function setText(id, text) {
+        const el = document.getElementById(id)
+        if (el) el.textContent = text
+    }
+
     function dict() {
         return I18N[state.lang] || I18N.en
     }
@@ -640,42 +741,69 @@
         shuffleLabelEl.textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
         shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
     }
+
+    function updateTileLabelsInPlace() {
+        const d = dict()
+        for (const tile of state.tiles) {
+            const el = tileEls.get(tile.id)
+            if (!el) continue
+            const fullTitle = d.tiles[tile.def.id] || tile.def.id.toUpperCase()
+            const shortLabel = (d.shortTiles && d.shortTiles[tile.def.id]) || fullTitle
+            el.setAttribute("aria-label", fullTitle)
+            el.title = fullTitle
+            el.classList.toggle("is-bonus", Boolean(tile.def.bonus))
+            const svgEl = el.querySelector("svg")
+            if (svgEl) svgEl.innerHTML = tile.def.refinedSvg
+
+            const tagEl = el.querySelector(".mj-tile-tag")
+            if (tagEl) tagEl.textContent = shortLabel
+        }
+    }
+
     function applyLocalization() {
         const d = dict()
         document.documentElement.lang = d.htmlLang
         document.title = d.pageTitle
         const metaDesc = document.querySelector('meta[name="description"]')
         if (metaDesc) metaDesc.setAttribute("content", d.metaDesc)
-        langToggleBtn.textContent = d.langBtn
-        langToggleBtn.title = d.langTitle
-        langToggleBtn.setAttribute("aria-pressed", String(state.lang === "ro"))
-        document.getElementById("backLink").textContent = d.backLink
-        bgmToggleBtn.textContent = audio.bgmEnabled ? d.bgmOn : d.bgmOff
-        bgmToggleBtn.classList.toggle("is-playing", audio.bgmEnabled)
-        bgmToggleBtn.setAttribute("aria-pressed", String(audio.bgmEnabled))
-        sfxToggleBtn.textContent = audio.sfxEnabled ? d.sfxOn : d.sfxOff
-        sfxToggleBtn.classList.toggle("is-on", audio.sfxEnabled)
-        sfxToggleBtn.setAttribute("aria-pressed", String(audio.sfxEnabled))
-        document.getElementById("caseEyebrow").textContent = d.eyebrow
-        document.getElementById("gameTitle").textContent = d.gameTitle
-        document.getElementById("gameSubtitle").textContent = d.gameSubtitle
+        if (langToggleBtn) {
+            langToggleBtn.textContent = d.langBtn
+            langToggleBtn.title = d.langTitle
+            langToggleBtn.setAttribute("aria-pressed", String(state.lang === "ro"))
+        }
+        setText("backLink", d.backLink)
+        if (bgmToggleBtn) {
+            bgmToggleBtn.textContent = audio.bgmEnabled ? d.bgmOn : d.bgmOff
+            bgmToggleBtn.classList.toggle("is-playing", audio.bgmEnabled)
+            bgmToggleBtn.setAttribute("aria-pressed", String(audio.bgmEnabled))
+        }
+        if (sfxToggleBtn) {
+            sfxToggleBtn.textContent = audio.sfxEnabled ? d.sfxOn : d.sfxOff
+            sfxToggleBtn.classList.toggle("is-on", audio.sfxEnabled)
+            sfxToggleBtn.setAttribute("aria-pressed", String(audio.sfxEnabled))
+        }
+        setText("caseEyebrow", d.eyebrow)
+        setText("gameTitle", d.gameTitle)
+        setText("gameSubtitle", d.gameSubtitle)
         diffButtons.forEach((btn) => {
             const level = btn.dataset.diff
             if (d.diffLabels[level]) btn.textContent = d.diffLabels[level]
         })
-        document.getElementById("pairsLabel").textContent = d.pairsLabel
-        document.getElementById("movesLabel").textContent = d.movesLabel
-        document.getElementById("timerLabel").textContent = d.timerLabel
-        newGameBtn.textContent = d.newGameBtn
-        document.getElementById("frameClearance").textContent = d.stackActive
-        document.getElementById("panelHeader").textContent = d.panelHeader
-        document.getElementById("selectedTag").textContent = d.selectedTag
-        document.getElementById("undoLabel").textContent = d.undoLabel
-        document.getElementById("clearLabel").textContent = d.clearLabel
-        document.getElementById("rulesTitle").textContent = d.rulesTitle
-        document.getElementById("rulesList").innerHTML = d.rulesHtml
-        document.getElementById("keyHint").innerHTML = d.keyHintHtml
-        document.getElementById("dossierStamp").textContent = d.stampDefault
+        setText("pairsLabel", d.pairsLabel)
+        setText("movesLabel", d.movesLabel)
+        setText("timerLabel", d.timerLabel)
+        if (newGameBtn) newGameBtn.textContent = d.newGameBtn
+        setText("frameClearance", d.stackActive)
+        setText("panelHeader", d.panelHeader)
+        setText("selectedTag", d.selectedTag)
+        setText("undoLabel", d.undoLabel)
+        setText("clearLabel", d.clearLabel)
+        setText("rulesTitle", d.rulesTitle)
+        const rulesListEl = document.getElementById("rulesList")
+        if (rulesListEl) rulesListEl.innerHTML = d.rulesHtml
+        const keyHintEl = document.getElementById("keyHint")
+        if (keyHintEl) keyHintEl.innerHTML = d.keyHintHtml
+        setText("dossierStamp", d.stampDefault)
         updateToolLabels()
         updateSelectionUI()
         if (state.overlayMode === "win") {
@@ -684,6 +812,7 @@
             renderStuckOverlay()
         }
     }
+
     function updateSelectionUI() {
         const d = dict()
         const selTile = state.tiles.find((t) => t.id === state.selectedId && !t.removed)
@@ -693,11 +822,14 @@
             selectedSubEl.textContent = d.selectPrompt
         } else {
             const tileTitle = d.tiles[selTile.def.id] || selTile.def.id.toUpperCase()
+            const origin = (d.origins && d.origins[selTile.def.id]) || ""
+            const actionHint = selTile.def.bonus ? d.bonusReadySub : d.tileReadySub
             frameCoordEl.textContent = d.selectedPrefix + " " + tileTitle
             selectedNameEl.textContent = tileTitle
-            selectedSubEl.textContent = selTile.def.bonus ? d.bonusReadySub : d.tileReadySub
+            selectedSubEl.textContent = origin ? `${origin} · ${actionHint}` : actionHint
         }
     }
+
     function findAvailableMatches() {
         const free = state.tiles.filter((tile) => isTileFree(tile, state.tiles))
         const matches = []
@@ -727,7 +859,7 @@
         }
         const locked = Boolean(state.overlayMode) || state.clearingIds.length > 0
         undoBtn.disabled = state.history.length === 0 || locked
-        hintBtn.disabled = state.hintsLeft <= 0 || openMatches.length === 0 || locked
+        if (hintBtn) hintBtn.disabled = state.hintsLeft <= 0 || active.length < 2 || locked
         shuffleBtn.disabled = state.shufflesLeft <= 0 || active.length < 2 || locked
         deselectBtn.disabled = state.selectedId === null || locked
         updateToolLabels()
@@ -775,13 +907,10 @@
             el.title = fullTitle
 
             // Delicate painted-porcelain linework instead of heavy black cartoon outlines
-            const refinedSvg = tile.def.svg
-                .replace(/#2a1810/g, "#6b442a")
-                .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.35"')
-
             el.innerHTML =
-                `<svg viewBox="0 0 48 48" aria-hidden="true">${refinedSvg}</svg>` +
+                `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.refinedSvg}</svg>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
+
             el.addEventListener("click", () => handleTileClick(tile, el))
 
             el.classList.add("is-dealing")
@@ -828,6 +957,7 @@
             el.classList.toggle("is-blocked", !free)
             el.classList.toggle("is-selected", state.selectedId === tile.id)
             el.classList.toggle("is-hint", state.hintIds.includes(tile.id))
+            el.classList.toggle("is-blocker", state.blockerIds.includes(tile.id))
             el.classList.toggle("is-clearing", state.clearingIds.includes(tile.id))
         }
 
@@ -853,6 +983,8 @@
             return
         }
         state.hintIds = []
+        state.blockerIds = []
+        state.hintCycleCount = 0
         if (state.selectedId === tile.id) {
             state.selectedId = null
             audio.sfxSelect()
@@ -865,7 +997,7 @@
             renderBoard(false)
             return
         }
-        const first = state.tiles.find((t) => t.id === state.selectedId)
+        const first = tileById.get(state.selectedId)
         if (canTilesMatch(first, tile)) {
             const idA = first.id
             const idB = tile.id
@@ -878,8 +1010,8 @@
             state.clearTimerId = window.setTimeout(() => {
                 state.clearTimerId = null
                 if (state.tiles !== tilesRef) return
-                const a = state.tiles.find((t) => t.id === idA)
-                const b = state.tiles.find((t) => t.id === idB)
+                const a = tileById.get(idA)
+                const b = tileById.get(idB)
                 if (a) a.removed = true
                 if (b) b.removed = true
                 state.history.push([idA, idB])
@@ -896,33 +1028,76 @@
         audio.init()
         if (state.history.length === 0 || state.overlayMode || state.clearingIds.length > 0) return
         const [idA, idB] = state.history.pop()
-        const a = state.tiles.find((t) => t.id === idA)
-        const b = state.tiles.find((t) => t.id === idB)
+        const a = tileById.get(idA)
+        const b = tileById.get(idB)
         if (a) a.removed = false
         if (b) b.removed = false
         state.selectedId = null
         state.hintIds = []
+        state.blockerIds = []
+        state.hintCycleCount = 0
         audio.sfxUndo()
-        renderBoard(true)
+        renderBoard(false)
+    }
+
+    function getDirectBlockers(tile, activeTiles) {
+        const blockers = []
+        for (const other of activeTiles) {
+            if (other.id === tile.id || other.removed) continue
+            if (other.z === tile.z + 1 && Math.abs(other.x - tile.x) < 2 && Math.abs(other.y - tile.y) < 2) {
+                blockers.push(other.id)
+            } else if (other.z === tile.z && Math.abs(other.y - tile.y) < 2 && (other.x === tile.x - 2 || other.x === tile.x + 2)) {
+                blockers.push(other.id)
+            }
+        }
+        return blockers
+    }
+
+    function findBuriedPairBlockers() {
+        const active = state.tiles.filter((t) => !t.removed)
+        for (let i = 0; i < active.length; i++) {
+            for (let j = i + 1; j < active.length; j++) {
+                if (!canTilesMatch(active[i], active[j])) continue
+                const bA = isTileFree(active[i], active) ? [] : getDirectBlockers(active[i], active)
+                const bB = isTileFree(active[j], active) ? [] : getDirectBlockers(active[j], active)
+                const combined = Array.from(new Set([...bA, ...bB]))
+                if (combined.length > 0 && combined.length <= 3) {
+                    return combined
+                }
+            }
+        }
+        return []
     }
 
     function handleHint() {
         audio.init()
         if (state.hintsLeft <= 0 || state.overlayMode || state.clearingIds.length > 0) return
         const matches = findAvailableMatches()
-        if (matches.length === 0) {
-            audio.sfxBlocked()
-            return
+
+        // If no open matches exist OR player cycled through all open matches, highlight blockers
+        if (matches.length === 0 || state.hintCycleCount >= matches.length) {
+            const blockers = findBuriedPairBlockers()
+            if (blockers.length > 0) {
+                state.hintsLeft = Math.max(0, state.hintsLeft - 1)
+                state.selectedId = null
+                state.hintIds = []
+                state.blockerIds = blockers
+                state.hintCycleCount = 0
+                audio.sfxSelect()
+                renderBoard(false)
+                return
+            }
+            if (matches.length === 0) {
+                audio.sfxBlocked()
+                return
+            }
         }
-        let chosen = matches[0]
-        if (state.hintIds.length === 2 && matches.length > 1) {
-            const alt = matches.find(
-                ([a, b]) => !state.hintIds.includes(a.id) || !state.hintIds.includes(b.id)
-            )
-            if (alt) chosen = alt
-        }
+
+        const chosen = matches[state.hintCycleCount % matches.length]
+        state.hintCycleCount += 1
         state.hintsLeft = Math.max(0, state.hintsLeft - 1)
         state.selectedId = null
+        state.blockerIds = []
         state.hintIds = [chosen[0].id, chosen[1].id]
         audio.sfxSelect()
         renderBoard(false)
@@ -942,12 +1117,19 @@
             buckets[key].push(tile.def)
         })
         const pairDefs = []
+        const leftovers = []
         Object.values(buckets).forEach((defs) => {
             shuffleArray(defs)
             for (let i = 0; i + 1 < defs.length; i += 2) {
                 pairDefs.push([defs[i], defs[i + 1]])
             }
+            if (defs.length % 2 === 1) {
+                leftovers.push(defs[defs.length - 1])
+            }
         })
+        for (let i = 0; i + 1 < leftovers.length; i += 2) {
+            pairDefs.push([leftovers[i], leftovers[i + 1]])
+        }
         shuffleArray(pairDefs)
 
         let solvedOrder = null
@@ -963,6 +1145,7 @@
                     break
                 }
                 shuffleArray(free)
+                free.sort((a, b) => (b.z - a.z) + (Math.random() * 2.4 - 1.2))
                 free[0].removed = true
                 free[1].removed = true
                 order.push([free[0].id, free[1].id])
@@ -977,13 +1160,15 @@
             solvedOrder.forEach(([idA, idB], idx) => {
                 const pair = pairDefs[Math.min(idx, pairDefs.length - 1)]
                 if (!pair) return
-                state.tiles.find((t) => t.id === idA).def = pair[0]
-                state.tiles.find((t) => t.id === idB).def = pair[1]
+                const tileA = tileById.get(idA)
+                const tileB = tileById.get(idB)
+                if (tileA) tileA.def = pair[0]
+                if (tileB) tileB.def = pair[1]
             })
         } else {
-            // Fallback: ensure at least two currently free tiles get a matching pair
-            const freeNow = shuffleArray(active.filter((t) => isTileFree(t, active)))
-            const rest = shuffleArray(active.filter((t) => !freeNow.includes(t)))
+            const freeSet = new Set(active.filter((t) => isTileFree(t, active)).map((t) => t.id))
+            const freeNow = shuffleArray(active.filter((t) => freeSet.has(t.id)))
+            const rest = shuffleArray(active.filter((t) => !freeSet.has(t.id)))
             const orderedTiles = [...freeNow, ...rest]
             for (let i = 0; i + 1 < orderedTiles.length; i += 2) {
                 const pair = pairDefs[Math.min(Math.floor(i / 2), pairDefs.length - 1)]
@@ -995,20 +1180,27 @@
 
         state.shufflesLeft = Math.max(0, state.shufflesLeft - 1)
         state.shufflesUsed++
+        state.history = []
         state.selectedId = null
         state.hintIds = []
+        state.blockerIds = []
+        state.hintCycleCount = 0
         audio.sfxUndo()
-        renderBoard(true)
+        updateTileLabelsInPlace()
+        renderBoard(false)
     }
 
     function handleClearSelection() {
         audio.init()
-        if (state.selectedId === null && state.hintIds.length === 0) return
+        if (state.selectedId === null && state.hintIds.length === 0 && state.blockerIds.length === 0) return
         state.selectedId = null
         state.hintIds = []
+        state.blockerIds = []
+        state.hintCycleCount = 0
         audio.sfxSelect()
         renderBoard(false)
     }
+
     function getRankTitle() {
         const d = dict()
         const par = state.diff === "easy" ? 120 : state.diff === "medium" ? 210 : 420
@@ -1030,6 +1222,7 @@
         })
         overlayBtnEl.textContent = d.nextRackBtn
         caseLogTagEl.textContent = d.logWin
+        if (overlayBtnEl) overlayBtnEl.focus()
     }
     function renderStuckOverlay() {
         const d = dict()
@@ -1040,7 +1233,9 @@
         overlayTextEl.textContent = d.stuckText
         overlayBtnEl.textContent = d.retryBtn
         caseLogTagEl.textContent = d.logDeadlock
+        if (overlayBtnEl) overlayBtnEl.focus()
     }
+
     function handleWin() {
         if (state.overlayMode === "win") return
         state.overlayMode = "win"
@@ -1065,8 +1260,12 @@
             btn.classList.toggle("is-active", btn.dataset.diff === state.diff)
         })
         state.tiles = generateSolvableTiles(state.diff)
+        tileById.clear()
+        for (const t of state.tiles) tileById.set(t.id, t)
         state.selectedId = null
         state.hintIds = []
+        state.blockerIds = []
+        state.hintCycleCount = 0
         state.history = []
         state.hintsLeft = INITIAL_HINTS
         state.shufflesLeft = INITIAL_SHUFFLES
@@ -1079,7 +1278,12 @@
         const d = dict()
         caseLogTagEl.textContent = d.logDefault
         quoteNoteEl.textContent = d.quotes[Math.floor(Math.random() * d.quotes.length)]
+        const wasOnOverlay = document.activeElement === overlayBtnEl
         renderBoard(true)
+        if (wasOnOverlay) {
+            const firstFreeEl = boardEl.querySelector(".mj-tile.is-free")
+            if (firstFreeEl) firstFreeEl.focus()
+        }
         startTimer()
     }
 
@@ -1120,9 +1324,9 @@
     })
     langToggleBtn.addEventListener("click", () => {
         state.lang = state.lang === "ro" ? "en" : "ro"
-        localStorage.setItem("arcade_lang", state.lang)
+        writeStorage("arcade_lang", state.lang)
         applyLocalization()
-        renderBoard(true)
+        updateTileLabelsInPlace()
     })
     window.addEventListener("keydown", (e) => {
         if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return

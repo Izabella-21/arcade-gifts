@@ -544,6 +544,15 @@ h1 {
 }
 
 /* Hint Highlighted Pair */
+/* Blocking Tile Highlight (when Hint reveals what's trapping a buried pair) */
+.mj-tile.is-blocker {
+  border-color: #fda4af;
+  box-shadow:
+    3px 4px 0 #9f1239,
+    0 0 0 2.5px #fb7185,
+    0 0 18px rgba(244, 63, 94, 0.85);
+}
+
 .mj-tile.is-hint {
   border-color: #fff2cc;
   background: linear-gradient(145deg, #fff6d9 0%, #f5cc74 70%, #dca142 100%);
@@ -1022,10 +1031,20 @@ h1 {
     line-height: 1.35;
   }
 }
-/* Landscape Mobile Optimization (Fits Entire Board Above the Fold) */
+
+/* Landscape Mobile Optimization (Flex-Sized Above the Fold) */
 @media (max-height: 500px) and (orientation: landscape) {
   body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
     padding: 4px 8px 6px;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
   }
   .title-block,
   .dossier-footer,
@@ -1037,6 +1056,7 @@ h1 {
     display: none;
   }
   .topbar {
+    flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -1059,6 +1079,7 @@ h1 {
     font-size: 9px;
   }
   .hud-bar {
+    flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -1092,16 +1113,21 @@ h1 {
     font-size: 10.5px;
   }
   .play-area {
+    flex: 1 1 auto;
+    min-height: 0;
     max-width: 100%;
     gap: 4px;
   }
   .board-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 4px;
   }
   .mahjong-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
     aspect-ratio: auto;
-    height: calc(100dvh - 114px);
-    min-height: 195px;
+    height: 100%;
   }
   .mj-tile svg {
     width: 52%;
@@ -1111,6 +1137,7 @@ h1 {
     font-size: 7px;
   }
   .controls-panel {
+    flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -1139,6 +1166,7 @@ h1 {
     font-size: 8.5px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
