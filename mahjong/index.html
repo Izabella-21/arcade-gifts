@@ -8,6 +8,18 @@
       name="description"
       content="Cozy Romanian & European feast Mahjong Solitaire. Pair unblocked dishes, pastries, and cutlery to clear the banquet table."
     />
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/win-feast.webp"
+      type="image/webp"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/lose-feast.webp"
+      type="image/webp"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -59,23 +71,6 @@
             </button>
           </div>
         </div>
-
-        <div class="surveillance" id="surveillanceWidget">
-          <span class="surveillance-dot"></span>
-          <div class="surveillance-info">
-            <span class="surveillance-title" id="rackTitle"
-              >FEAST TABLE // 04</span
-            >
-            <span class="surveillance-status" id="surveillanceStatus">
-              TABLE SET · READY
-            </span>
-          </div>
-          <div class="surveillance-wave" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i> <i></i><i></i><i></i
-            ><i></i><i></i><i></i>
-          </div>
-          <span class="surveillance-camera">IRQ-07</span>
-        </div>
       </header>
 
       <section class="title-block">
@@ -121,7 +116,7 @@
             <strong id="openMatchesVal">0</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label" id="timerLabel">UPTIME</span>
+            <span class="stat-label" id="timerLabel">SERVE TIME</span>
             <strong id="timerVal">00:00</strong>
           </div>
           <button type="button" class="new-btn" id="newGameBtn">
@@ -133,7 +128,7 @@
       <section class="play-area">
         <div class="board-wrap" id="boardWrap">
           <div class="board-frame-header">
-            <span class="frame-code" id="frameCaseCode">SYS-96</span>
+            <span class="frame-code" id="frameCaseCode">FEAST-04</span>
             <span class="frame-line"></span>
             <span class="frame-clearance" id="frameClearance"
               >3D PLATTER ACTIVE</span
@@ -145,28 +140,28 @@
               class="mahjong-board"
               id="mahjongBoard"
               role="grid"
-              aria-label="Mahjong Solitaire hardware board"
+              aria-label="Feast Mahjong Solitaire table"
             ></div>
           </div>
 
           <div class="board-frame-footer">
-            <span class="frame-coord" id="frameCoord">SELECTED: NONE</span>
+            <span id="frameCoord">SELECTED: NONE</span>
             <span class="frame-tick"></span>
-            <span class="frame-coord" id="shufflesLeftReadout"
-              >SHUFFLES: 3</span
-            >
+            <span id="shufflesLeftReadout">SHUFFLES: 3</span>
           </div>
 
-          <div class="overlay-card is-hidden" id="statusOverlay">
+          <div
+            class="overlay-card is-hidden"
+            id="statusOverlay"
+            aria-live="polite"
+          >
             <span class="overlay-badge" id="overlayBadge"
-              >SYSTEM DEFRAGMENTED</span
+              >BANQUET COMPLETE</span
             >
-            <h2 id="overlayTitle">RACK CLEARED!</h2>
-            <p id="overlayText">
-              Cleared Workstation in 00:00 with 0 shuffles.
-            </p>
-            <button type="button" class="primary-btn" id="overlayActionBtn">
-              ▶ NEXT RACK
+            <h2 id="overlayTitle">TABLE CLEARED!</h2>
+            <p id="overlayText">Cleared LUNCH (48) in 00:00 (0 shuffles).</p>
+            <button class="primary-btn" id="overlayActionBtn" type="button">
+              ▶ NEXT COURSE
             </button>
           </div>
         </div>
@@ -174,7 +169,7 @@
         <aside
           class="controls-panel"
           id="controlsPanel"
-          aria-label="SysOp utilities"
+          aria-label="Chef tools"
         >
           <div class="sigil-header">
             <span class="sigil-eye">◈</span>
@@ -200,11 +195,11 @@
             </button>
             <button type="button" class="tool-btn" id="hintBtn">
               <span class="tool-icon">◈</span>
-              <span id="hintLabel">SCAN (3)</span>
+              <span id="hintLabel">HINT (3)</span>
             </button>
             <button type="button" class="tool-btn" id="shuffleBtn">
               <span class="tool-icon">⇄</span>
-              <span id="shuffleLabel">REINDEX (3)</span>
+              <span id="shuffleLabel">SHUFFLE (3)</span>
             </button>
             <button type="button" class="tool-btn" id="deselectBtn">
               <span class="tool-icon">✕</span>
@@ -213,20 +208,25 @@
           </div>
 
           <div class="legend-card">
-            <span class="legend-title" id="rulesTitle">HARDWARE RULES</span>
+            <span class="legend-title" id="rulesTitle">TABLE RULES</span>
             <ul class="legend-list" id="rulesList">
-              <li>Lit tiles have a free left or right edge and an open top.</li>
-              <li>Dimmed tiles are physically wedged inside the stack.</li>
               <li>
-                Use <strong>REINDEX</strong> if open matches drop to zero.
+                Lit tiles have a free left or right side and nothing stacked on
+                top.
+              </li>
+              <li>
+                <strong>Cutlery</strong> and <strong>Dishes</strong> bonus tiles
+                match any tile in their suit.
+              </li>
+              <li>
+                Use <strong>SHUFFLE</strong> if open matches drop to zero.
               </li>
             </ul>
           </div>
 
           <p class="key-hint" id="keyHint">
-            Keys: <strong>H</strong> for scan hint, <strong>S</strong> to
-            reindex, <strong>Ctrl+Z</strong> to undo, <strong>Esc</strong> to
-            clear selection.
+            Keys: <strong>H</strong> for hint, <strong>S</strong> to shuffle,
+            <strong>Ctrl+Z</strong> to undo, <strong>Esc</strong> to clear.
           </p>
         </aside>
       </section>
@@ -234,14 +234,14 @@
       <footer class="dossier-footer" id="dossierFooter" aria-label="SysOp log">
         <div class="dossier-meta">
           <span class="dossier-tag" id="caseLogTag">
-            ◉ SYSOP LOG // HARDWARE DIAGNOSTIC
+            ◉ CHEF LOG // BANQUET IN PROGRESS
           </span>
           <span class="dossier-stamp" id="dossierStamp">
             FRESHLY SERVED // VER 4.0
           </span>
         </div>
         <p class="archive-note" id="archiveStatusNote">
-          "Have you tried turning the stack off and pairing the floppies again?"
+          "Never leave a warm portion of sarmale unmatched on the top layer."
         </p>
       </footer>
     </main>

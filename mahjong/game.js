@@ -5,7 +5,7 @@
     const DIFFICULTIES = ["easy", "medium", "hard"]
     const INITIAL_HINTS = 3
     const INITIAL_SHUFFLES = 3
-    const SOLVER_BUDGET_MS = 35
+    const SOLVER_BUDGET_MS = 80
     const MATCH_CLEAR_MS = 200
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
@@ -223,8 +223,8 @@
                     coords.push({ x: c * 2, y: r * 2, z: 0 })
                 }
             }
-            // Trim 1 corner tile to keep 44 on layer 0 -> 44 + 20 + 6 + 2 = 72
-            coords.pop()
+            // Trim center-bottom edge tile to keep 44 on layer 0 -> 44 + 20 + 6 + 2 = 72
+            coords.splice(40, 1)
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 5; c++) {
                     coords.push({ x: (c + 2) * 2, y: r * 2 + 1, z: 1 })
@@ -235,8 +235,8 @@
                     coords.push({ x: (c + 3) * 2, y: r * 2 + 3, z: 2 })
                 }
             }
-            coords.push({ x: 7, y: 4, z: 3 })
-            coords.push({ x: 9, y: 4, z: 3 })
+            coords.push({ x: 8, y: 3, z: 3 })
+            coords.push({ x: 8, y: 5, z: 3 })
             return coords // 44 + 20 + 6 + 2 = 72 tiles
         }
 
@@ -514,7 +514,6 @@
         shufflesUsed: 0,
         seconds: 0,
         timerHandle: null,
-        statusMode: "idle",
         overlayMode: null
     }
     const tileEls = new Map()
@@ -523,8 +522,6 @@
     const openMatchesValEl = document.getElementById("openMatchesVal")
     const openBoxEl = openMatchesValEl ? openMatchesValEl.closest(".stat-box") : null
     const timerValEl = document.getElementById("timerVal")
-    const surveillanceEl = document.getElementById("surveillanceWidget")
-    const survStatusEl = document.getElementById("surveillanceStatus")
     const frameCoordEl = document.getElementById("frameCoord")
     const shufflesReadoutEl = document.getElementById("shufflesLeftReadout")
     const selectedNameEl = document.getElementById("selectedTileName")
@@ -563,29 +560,7 @@
         }
         state.clearingIds = []
     }
-    function setStatus(mode) {
-        state.statusMode = mode
-        const d = dict()
-        surveillanceEl.classList.remove("is-pulse", "is-warning")
-        if (mode === "paired") {
-            survStatusEl.textContent = d.statusPaired
-            surveillanceEl.classList.add("is-pulse")
-        } else if (mode === "blocked") {
-            survStatusEl.textContent = d.statusBlocked
-            surveillanceEl.classList.add("is-warning")
-        } else if (mode === "reindexed") {
-            survStatusEl.textContent = d.statusReindexed
-            surveillanceEl.classList.add("is-pulse")
-        } else if (mode === "stuck") {
-            survStatusEl.textContent = d.statusStuck
-            surveillanceEl.classList.add("is-warning")
-        } else if (mode === "cleared") {
-            survStatusEl.textContent = d.statusCleared
-            surveillanceEl.classList.add("is-pulse")
-        } else {
-            survStatusEl.textContent = d.statusIdle
-        }
-    }
+
     function updateToolLabels() {
         const d = dict()
         hintLabelEl.textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
@@ -608,7 +583,6 @@
         sfxToggleBtn.textContent = audio.sfxEnabled ? d.sfxOn : d.sfxOff
         sfxToggleBtn.classList.toggle("is-on", audio.sfxEnabled)
         sfxToggleBtn.setAttribute("aria-pressed", String(audio.sfxEnabled))
-        document.getElementById("rackTitle").textContent = d.rackTitle
         document.getElementById("caseEyebrow").textContent = d.eyebrow
         document.getElementById("gameTitle").textContent = d.gameTitle
         document.getElementById("gameSubtitle").textContent = d.gameSubtitle
@@ -630,7 +604,6 @@
         document.getElementById("keyHint").innerHTML = d.keyHintHtml
         document.getElementById("dossierStamp").textContent = d.stampDefault
         updateToolLabels()
-        setStatus(state.statusMode)
         updateSelectionUI()
         if (state.overlayMode === "win") {
             renderWinOverlay()
@@ -770,19 +743,17 @@
         updateSelectionUI()
 
         if (openMatches.length === 0 && !state.overlayMode && state.clearingIds.length === 0) {
-            if (state.shufflesLeft > 0) {
-                setStatus("stuck")
-            } else {
+            if (state.shufflesLeft <= 0) {
                 handleDeadlock()
             }
         }
     }
+
     function handleTileClick(tile, tileEl) {
         audio.init()
         if (state.overlayMode || state.clearingIds.length > 0) return
         if (!isTileFree(tile, state.tiles)) {
             audio.sfxBlocked()
-            setStatus("blocked")
             if (tileEl) {
                 tileEl.classList.remove("is-shake")
                 void tileEl.offsetWidth
@@ -794,14 +765,12 @@
         if (state.selectedId === tile.id) {
             state.selectedId = null
             audio.sfxSelect()
-            setStatus("idle")
             renderBoard(false)
             return
         }
         if (state.selectedId === null) {
             state.selectedId = tile.id
             audio.sfxSelect()
-            setStatus("idle")
             renderBoard(false)
             return
         }
@@ -813,7 +782,6 @@
             state.selectedId = null
             state.clearingIds = [idA, idB]
             audio.sfxMatch()
-            setStatus("paired")
             renderBoard(false)
 
             state.clearTimerId = window.setTimeout(() => {
@@ -830,7 +798,6 @@
         } else {
             state.selectedId = tile.id
             audio.sfxSelect()
-            setStatus("idle")
             renderBoard(false)
         }
     }
@@ -845,7 +812,6 @@
         state.selectedId = null
         state.hintIds = []
         audio.sfxUndo()
-        setStatus("idle")
         renderBoard(true)
     }
 
@@ -855,7 +821,6 @@
         const matches = findAvailableMatches()
         if (matches.length === 0) {
             audio.sfxBlocked()
-            setStatus("stuck")
             return
         }
         let chosen = matches[0]
@@ -925,7 +890,7 @@
                 state.tiles.find((t) => t.id === idB).def = pair[1]
             })
         } else {
-            // Fallback: place at least one matching pair on currently free tiles
+            // Fallback: ensure at least two currently free tiles get a matching pair
             const freeNow = shuffleArray(active.filter((t) => isTileFree(t, active)))
             const rest = shuffleArray(active.filter((t) => !freeNow.includes(t)))
             const orderedTiles = [...freeNow, ...rest]
@@ -942,7 +907,6 @@
         state.selectedId = null
         state.hintIds = []
         audio.sfxUndo()
-        setStatus("reindexed")
         renderBoard(true)
     }
 
@@ -952,7 +916,6 @@
         state.selectedId = null
         state.hintIds = []
         audio.sfxSelect()
-        setStatus("idle")
         renderBoard(false)
     }
     function getRankTitle() {
@@ -965,6 +928,7 @@
     function renderWinOverlay() {
         const d = dict()
         overlayEl.classList.remove("is-hidden", "is-stuck")
+        overlayEl.classList.add("is-win")
         overlayBadgeEl.textContent = d.winBadge
         overlayTitleEl.textContent = d.winTitle
         overlayTextEl.textContent = d.winText({
@@ -978,7 +942,7 @@
     }
     function renderStuckOverlay() {
         const d = dict()
-        overlayEl.classList.remove("is-hidden")
+        overlayEl.classList.remove("is-hidden", "is-win")
         overlayEl.classList.add("is-stuck")
         overlayBadgeEl.textContent = d.stuckBadge
         overlayTitleEl.textContent = d.stuckTitle
@@ -991,7 +955,6 @@
         state.overlayMode = "win"
         clearInterval(state.timerHandle)
         audio.sfxWin()
-        setStatus("cleared")
         renderWinOverlay()
     }
     function handleDeadlock() {
@@ -999,7 +962,6 @@
         state.overlayMode = "stuck"
         clearInterval(state.timerHandle)
         audio.sfxBlocked()
-        setStatus("stuck")
         renderStuckOverlay()
     }
     function startNewGame(newDiff) {
@@ -1021,12 +983,11 @@
         state.seconds = 0
         state.overlayMode = null
         overlayEl.classList.add("is-hidden")
-        overlayEl.classList.remove("is-stuck")
+        overlayEl.classList.remove("is-stuck", "is-win")
         timerValEl.textContent = "00:00"
         const d = dict()
         caseLogTagEl.textContent = d.logDefault
         quoteNoteEl.textContent = d.quotes[Math.floor(Math.random() * d.quotes.length)]
-        setStatus("idle")
         renderBoard(true)
         startTimer()
     }
