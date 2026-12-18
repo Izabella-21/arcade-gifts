@@ -1,6 +1,6 @@
 (() => {
     const I18N = window.CIPHER_I18N || {}
-    let currentLang = "en"
+    let currentLang = localStorage.getItem("arcade_lang") === "ro" ? "ro" : "en"
 
     function getPack() {
         return I18N[currentLang] || I18N.en || {}
@@ -168,7 +168,7 @@
     let seconds = 0
     let timerId = null
     let gameOver = false
-    let sfxEnabled = true
+    let sfxEnabled = localStorage.getItem("arcade_sfx") !== "off"
     let bgmPlaying = false
     let bgmTimer = null
     let bgmStep = 0
@@ -427,9 +427,11 @@
 
         if (backLink && pack.backLink) backLink.textContent = pack.backLink
         if (langBtn) {
-            if (pack.langBtn) langBtn.textContent = pack.langBtn
-            if (pack.langTitle) langBtn.title = pack.langTitle
-            langBtn.setAttribute("aria-pressed", String(currentLang === "ro"))
+            langBtn.addEventListener("click", () => {
+                currentLang = currentLang === "en" ? "ro" : "en"
+                localStorage.setItem("arcade_lang", currentLang)
+                applyStaticLanguage()
+            })
         }
         if (gameTitle && pack.gameTitle) gameTitle.textContent = pack.gameTitle
         if (gameSubtitle && pack.gameSubtitle) gameSubtitle.textContent = pack.gameSubtitle
@@ -655,11 +657,13 @@
                 const sector = Math.floor(r / 3) * 3 + Math.floor(c / 3)
                 cellEl.style.animationDelay = `${sector * 28}ms`
                 cellEl.classList.add("is-booting")
+                cellEl.addEventListener("animationend", () => {
+                    cellEl.classList.remove("is-booting")
+                    cellEl.style.animationDelay = ""
+                }, { once: true })
             })
         }
-        startTimer()
     }
-
     function updateHud() {
         const pack = getPack()
         mistakesEl.textContent = `${mistakes} / 3`
@@ -858,7 +862,7 @@
             "(prefers-reduced-motion: reduce)"
         ).matches
 
-        if (boardEl) {
+        if (boardEl && !prefersReducedMotion) {
             boardEl.querySelectorAll(".cell").forEach((cellEl) => {
                 const r = Number(cellEl.dataset.row)
                 const c = Number(cellEl.dataset.col)
@@ -1039,6 +1043,7 @@
 
     sfxBtn.addEventListener("click", () => {
         sfxEnabled = !sfxEnabled
+        localStorage.setItem("arcade_sfx", sfxEnabled ? "on" : "off")
         syncAudioButtons()
         if (sfxEnabled) playRawTone(659.25, 0.07, "triangle", 0.024)
     })

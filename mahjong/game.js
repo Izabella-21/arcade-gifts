@@ -240,37 +240,51 @@
             return coords // 44 + 20 + 6 + 2 = 72 tiles
         }
 
-        // BANQUET (hard): 144 tiles (72 pairs — full 42-face set!)
-        for (let r = 0; r < 6; r++) {
-            for (let c = 0; c < 12; c++) {
-                coords.push({ x: (c + 1) * 2, y: r * 2, z: 0 })
+        // BANQUET (hard): 144 tiles — Classic Stepped Turtle Pyramid
+        // Layer 0 (87 tiles)
+        const rowSpecs0 = [
+            { y: 0, startX: 2, count: 12 },
+            { y: 2, startX: 6, count: 8 },
+            { y: 4, startX: 4, count: 10 },
+            { y: 6, startX: 2, count: 12 },
+            { y: 8, startX: 2, count: 12 },
+            { y: 10, startX: 4, count: 10 },
+            { y: 12, startX: 6, count: 8 },
+            { y: 14, startX: 2, count: 12 }
+        ]
+        rowSpecs0.forEach(({ y, startX, count }) => {
+            for (let c = 0; c < count; c++) {
+                coords.push({ x: startX + c * 2, y, z: 0 })
             }
-        }
-        coords.push({ x: 0, y: 5, z: 0 })
-        coords.push({ x: 26, y: 4, z: 0 })
-        coords.push({ x: 26, y: 6, z: 0 })
-        coords.push({ x: 28, y: 5, z: 0 })
+        })
+        // Left & Right extended wings on Layer 0 (3 tiles)
+        coords.push({ x: 0, y: 7, z: 0 })
+        coords.push({ x: 26, y: 7, z: 0 })
+        coords.push({ x: 28, y: 7, z: 0 })
+
+        // Layer 1 (36 tiles: 6x6)
         for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 6; c++) {
-                coords.push({ x: (c + 4) * 2, y: r * 2, z: 1 })
+                coords.push({ x: 8 + c * 2, y: 2 + r * 2, z: 1 })
             }
         }
+        // Layer 2 (16 tiles: 4x4)
         for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 5; c++) {
-                coords.push({ x: (c + 4.5) * 2, y: (r + 1) * 2, z: 2 })
-            }
-        }
-        for (let r = 0; r < 2; r++) {
             for (let c = 0; c < 4; c++) {
-                coords.push({ x: (c + 5) * 2, y: (r + 2) * 2, z: 3 })
+                coords.push({ x: 10 + c * 2, y: 4 + r * 2, z: 2 })
             }
         }
+        // Layer 3 (4 tiles: 2x2)
         for (let r = 0; r < 2; r++) {
             for (let c = 0; c < 2; c++) {
-                coords.push({ x: (c + 6) * 2, y: (r + 2) * 2, z: 4 })
+                coords.push({ x: 12 + c * 2, y: 6 + r * 2, z: 3 })
             }
         }
-        return coords // 76 + 36 + 20 + 8 + 4 = 144 tiles
+        // Layer 4 (1 single capstone tile straddling the center!)
+        coords.push({ x: 13, y: 7, z: 4 })
+
+        return coords // 87 + 36 + 16 + 4 + 1 = 144 tiles
+
     }
 
     // --- Shared Arcade Web Audio Synth ---
@@ -443,7 +457,7 @@
         const pairPool = buildPairPool(layout.length / 2)
         const deadline = performance.now() + SOLVER_BUDGET_MS
 
-        for (let attempt = 0; attempt < 50 && performance.now() < deadline; attempt++) {
+        for (let attempt = 0; attempt < 200 && performance.now() < deadline; attempt++) {
             const simTiles = layout.map((pos, idx) => ({
                 id: idx,
                 x: pos.x,
@@ -460,9 +474,22 @@
                     failed = true
                     break
                 }
+                // Shuffle, then lightly bias toward higher z-layers so top tiles clear before bottom traps
                 shuffleArray(freeTiles)
+                freeTiles.sort((a, b) => (b.z - a.z) + (Math.random() * 2.4 - 1.2))
+
+                // Pick two tiles that aren't immediately adjacent to avoid obvious side-by-side pairs
                 const a = freeTiles[0]
-                const b = freeTiles[1]
+                let b = freeTiles[1]
+                for (let k = 1; k < freeTiles.length; k++) {
+                    const cand = freeTiles[k]
+                    const isAdjacent = cand.z === a.z && Math.abs(cand.x - a.x) <= 2 && Math.abs(cand.y - a.y) <= 2
+                    if (!isAdjacent) {
+                        b = cand
+                        break
+                    }
+                }
+
                 a.removed = true
                 b.removed = true
                 removalOrder.push([a.id, b.id])
@@ -485,17 +512,24 @@
             }
         }
 
-        return layout.map((pos, idx) => {
-            const pair = pairPool[Math.min(Math.floor(idx / 2), pairPool.length - 1)]
-            return {
-                id: idx,
-                x: pos.x,
-                y: pos.y,
-                z: pos.z,
-                removed: false,
-                def: pair[idx % 2]
-            }
-        })
+        // Scrambled fallback if budget ever expires
+        const fallbackTiles = layout.map((pos, idx) => ({
+            id: idx,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+            removed: false,
+            def: null
+        }))
+        const freeFirst = shuffleArray(fallbackTiles.filter((t) => isTileFree(t, fallbackTiles)))
+        const buried = shuffleArray(fallbackTiles.filter((t) => !freeFirst.includes(t)))
+        const ordered = [...freeFirst, ...buried]
+        for (let i = 0; i + 1 < ordered.length; i += 2) {
+            const pair = pairPool[Math.min(Math.floor(i / 2), pairPool.length - 1)]
+            ordered[i].def = pair[0]
+            ordered[i + 1].def = pair[1]
+        }
+        return fallbackTiles
     }
 
     // --- Game State & DOM References ---
@@ -684,24 +718,42 @@
             const el = document.createElement("button")
             el.type = "button"
             el.className = "mj-tile" + (tile.def.bonus ? " is-bonus" : "")
-            const offsetX = tile.z * 0.65
-            const offsetY = -tile.z * 1.0
+            const offsetX = -tile.z * 0.55
+            const offsetY = -tile.z * 0.85
             el.style.left = (padX + (tile.x / maxX) * usableW + offsetX).toFixed(2) + "%"
             el.style.top = (padY + (tile.y / maxY) * usableH + offsetY).toFixed(2) + "%"
-            el.style.width = (tileW * 0.96).toFixed(2) + "%"
-            el.style.height = (tileH * 0.95).toFixed(2) + "%"
+            el.style.width = (tileW * 0.95).toFixed(2) + "%"
+            el.style.height = (tileH * 0.94).toFixed(2) + "%"
             el.style.zIndex = String(tile.z * 100 + tile.y * 5 + tile.x)
+
+            // Subtle natural elevation warmth
+            const layerLight = 0.96 + tile.z * 0.025
+            el.style.filter = `brightness(${layerLight.toFixed(3)})`
 
             const fullTitle = d.tiles[tile.def.id] || tile.def.id.toUpperCase()
             const shortLabel = (d.shortTiles && d.shortTiles[tile.def.id]) || fullTitle
             el.setAttribute("aria-label", fullTitle)
             el.title = fullTitle
+
+            // Delicate painted-porcelain linework instead of heavy black cartoon outlines
+            const refinedSvg = tile.def.svg
+                .replace(/#2a1810/g, "#6b442a")
+                .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.35"')
+
             el.innerHTML =
-                `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.svg}</svg>` +
+                `<svg viewBox="0 0 48 48" aria-hidden="true">${refinedSvg}</svg>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
             el.addEventListener("click", () => handleTileClick(tile, el))
 
+            el.classList.add("is-dealing")
+            el.style.animationDelay = (tile.z * 35) + "ms"
+            el.addEventListener("animationend", () => {
+                el.classList.remove("is-dealing")
+                el.style.animationDelay = ""
+            }, { once: true })
+
             boardEl.appendChild(el)
+
             tileEls.set(tile.id, el)
         }
 
