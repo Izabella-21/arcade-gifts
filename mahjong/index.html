@@ -3,14 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SysOp Solitaire · Izabella's Mini Arcade</title>
+    <title>Feast Mahjong · Izabella's Mini Arcade</title>
     <meta
       name="description"
-      content="90s retro hardware Mahjong Solitaire. Pair unblocked floppy disks, CRTs, and microchips before the server room overheats."
+      content="Cozy Romanian & European feast Mahjong Solitaire. Pair unblocked dishes, pastries, and cutlery to clear the banquet table."
     />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link href="https://googleapis.com" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Space+Grotesk:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body data-level="easy">
@@ -61,10 +64,10 @@
           <span class="surveillance-dot"></span>
           <div class="surveillance-info">
             <span class="surveillance-title" id="rackTitle"
-              >SERVER RACK // 04</span
+              >FEAST TABLE // 04</span
             >
             <span class="surveillance-status" id="surveillanceStatus">
-              BUS IDLE · READY
+              TABLE SET · READY
             </span>
           </div>
           <div class="surveillance-wave" aria-hidden="true">
@@ -77,12 +80,12 @@
 
       <section class="title-block">
         <p class="eyebrow" id="caseEyebrow">
-          CART 04 · 1996 MAINFRAME CLEANUP · DEFRAG MODE
+          CART 04 · BISTRO SOLITAIRE · SUNDAY FEAST
         </p>
-        <h1 id="gameTitle">SYSOP SOLITAIRE</h1>
+        <h1 id="gameTitle">FEAST MAHJONG</h1>
         <p class="subtitle" id="gameSubtitle">
-          Match identical unblocked hardware tiles with at least one open side
-          and nothing stacked above. Clear the rack.
+          Match identical unblocked dishes, pastries, and cutlery to clear the
+          banquet table.
         </p>
       </section>
 
@@ -98,13 +101,13 @@
           aria-label="Board layout size"
         >
           <button type="button" class="diff-btn is-active" data-diff="easy">
-            WORKSTATION
+            LUNCH (48)
           </button>
           <button type="button" class="diff-btn" data-diff="medium">
-            DATACENTER
+            DINNER (72)
           </button>
           <button type="button" class="diff-btn" data-diff="hard">
-            MAINFRAME
+            BANQUET (144)
           </button>
         </div>
 
@@ -122,7 +125,7 @@
             <strong id="timerVal">00:00</strong>
           </div>
           <button type="button" class="new-btn" id="newGameBtn">
-            NEW RACK
+            NEW TABLE
           </button>
         </div>
       </section>
@@ -133,7 +136,7 @@
             <span class="frame-code" id="frameCaseCode">SYS-96</span>
             <span class="frame-line"></span>
             <span class="frame-clearance" id="frameClearance"
-              >3D STACK ACTIVE</span
+              >3D PLATTER ACTIVE</span
             >
           </div>
 
@@ -175,18 +178,18 @@
         >
           <div class="sigil-header">
             <span class="sigil-eye">◈</span>
-            <span id="panelHeader">DIAGNOSTIC TOOLS</span>
+            <span id="panelHeader">CHEF TOOLS</span>
           </div>
 
           <div class="sigil-caption">
             <span class="sigil-caption-label" id="selectedTag"
-              >ACTIVE BUFFER</span
+              >ACTIVE PLATE</span
             >
             <span class="sigil-caption-title" id="selectedTileName">
-              NO TILE LOCKED
+              NO DISH SELECTED
             </span>
             <span class="sigil-caption-subtitle" id="selectedTileSub">
-              SELECT ANY LIT HARDWARE TILE
+              TAP ANY LIT DISH TILE
             </span>
           </div>
 
@@ -234,7 +237,7 @@
             ◉ SYSOP LOG // HARDWARE DIAGNOSTIC
           </span>
           <span class="dossier-stamp" id="dossierStamp">
-            Y2K COMPLIANT // VER 4.0
+            FRESHLY SERVED // VER 4.0
           </span>
         </div>
         <p class="archive-note" id="archiveStatusNote">

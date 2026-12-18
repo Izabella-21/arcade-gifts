@@ -5,6 +5,8 @@
     const DIFFICULTIES = ["easy", "medium", "hard"]
     const INITIAL_HINTS = 3
     const INITIAL_SHUFFLES = 3
+    const SOLVER_BUDGET_MS = 35
+    const MATCH_CLEAR_MS = 200
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
@@ -288,10 +290,10 @@
                 if (AudioCtx) this.ctx = new AudioCtx()
             }
             if (this.ctx && this.ctx.state === "suspended") {
-                this.ctx.resume()
+                this.ctx.resume().catch(() => { })
             }
             this.unlocked = true
-            if (this.bgmEnabled && !this.bgmTimer) {
+            if (this.bgmEnabled && !this.bgmTimer && !document.hidden) {
                 this.startBgm()
             }
         }
@@ -327,7 +329,7 @@
             })
         }
         startBgm() {
-            if (this.bgmTimer || !this.bgmEnabled) return
+            if (this.bgmTimer || !this.bgmEnabled || document.hidden) return
             const seq = [
                 261.63, 329.63, 392.00, 493.88,
                 220.00, 261.63, 329.63, 392.00,
@@ -335,7 +337,7 @@
                 196.00, 246.94, 293.66, 392.00
             ]
             this.bgmTimer = setInterval(() => {
-                if (!this.bgmEnabled || !this.ctx || this.ctx.state !== "running") return
+                if (!this.bgmEnabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return
                 const freq = seq[this.step % seq.length]
                 this.step++
                 const now = this.ctx.currentTime
@@ -404,8 +406,8 @@
 
     function shuffleArray(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]]
+            const j = Math.floor(Math.random() * (i + 1))
+                ;[arr[i], arr[j]] = [arr[j], arr[i]]
         }
         return arr
     }
@@ -439,7 +441,9 @@
     function generateSolvableTiles(diff) {
         const layout = buildLayout(diff)
         const pairPool = buildPairPool(layout.length / 2)
-        for (let attempt = 0; attempt < 50; attempt++) {
+        const deadline = performance.now() + SOLVER_BUDGET_MS
+
+        for (let attempt = 0; attempt < 50 && performance.now() < deadline; attempt++) {
             const simTiles = layout.map((pos, idx) => ({
                 id: idx,
                 x: pos.x,
@@ -473,15 +477,16 @@
                     def: null
                 }))
                 removalOrder.forEach(([idA, idB], pairIdx) => {
-                    const [defA, defB] = pairPool[pairIdx]
-                    finalTiles[idA].def = defA
-                    finalTiles[idB].def = defB
+                    const pair = pairPool[Math.min(pairIdx, pairPool.length - 1)]
+                    finalTiles[idA].def = pair[0]
+                    finalTiles[idB].def = pair[1]
                 })
                 return finalTiles
             }
         }
+
         return layout.map((pos, idx) => {
-            const pair = pairPool[Math.floor(idx / 2)]
+            const pair = pairPool[Math.min(Math.floor(idx / 2), pairPool.length - 1)]
             return {
                 id: idx,
                 x: pos.x,
@@ -492,6 +497,7 @@
             }
         })
     }
+
     // --- Game State & DOM References ---
     const audio = new ArcadeAudio()
     const state = {
@@ -500,6 +506,8 @@
         tiles: [],
         selectedId: null,
         hintIds: [],
+        clearingIds: [],
+        clearTimerId: null,
         history: [],
         hintsLeft: INITIAL_HINTS,
         shufflesLeft: INITIAL_SHUFFLES,
@@ -509,9 +517,11 @@
         statusMode: "idle",
         overlayMode: null
     }
+    const tileEls = new Map()
     const boardEl = document.getElementById("mahjongBoard")
     const pairsValEl = document.getElementById("pairsVal")
     const openMatchesValEl = document.getElementById("openMatchesVal")
+    const openBoxEl = openMatchesValEl ? openMatchesValEl.closest(".stat-box") : null
     const timerValEl = document.getElementById("timerVal")
     const surveillanceEl = document.getElementById("surveillanceWidget")
     const survStatusEl = document.getElementById("surveillanceStatus")
@@ -532,9 +542,12 @@
     const newGameBtn = document.getElementById("newGameBtn")
     const undoBtn = document.getElementById("undoBtn")
     const hintBtn = document.getElementById("hintBtn")
+    const hintLabelEl = document.getElementById("hintLabel")
     const shuffleBtn = document.getElementById("shuffleBtn")
+    const shuffleLabelEl = document.getElementById("shuffleLabel")
     const deselectBtn = document.getElementById("deselectBtn")
     const diffButtons = Array.from(document.querySelectorAll(".diff-btn"))
+
     function dict() {
         return I18N[state.lang] || I18N.en
     }
@@ -542,6 +555,13 @@
         const m = String(Math.floor(sec / 60)).padStart(2, "0")
         const s = String(sec % 60).padStart(2, "0")
         return m + ":" + s
+    }
+    function clearPendingMatchTimer() {
+        if (state.clearTimerId !== null) {
+            window.clearTimeout(state.clearTimerId)
+            state.clearTimerId = null
+        }
+        state.clearingIds = []
     }
     function setStatus(mode) {
         state.statusMode = mode
@@ -565,6 +585,12 @@
         } else {
             survStatusEl.textContent = d.statusIdle
         }
+    }
+    function updateToolLabels() {
+        const d = dict()
+        hintLabelEl.textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
+        shuffleLabelEl.textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
+        shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
     }
     function applyLocalization() {
         const d = dict()
@@ -598,14 +624,12 @@
         document.getElementById("panelHeader").textContent = d.panelHeader
         document.getElementById("selectedTag").textContent = d.selectedTag
         document.getElementById("undoLabel").textContent = d.undoLabel
-        document.getElementById("hintLabel").textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
-        document.getElementById("shuffleLabel").textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
         document.getElementById("clearLabel").textContent = d.clearLabel
         document.getElementById("rulesTitle").textContent = d.rulesTitle
         document.getElementById("rulesList").innerHTML = d.rulesHtml
         document.getElementById("keyHint").innerHTML = d.keyHintHtml
         document.getElementById("dossierStamp").textContent = d.stampDefault
-        shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
+        updateToolLabels()
         setStatus(state.statusMode)
         updateSelectionUI()
         if (state.overlayMode === "win") {
@@ -649,25 +673,24 @@
             }
         }, 1000)
     }
-    function renderBoard() {
-        boardEl.innerHTML = ""
-        const active = state.tiles.filter((tile) => !tile.removed)
-        const openMatches = findAvailableMatches()
+    function updateHudAndTools(active, openMatches) {
         pairsValEl.textContent = String(active.length / 2)
         openMatchesValEl.textContent = String(openMatches.length)
-        const openBox = openMatchesValEl.closest(".stat-box")
-        if (openBox) openBox.classList.toggle("is-alert", active.length > 0 && openMatches.length === 0)
-        undoBtn.disabled = state.history.length === 0 || Boolean(state.overlayMode)
-        hintBtn.disabled = state.hintsLeft <= 0 || openMatches.length === 0 || Boolean(state.overlayMode)
-        shuffleBtn.disabled = state.shufflesLeft <= 0 || active.length < 2 || Boolean(state.overlayMode)
-        deselectBtn.disabled = state.selectedId === null || Boolean(state.overlayMode)
-        document.getElementById("hintLabel").textContent = dict().hintPrefix + " (" + state.hintsLeft + ")"
-        document.getElementById("shuffleLabel").textContent = dict().shufflePrefix + " (" + state.shufflesLeft + ")"
-        shufflesReadoutEl.textContent = dict().shufflesReadout(state.shufflesLeft)
-        if (active.length === 0) {
-            handleWin()
-            return
+        if (openBoxEl) {
+            openBoxEl.classList.toggle("is-alert", active.length > 0 && openMatches.length === 0)
         }
+        const locked = Boolean(state.overlayMode) || state.clearingIds.length > 0
+        undoBtn.disabled = state.history.length === 0 || locked
+        hintBtn.disabled = state.hintsLeft <= 0 || openMatches.length === 0 || locked
+        shuffleBtn.disabled = state.shufflesLeft <= 0 || active.length < 2 || locked
+        deselectBtn.disabled = state.selectedId === null || locked
+        updateToolLabels()
+        shuffleBtn.classList.toggle("is-urgent", openMatches.length === 0 && state.shufflesLeft > 0)
+    }
+    function rebuildBoard() {
+        boardEl.innerHTML = ""
+        tileEls.clear()
+
         let maxX = 0
         let maxY = 0
         for (const tile of state.tiles) {
@@ -680,25 +703,22 @@
         const usableH = 100 - padY * 2
         const tileW = (2 / maxX) * usableW
         const tileH = (2 / maxY) * usableH
-        const sorted = [...active].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
+
+        const sorted = [...state.tiles].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
         const d = dict()
+
         for (const tile of sorted) {
-            const free = isTileFree(tile, state.tiles)
             const el = document.createElement("button")
             el.type = "button"
-            el.className = "mj-tile " + (free ? "is-free" : "is-blocked")
-            if (tile.def.bonus) el.classList.add("is-bonus")
-            if (state.selectedId === tile.id) el.classList.add("is-selected")
-            if (state.hintIds.includes(tile.id)) el.classList.add("is-hint")
+            el.className = "mj-tile" + (tile.def.bonus ? " is-bonus" : "")
             const offsetX = tile.z * 0.65
             const offsetY = -tile.z * 1.0
-            const leftPct = padX + (tile.x / maxX) * usableW + offsetX
-            const topPct = padY + (tile.y / maxY) * usableH + offsetY
-            el.style.left = leftPct.toFixed(2) + "%"
-            el.style.top = topPct.toFixed(2) + "%"
+            el.style.left = (padX + (tile.x / maxX) * usableW + offsetX).toFixed(2) + "%"
+            el.style.top = (padY + (tile.y / maxY) * usableH + offsetY).toFixed(2) + "%"
             el.style.width = (tileW * 0.96).toFixed(2) + "%"
             el.style.height = (tileH * 0.95).toFixed(2) + "%"
             el.style.zIndex = String(tile.z * 100 + tile.y * 5 + tile.x)
+
             const fullTitle = d.tiles[tile.def.id] || tile.def.id.toUpperCase()
             const shortLabel = (d.shortTiles && d.shortTiles[tile.def.id]) || fullTitle
             el.setAttribute("aria-label", fullTitle)
@@ -707,13 +727,49 @@
                 `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.svg}</svg>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
             el.addEventListener("click", () => handleTileClick(tile, el))
-            boardEl.appendChild(el)
-        }
-        updateSelectionUI()
-        const isDeadlockedWithShuffles = openMatches.length === 0 && state.shufflesLeft > 0
-        shuffleBtn.classList.toggle("is-urgent", isDeadlockedWithShuffles)
 
-        if (openMatches.length === 0) {
+            boardEl.appendChild(el)
+            tileEls.set(tile.id, el)
+        }
+
+        renderBoard(false)
+    }
+    function renderBoard(needsRebuild = false) {
+        if (needsRebuild) {
+            rebuildBoard()
+            return
+        }
+
+        const active = state.tiles.filter((tile) => !tile.removed)
+        const openMatches = findAvailableMatches()
+        updateHudAndTools(active, openMatches)
+
+        if (active.length === 0) {
+            handleWin()
+            return
+        }
+
+        for (const tile of state.tiles) {
+            const el = tileEls.get(tile.id)
+            if (!el) continue
+
+            if (tile.removed) {
+                el.style.display = "none"
+                continue
+            }
+
+            el.style.display = ""
+            const free = isTileFree(tile, state.tiles)
+            el.classList.toggle("is-free", free)
+            el.classList.toggle("is-blocked", !free)
+            el.classList.toggle("is-selected", state.selectedId === tile.id)
+            el.classList.toggle("is-hint", state.hintIds.includes(tile.id))
+            el.classList.toggle("is-clearing", state.clearingIds.includes(tile.id))
+        }
+
+        updateSelectionUI()
+
+        if (openMatches.length === 0 && !state.overlayMode && state.clearingIds.length === 0) {
             if (state.shufflesLeft > 0) {
                 setStatus("stuck")
             } else {
@@ -723,7 +779,7 @@
     }
     function handleTileClick(tile, tileEl) {
         audio.init()
-        if (state.overlayMode) return
+        if (state.overlayMode || state.clearingIds.length > 0) return
         if (!isTileFree(tile, state.tiles)) {
             audio.sfxBlocked()
             setStatus("blocked")
@@ -739,35 +795,48 @@
             state.selectedId = null
             audio.sfxSelect()
             setStatus("idle")
-            renderBoard()
+            renderBoard(false)
             return
         }
         if (state.selectedId === null) {
             state.selectedId = tile.id
             audio.sfxSelect()
             setStatus("idle")
-            renderBoard()
+            renderBoard(false)
             return
         }
         const first = state.tiles.find((t) => t.id === state.selectedId)
         if (canTilesMatch(first, tile)) {
-            first.removed = true
-            tile.removed = true
-            state.history.push([first.id, tile.id])
+            const idA = first.id
+            const idB = tile.id
+            const tilesRef = state.tiles
             state.selectedId = null
+            state.clearingIds = [idA, idB]
             audio.sfxMatch()
             setStatus("paired")
-            renderBoard()
+            renderBoard(false)
+
+            state.clearTimerId = window.setTimeout(() => {
+                state.clearTimerId = null
+                if (state.tiles !== tilesRef) return
+                const a = state.tiles.find((t) => t.id === idA)
+                const b = state.tiles.find((t) => t.id === idB)
+                if (a) a.removed = true
+                if (b) b.removed = true
+                state.history.push([idA, idB])
+                state.clearingIds = []
+                renderBoard(false)
+            }, MATCH_CLEAR_MS)
         } else {
             state.selectedId = tile.id
             audio.sfxSelect()
             setStatus("idle")
-            renderBoard()
+            renderBoard(false)
         }
     }
     function handleUndo() {
         audio.init()
-        if (state.history.length === 0 || state.overlayMode) return
+        if (state.history.length === 0 || state.overlayMode || state.clearingIds.length > 0) return
         const [idA, idB] = state.history.pop()
         const a = state.tiles.find((t) => t.id === idA)
         const b = state.tiles.find((t) => t.id === idB)
@@ -777,19 +846,18 @@
         state.hintIds = []
         audio.sfxUndo()
         setStatus("idle")
-        renderBoard()
+        renderBoard(true)
     }
 
     function handleHint() {
         audio.init()
-        if (state.hintsLeft <= 0 || state.overlayMode) return
+        if (state.hintsLeft <= 0 || state.overlayMode || state.clearingIds.length > 0) return
         const matches = findAvailableMatches()
         if (matches.length === 0) {
             audio.sfxBlocked()
             setStatus("stuck")
             return
         }
-        // Pick a different pair if one is already highlighted
         let chosen = matches[0]
         if (state.hintIds.length === 2 && matches.length > 1) {
             const alt = matches.find(
@@ -801,12 +869,12 @@
         state.selectedId = null
         state.hintIds = [chosen[0].id, chosen[1].id]
         audio.sfxSelect()
-        renderBoard()
+        renderBoard(false)
     }
 
     function handleShuffle() {
         audio.init()
-        if (state.shufflesLeft <= 0 || state.overlayMode) return
+        if (state.shufflesLeft <= 0 || state.overlayMode || state.clearingIds.length > 0) return
         const active = state.tiles.filter((t) => !t.removed)
         if (active.length < 2) return
 
@@ -827,7 +895,8 @@
         shuffleArray(pairDefs)
 
         let solvedOrder = null
-        for (let attempt = 0; attempt < 150; attempt++) {
+        const deadline = performance.now() + SOLVER_BUDGET_MS
+        for (let attempt = 0; attempt < 150 && performance.now() < deadline; attempt++) {
             const sim = active.map((t) => ({ ...t, removed: false }))
             const order = []
             let failed = false
@@ -850,9 +919,10 @@
 
         if (solvedOrder) {
             solvedOrder.forEach(([idA, idB], idx) => {
-                const [defA, defB] = pairDefs[idx]
-                state.tiles.find((t) => t.id === idA).def = defA
-                state.tiles.find((t) => t.id === idB).def = defB
+                const pair = pairDefs[Math.min(idx, pairDefs.length - 1)]
+                if (!pair) return
+                state.tiles.find((t) => t.id === idA).def = pair[0]
+                state.tiles.find((t) => t.id === idB).def = pair[1]
             })
         } else {
             // Fallback: place at least one matching pair on currently free tiles
@@ -860,9 +930,10 @@
             const rest = shuffleArray(active.filter((t) => !freeNow.includes(t)))
             const orderedTiles = [...freeNow, ...rest]
             for (let i = 0; i + 1 < orderedTiles.length; i += 2) {
-                const [defA, defB] = pairDefs[i / 2]
-                orderedTiles[i].def = defA
-                orderedTiles[i + 1].def = defB
+                const pair = pairDefs[Math.min(Math.floor(i / 2), pairDefs.length - 1)]
+                if (!pair) continue
+                orderedTiles[i].def = pair[0]
+                orderedTiles[i + 1].def = pair[1]
             }
         }
 
@@ -872,7 +943,7 @@
         state.hintIds = []
         audio.sfxUndo()
         setStatus("reindexed")
-        renderBoard()
+        renderBoard(true)
     }
 
     function handleClearSelection() {
@@ -882,7 +953,7 @@
         state.hintIds = []
         audio.sfxSelect()
         setStatus("idle")
-        renderBoard()
+        renderBoard(false)
     }
     function getRankTitle() {
         const d = dict()
@@ -916,6 +987,7 @@
         caseLogTagEl.textContent = d.logDeadlock
     }
     function handleWin() {
+        if (state.overlayMode === "win") return
         state.overlayMode = "win"
         clearInterval(state.timerHandle)
         audio.sfxWin()
@@ -923,6 +995,7 @@
         renderWinOverlay()
     }
     function handleDeadlock() {
+        if (state.overlayMode) return
         state.overlayMode = "stuck"
         clearInterval(state.timerHandle)
         audio.sfxBlocked()
@@ -933,6 +1006,7 @@
         if (newDiff && DIFFICULTIES.includes(newDiff)) {
             state.diff = newDiff
         }
+        clearPendingMatchTimer()
         document.body.dataset.level = state.diff
         diffButtons.forEach((btn) => {
             btn.classList.toggle("is-active", btn.dataset.diff === state.diff)
@@ -953,9 +1027,10 @@
         caseLogTagEl.textContent = d.logDefault
         quoteNoteEl.textContent = d.quotes[Math.floor(Math.random() * d.quotes.length)]
         setStatus("idle")
-        renderBoard()
+        renderBoard(true)
         startTimer()
     }
+
     // --- Wire Up UI Events ---
     diffButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -995,10 +1070,10 @@
         state.lang = state.lang === "ro" ? "en" : "ro"
         localStorage.setItem("arcade_lang", state.lang)
         applyLocalization()
-        renderBoard()
+        renderBoard(true)
     })
     window.addEventListener("keydown", (e) => {
-        if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return
+        if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
             e.preventDefault()
             handleUndo()
@@ -1013,8 +1088,16 @@
     window.addEventListener("pointerdown", () => {
         if (!audio.unlocked) audio.init()
     }, { once: true })
+    document.addEventListener("visibilitychange", () => {
+        if (!audio.unlocked || !audio.bgmEnabled) return
+        if (document.hidden) {
+            audio.stopBgm()
+        } else {
+            audio.startBgm()
+        }
+    })
+
     // --- Initialize ---
     applyLocalization()
     startNewGame("easy")
 })()
-
