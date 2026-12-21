@@ -340,7 +340,9 @@ h1 {
 .mahjong-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9.5;
+  --board-aspect: 16 / 9.5;
+  aspect-ratio: var(--board-aspect);
+  max-height: 72vh;
   border: 2px solid rgba(242, 184, 87, 0.52);
   border-radius: 8px;
   overflow: hidden;
@@ -367,133 +369,144 @@ h1 {
   position: relative;
   width: 100%;
   height: 100%;
-  user-select: none;
 }
 
-/* Elegant Satin-Ivory & Terracotta Mahjong Tile (Top-Left Light Source) */
 .mj-tile {
   position: absolute;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4px 3px 3px;
-  border: 1px solid rgba(255, 250, 242, 0.9);
-  border-right-color: rgba(212, 175, 130, 0.65);
-  border-bottom-color: rgba(196, 152, 102, 0.75);
-  border-radius: 9px;
-  /* Smooth, softly pillowed ivory surface */
+  gap: 2px;
+  padding: clamp(3px, 0.4vw, 6px) clamp(2px, 0.28vw, 4px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 253, 246, 0.98);
+  border-right-color: rgba(196, 152, 102, 0.9);
+  border-bottom-color: rgba(164, 114, 64, 0.95);
+  border-radius: clamp(4px, 0.55vw, 8px);
   background:
     radial-gradient(
-      circle at 25% 20%,
-      rgba(255, 255, 255, 0.72),
-      transparent 60%
+      ellipse at 25% 15%,
+      rgba(255, 255, 255, 0.95) 0%,
+      transparent 55%
     ),
-    linear-gradient(145deg, #f8efe0 0%, #ede0c9 62%, #decab0 100%);
+    linear-gradient(168deg, #fffcf3 0%, #f4e8d4 58%, #e0c8a5 100%);
   color: #3a2214;
-  /* Bottom-right 3D terracotta tile base + soft ambient occlusion shadow */
+
+  --z-scale: calc(1 + var(--tile-z, 0) * 0.22);
   box-shadow:
-    1.5px 2px 0 #c97b43,
-    3px 4px 0 #a85c2b,
-    4.5px 6px 0 #7a3e19,
-    6px 9px 14px rgba(18, 8, 3, 0.58),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
-    inset -1px -1.5px 2px rgba(168, 120, 74, 0.25);
+    calc(2px * var(--z-scale)) calc(2.6px * var(--z-scale)) 0 #c57e46,
+    calc(3.8px * var(--z-scale)) calc(5px * var(--z-scale)) 0 #975425,
+    calc(5.2px * var(--z-scale)) calc(6.8px * var(--z-scale)) 0 #663311,
+    calc(6px * var(--z-scale)) calc(9px * var(--z-scale))
+      calc(12px * var(--z-scale)) rgba(12, 5, 2, 0.6),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.98),
+    inset -1px -1.5px 2px rgba(150, 100, 56, 0.28);
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.18s ease,
-    box-shadow 0.16s ease,
-    border-color 0.16s ease;
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.15s ease,
+    box-shadow 0.14s ease;
 }
 
-/* Bonus Suits (Cutlery & Dishes) — Soft Warm Honey-Gold Porcelain */
 .mj-tile.is-bonus {
-  border-color: rgba(255, 248, 224, 0.9);
-  border-right-color: rgba(194, 146, 72, 0.7);
-  border-bottom-color: rgba(176, 124, 52, 0.8);
+  border-color: rgba(255, 249, 224, 0.98);
+  border-right-color: rgba(196, 148, 72, 0.9);
+  border-bottom-color: rgba(164, 112, 42, 0.95);
   background:
     radial-gradient(
-      circle at 25% 20%,
-      rgba(255, 253, 240, 0.72),
-      transparent 60%
+      ellipse at 25% 15%,
+      rgba(255, 253, 240, 0.95) 0%,
+      transparent 55%
     ),
-    linear-gradient(145deg, #faecc8 0%, #efd596 62%, #dec078 100%);
+    linear-gradient(168deg, #fff6d9 0%, #f1d99a 58%, #d8b564 100%);
   box-shadow:
-    1.5px 2px 0 #b87434,
-    3px 4px 0 #945620,
-    4.5px 6px 0 #693811,
-    6px 9px 14px rgba(18, 8, 3, 0.58),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
-    inset -1px -1.5px 2px rgba(156, 108, 44, 0.28);
+    calc(2px * var(--z-scale)) calc(2.6px * var(--z-scale)) 0 #b26b2a,
+    calc(3.8px * var(--z-scale)) calc(5px * var(--z-scale)) 0 #844816,
+    calc(5.2px * var(--z-scale)) calc(6.8px * var(--z-scale)) 0 #592d0b,
+    calc(6px * var(--z-scale)) calc(9px * var(--z-scale))
+      calc(12px * var(--z-scale)) rgba(12, 5, 2, 0.6),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.96),
+    inset -1px -1.5px 2px rgba(140, 92, 30, 0.3);
 }
 
-/* Larger, Refined Painted-Inlay Artwork */
 .mj-tile svg {
-  width: 64%;
-  height: 64%;
-  flex-shrink: 0;
-  shape-rendering: geometricPrecision;
-  filter: saturate(0.88) contrast(0.92)
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
-}
-
-.mj-tile:focus-visible {
-  outline: 2.5px solid var(--cyan-bright);
-  outline-offset: 2px;
-  z-index: 500 !important;
+  width: 82%;
+  max-height: 62%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: block;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
 }
 
 .mj-tile-tag {
-  margin-top: 1px;
-  max-width: 92%;
+  width: 100%;
+  flex: 0 0 auto;
+  padding: 0 1px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: center;
   font-family: var(--font-sans);
-  font-size: clamp(7px, 0.8vw, 9.5px);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: #5c3a24;
-  line-height: 1.05;
-}
-
-/* Free / Playable Tile */
-.mj-tile.is-free {
-  border-color: rgba(255, 253, 248, 0.95);
+  font-size: clamp(7px, 0.7vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #4a2a16;
+  line-height: 1.08;
 }
 
 .mj-tile.is-free:hover {
-  transform: translate(-2px, -3px) scale(1.02);
+  transform: translate(-2px, -3px) scale(1.03);
   border-color: var(--cyan-bright);
-  background:
-    radial-gradient(
-      circle at 25% 20%,
-      rgba(255, 255, 255, 0.85),
-      transparent 60%
-    ),
-    linear-gradient(145deg, #fdf7ec 0%, #f5ead6 62%, #e8d6ba 100%);
+  z-index: 900 !important;
   box-shadow:
     2.5px 3.5px 0 #d48448,
-    5px 6.5px 0 #a85c2b,
+    4.8px 6.5px 0 #a85c2b,
     7px 9px 0 #7a3e19,
-    9px 13px 18px rgba(18, 8, 3, 0.62),
-    0 0 16px rgba(242, 184, 87, 0.45);
+    9px 14px 18px rgba(18, 8, 3, 0.68),
+    0 0 16px rgba(242, 184, 87, 0.52);
 }
 
-.mj-tile.is-free:active {
-  transform: translate(1px, 1.5px) scale(0.99);
-  box-shadow:
-    1px 1px 0 #c97b43,
-    2px 2.5px 0 #a85c2b,
-    3px 4px 8px rgba(18, 8, 3, 0.52);
-}
-
-/* Dimmed / Physically Blocked Tile — No harsh red cursor */
 .mj-tile.is-blocked {
-  filter: brightness(0.62) saturate(0.75) contrast(0.94);
+  background: linear-gradient(168deg, #bfb8ae 0%, #aba398 58%, #91897f 100%);
+  border-color: rgba(225, 218, 206, 0.72);
+  border-right-color: rgba(105, 98, 88, 0.88);
+  border-bottom-color: rgba(86, 80, 72, 0.92);
+  filter: none !important;
   cursor: default;
+  box-shadow:
+    calc(1.8px * var(--z-scale)) calc(2.4px * var(--z-scale)) 0 #746d64,
+    calc(3.4px * var(--z-scale)) calc(4.4px * var(--z-scale)) 0 #5b544c,
+    calc(4.8px * var(--z-scale)) calc(6.2px * var(--z-scale)) 0 #453f39,
+    calc(5.5px * var(--z-scale)) calc(8.5px * var(--z-scale))
+      calc(10px * var(--z-scale)) rgba(10, 6, 2, 0.54),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset -1px -1px 1px rgba(48, 43, 38, 0.32);
+}
+
+.mj-tile.is-blocked svg {
+  filter: grayscale(0.75) brightness(0.78);
+  opacity: 0.76;
+}
+
+.mj-tile.is-blocked .mj-tile-tag {
+  color: #36302b;
+  opacity: 0.82;
+}
+
+/* Higher layers get a crisp rim so stacking reads immediately */
+.mj-tile[data-z="2"],
+.mj-tile[data-z="3"],
+.mj-tile[data-z="4"] {
+  border-top-color: rgba(255, 244, 214, 0.98);
+  border-left-color: rgba(255, 244, 214, 0.98);
+}
+.mj-tile[data-z="3"],
+.mj-tile[data-z="4"] {
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
 }
 
 /* Smooth Horizontal "No-Go" Bounce on Blocked Click */
@@ -528,33 +541,42 @@ h1 {
   border-color: #fff5c0;
   background:
     radial-gradient(
-      circle at 25% 20%,
-      rgba(255, 255, 255, 0.85),
-      transparent 60%
+      circle at 28% 18%,
+      rgba(255, 255, 255, 0.9),
+      transparent 58%
     ),
-    linear-gradient(145deg, #fff9e2 0%, #f8dc8c 65%, #e3b454 100%);
+    linear-gradient(170deg, #fffbe6 0%, #f9df98 65%, #e3b454 100%);
   box-shadow:
-    3px 4px 0 #c97b43,
-    5.5px 7px 0 #944d21,
+    2.5px 3.2px 0 #c97b43,
+    4.8px 5.8px 0 #944d21,
+    6.5px 8px 0 #6e3714,
     0 0 0 2.5px #ffd166,
     0 0 22px rgba(255, 209, 102, 0.85);
   z-index: 480 !important;
 }
 
-/* Blocking Tile Highlight (when Hint reveals what's trapping a buried pair) */
+/* Blocking Tile Highlight */
 .mj-tile.is-blocker {
   border-color: #fda4af;
   box-shadow:
-    3px 4px 0 #9f1239,
+    2.5px 3.2px 0 #9f1239,
+    4.5px 5.5px 0 #7f0e2d,
     0 0 0 2.5px #fb7185,
     0 0 18px rgba(244, 63, 94, 0.85);
 }
 
 .mj-tile.is-hint {
   border-color: #fff2cc;
-  background: linear-gradient(145deg, #fff6d9 0%, #f5cc74 70%, #dca142 100%);
+  background:
+    radial-gradient(
+      circle at 28% 18%,
+      rgba(255, 255, 255, 0.9),
+      transparent 58%
+    ),
+    linear-gradient(170deg, #fff8df 0%, #f7d27a 70%, #dca142 100%);
   box-shadow:
-    3px 4px 0 #944d21,
+    2.5px 3.2px 0 #944d21,
+    4.5px 5.5px 0 #6e3714,
     0 0 0 2.5px #ffe09e,
     0 0 20px rgba(242, 184, 87, 0.9);
   animation: hintPulse 0.75s ease-in-out infinite alternate;
@@ -563,7 +585,7 @@ h1 {
 /* Matched Pair Pop & Dissolve Animation */
 .mj-tile.is-clearing {
   border-color: #fff8dc;
-  background: linear-gradient(145deg, #fffbe8 0%, #f8d888 75%, #e3aa48 100%);
+  background: linear-gradient(170deg, #fffbe8 0%, #f8d888 75%, #e3aa48 100%);
   box-shadow:
     0 0 0 3px #ffe8a3,
     0 0 26px rgba(255, 224, 158, 0.95);
@@ -945,24 +967,37 @@ h1 {
     font-size: 8px;
     letter-spacing: 0.08em;
   }
+
   .mahjong-viewport {
-    aspect-ratio: 16 / 12.5;
+    max-height: 78vh;
   }
+
   .mj-tile {
-    border-radius: 6px;
-    padding: 2px 1px 1px;
-    box-shadow:
-      1px 1.5px 0 #c97b43,
-      2.5px 3px 0 #8a4d27,
-      3.5px 5px 8px rgba(18, 8, 3, 0.55);
+    justify-content: space-between;
+    padding: 4px 3px 3px;
   }
+
   .mj-tile svg {
-    width: 60%;
-    height: 60%;
+    width: 78%;
+    max-height: 58%;
   }
+
   .mj-tile-tag {
-    font-size: 6.5px;
-    max-width: 96%;
+    width: 100%;
+    flex: 0 0 auto;
+    padding: 0 1px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: clamp(7px, 0.68vw, 10.5px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #4a2a16;
+    line-height: 1.02;
+    word-break: break-word;
   }
   .controls-panel {
     display: flex;
@@ -1127,11 +1162,11 @@ h1 {
     height: 100%;
   }
   .mj-tile svg {
-    width: 52%;
-    height: 52%;
+    width: 74%;
+    height: 70%;
   }
   .mj-tile-tag {
-    font-size: 7px;
+    font-size: 8px;
   }
   .controls-panel {
     flex: 0 0 auto;

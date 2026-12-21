@@ -13,6 +13,7 @@
     const SOLVER_BUDGET_MS = 80
     const BG_MUSIC_VOLUME = 0.08
     const MATCH_CLEAR_MS = utils.prefersReducedMotion() ? 0 : 200
+    const MATCH_ANIM_MS = utils.prefersReducedMotion() ? 0 : 240
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
@@ -200,7 +201,7 @@
     TILE_DEFS.forEach((def) => {
         def.refinedSvg = def.svg
             .replace(/#2a1810/g, "#6b442a")
-            .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.35"')
+            .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.8"')
     })
 
     // --- Board Layouts for Lunch (48), Dinner (72), Banquet (144) ---
@@ -457,7 +458,7 @@
         let blockedRight = false
         for (const other of activeTiles) {
             if (other.id === tile.id || other.removed) continue
-            if (other.z === tile.z + 1) {
+            if (other.z > tile.z) {
                 const overlapX = Math.abs(other.x - tile.x) < 2
                 const overlapY = Math.abs(other.y - tile.y) < 2
                 if (overlapX && overlapY) return false
@@ -517,7 +518,29 @@
         return shuffleArray(pool)
     }
 
-    const verifiedSeeds = { easy: [], medium: [], hard: [] }
+    const SEEDS_STORAGE_KEY = "arcade_feast_seeds_v1"
+    const verifiedSeeds = (() => {
+        const fallback = { easy: [], medium: [], hard: [] }
+        try {
+            const raw = localStorage.getItem(SEEDS_STORAGE_KEY)
+            if (!raw) return fallback
+            const parsed = JSON.parse(raw)
+            for (const k of ["easy", "medium", "hard"]) {
+                if (!Array.isArray(parsed[k])) parsed[k] = []
+            }
+            return parsed
+        } catch {
+            return fallback
+        }
+    })()
+
+    function persistSeeds() {
+        try {
+            localStorage.setItem(SEEDS_STORAGE_KEY, JSON.stringify(verifiedSeeds))
+        } catch {
+            // storage blocked — seeds stay in-memory only
+        }
+    }
 
     function isDeadEndState(simTiles) {
         let remaining = 0
@@ -592,6 +615,7 @@
         if (removalOrder) {
             if (verifiedSeeds[diff].length < 5) {
                 verifiedSeeds[diff].push(removalOrder)
+                persistSeeds()
             }
         } else if (verifiedSeeds[diff].length > 0) {
             const pool = verifiedSeeds[diff]
@@ -615,24 +639,39 @@
             return finalTiles
         }
 
-        // Scrambled fallback if budget expires before any seed is cached
-        const fallbackTiles = layout.map((pos, idx) => ({
+        // Last resort: no seed cached and solver timed out.
+        // Retry once with a much larger budget — this only runs on first-ever load.
+        const retryOrder = solveRemovalOrder(layout, performance.now() + 2000)
+        if (retryOrder) {
+            verifiedSeeds[diff].push(retryOrder)
+            persistSeeds()
+            const finalTiles = layout.map((pos, idx) => ({
+                id: idx,
+                x: pos.x,
+                y: pos.y,
+                z: pos.z,
+                removed: false,
+                def: null
+            }))
+            retryOrder.forEach(([idA, idB], pairIdx) => {
+                const pair = pairPool[Math.min(pairIdx, pairPool.length - 1)]
+                finalTiles[idA].def = pair[0]
+                finalTiles[idB].def = pair[1]
+            })
+            return finalTiles
+        }
+
+        // Truly impossible (should never happen). Deal the layout as-is rather than
+        // silently giving the player a rigged board; the shuffle tool can rescue them.
+        const rescueTiles = layout.map((pos, idx) => ({
             id: idx,
             x: pos.x,
             y: pos.y,
             z: pos.z,
             removed: false,
-            def: null
+            def: pairPool[Math.min(Math.floor(idx / 2), pairPool.length - 1)][idx % 2]
         }))
-        const freeFirst = shuffleArray(fallbackTiles.filter((t) => isTileFree(t, fallbackTiles)))
-        const buried = shuffleArray(fallbackTiles.filter((t) => !freeFirst.includes(t)))
-        const ordered = [...freeFirst, ...buried]
-        for (let i = 0; i + 1 < ordered.length; i += 2) {
-            const pair = pairPool[Math.min(Math.floor(i / 2), pairPool.length - 1)]
-            ordered[i].def = pair[0]
-            ordered[i + 1].def = pair[1]
-        }
-        return fallbackTiles
+        return rescueTiles
     }
 
     // --- Game State & DOM References ---
@@ -653,7 +692,8 @@
         shufflesUsed: 0,
         seconds: 0,
         timerHandle: null,
-        overlayMode: null
+        overlayMode: null,
+        undoLockUntil: 0
     }
     const tileEls = new Map()
     const tileById = new Map()
@@ -721,8 +761,6 @@
             el.setAttribute("aria-label", fullTitle)
             el.title = fullTitle
             el.classList.toggle("is-bonus", Boolean(tile.def.bonus))
-            const svgEl = el.querySelector("svg")
-            if (svgEl) svgEl.innerHTML = tile.def.refinedSvg
 
             const tagEl = el.querySelector(".mj-tile-tag")
             if (tagEl) tagEl.textContent = shortLabel
@@ -799,7 +837,18 @@
         }
     }
 
+    let cachedMatches = null
+    let cacheVersion = 0
+    let lastTilesVersion = -1
+
+    function invalidateMatchCache() {
+        cacheVersion++
+    }
+
     function findAvailableMatches() {
+        if (cachedMatches !== null && lastTilesVersion === cacheVersion) {
+            return cachedMatches
+        }
         const free = state.tiles.filter((tile) => isTileFree(tile, state.tiles))
         const matches = []
         for (let i = 0; i < free.length; i++) {
@@ -809,8 +858,11 @@
                 }
             }
         }
+        cachedMatches = matches
+        lastTilesVersion = cacheVersion
         return matches
     }
+
     function startTimer() {
         clearInterval(state.timerHandle)
         state.timerHandle = setInterval(() => {
@@ -834,6 +886,7 @@
         updateToolLabels()
         shuffleBtn.classList.toggle("is-urgent", openMatches.length === 0 && state.shufflesLeft > 0)
     }
+
     function rebuildBoard() {
         boardEl.innerHTML = ""
         tileEls.clear()
@@ -844,12 +897,32 @@
             if (tile.x + 2 > maxX) maxX = tile.x + 2
             if (tile.y + 2 > maxY) maxY = tile.y + 2
         }
-        const padX = 4
-        const padY = 5
-        const usableW = 100 - padX * 2
-        const usableH = 100 - padY * 2
-        const tileW = (2 / maxX) * usableW
-        const tileH = (2 / maxY) * usableH
+
+        const cols = maxX / 2
+        const rows = maxY / 2
+
+        // True visual portrait ratio (width / height) of each tile in pixels
+        const TILE_ASPECT = 0.72
+
+        // Lock the board container's own aspect ratio to match the tile grid
+        const viewportEl = boardEl.closest(".mahjong-viewport")
+        if (viewportEl) {
+            const boardAspect = (cols * TILE_ASPECT) / rows
+            viewportEl.style.setProperty("--board-aspect", `${boardAspect.toFixed(4)} / 1`)
+        }
+
+        const padX = 1.2
+        const padY = 1.4
+        const cellW = (100 - padX * 2) / cols
+        const cellH = (100 - padY * 2) / rows
+
+        // 0.99 leaves a hairline seam between adjacent tiles so 3D bevels read crisply
+        const tileW = cellW * 0.99
+        const tileH = cellH * 0.99
+
+        // Compact 3D stack lift per z-layer (in % of a single tile)
+        const liftX = cellW * 0.14
+        const liftY = cellH * 0.16
 
         const sorted = [...state.tiles].sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x))
         const d = dict()
@@ -858,24 +931,26 @@
             const el = document.createElement("button")
             el.type = "button"
             el.className = "mj-tile" + (tile.def.bonus ? " is-bonus" : "")
-            const offsetX = -tile.z * 0.55
-            const offsetY = -tile.z * 0.85
-            el.style.left = (padX + (tile.x / maxX) * usableW + offsetX).toFixed(2) + "%"
-            el.style.top = (padY + (tile.y / maxY) * usableH + offsetY).toFixed(2) + "%"
-            el.style.width = (tileW * 0.95).toFixed(2) + "%"
-            el.style.height = (tileH * 0.94).toFixed(2) + "%"
+
+            const leftPct = padX + (tile.x / 2) * cellW - tile.z * liftX
+            const topPct = padY + (tile.y / 2) * cellH - tile.z * liftY
+
+            el.style.left = leftPct.toFixed(3) + "%"
+            el.style.top = topPct.toFixed(3) + "%"
+            el.style.width = tileW.toFixed(3) + "%"
+            el.style.height = tileH.toFixed(3) + "%"
             el.style.zIndex = String(tile.z * 100 + tile.y * 5 + tile.x)
 
-            // Subtle natural elevation warmth
-            const layerLight = 0.96 + tile.z * 0.025
+            const layerLight = 0.96 + tile.z * 0.02
             el.style.filter = `brightness(${layerLight.toFixed(3)})`
+            el.style.setProperty("--tile-z", String(tile.z))
+            el.dataset.z = String(tile.z)
 
             const fullTitle = d.tiles[tile.def.id] || tile.def.id.toUpperCase()
             const shortLabel = (d.shortTiles && d.shortTiles[tile.def.id]) || fullTitle
             el.setAttribute("aria-label", fullTitle)
             el.title = fullTitle
 
-            // Delicate painted-porcelain linework instead of heavy black cartoon outlines
             el.innerHTML =
                 `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.refinedSvg}</svg>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
@@ -883,19 +958,19 @@
             el.addEventListener("click", () => handleTileClick(tile, el))
 
             el.classList.add("is-dealing")
-            el.style.animationDelay = (tile.z * 35) + "ms"
+            el.style.animationDelay = (tile.z * 30) + "ms"
             el.addEventListener("animationend", () => {
                 el.classList.remove("is-dealing")
                 el.style.animationDelay = ""
             }, { once: true })
 
             boardEl.appendChild(el)
-
             tileEls.set(tile.id, el)
         }
 
         renderBoard(false)
     }
+
     function renderBoard(needsRebuild = false) {
         if (needsRebuild) {
             rebuildBoard()
@@ -985,7 +1060,15 @@
                 if (b) b.removed = true
                 state.history.push([idA, idB])
                 state.clearingIds = []
+                state.undoLockUntil = performance.now() + MATCH_ANIM_MS
+                invalidateMatchCache()
                 renderBoard(false)
+                // Re-render once the animation grace period ends so any UI
+                // that depended on undoLockUntil can refresh
+                window.setTimeout(() => {
+                    if (state.overlayMode) return
+                    renderBoard(false)
+                }, MATCH_ANIM_MS + 10)
             }, MATCH_CLEAR_MS)
         } else {
             state.selectedId = tile.id
@@ -993,14 +1076,18 @@
             renderBoard(false)
         }
     }
+
     function handleUndo() {
         audio.init()
+        if (state.clearTimerId !== null) return
+        if (performance.now() < state.undoLockUntil) return
         if (state.history.length === 0 || state.overlayMode || state.clearingIds.length > 0) return
         const [idA, idB] = state.history.pop()
         const a = tileById.get(idA)
         const b = tileById.get(idB)
         if (a) a.removed = false
         if (b) b.removed = false
+        invalidateMatchCache()
         state.selectedId = null
         state.hintIds = []
         state.blockerIds = []
@@ -1074,6 +1161,7 @@
 
     function handleShuffle() {
         audio.init()
+        if (state.clearTimerId !== null) return
         if (state.shufflesLeft <= 0 || state.overlayMode || state.clearingIds.length > 0) return
         const active = state.tiles.filter((t) => !t.removed)
         if (active.length < 2) return
@@ -1147,6 +1235,7 @@
             }
         }
 
+        invalidateMatchCache()
         state.shufflesLeft = Math.max(0, state.shufflesLeft - 1)
         state.shufflesUsed++
         state.history = []
@@ -1161,6 +1250,7 @@
 
     function handleClearSelection() {
         audio.init()
+        if (state.overlayMode || state.clearingIds.length > 0) return
         if (state.selectedId === null && state.hintIds.length === 0 && state.blockerIds.length === 0) return
         state.selectedId = null
         state.hintIds = []
@@ -1231,6 +1321,7 @@
             btn.classList.toggle("is-active", btn.dataset.diff === state.diff)
         })
         state.tiles = generateSolvableTiles(state.diff)
+        invalidateMatchCache()
         tileById.clear()
         for (const t of state.tiles) tileById.set(t.id, t)
         state.selectedId = null
@@ -1313,7 +1404,7 @@
         if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
             e.preventDefault()
-            handleUndo()
+            if (!undoBtn || !undoBtn.disabled) handleUndo()
             return
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return
