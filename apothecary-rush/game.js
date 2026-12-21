@@ -1,5 +1,12 @@
+(() => {
+"use strict"
+
+const shared = window.ArcadeShared || {}
+const storage = shared.storage
+const utils = shared.utils
+const audioShared = shared.audio
+
 const BG_IMAGES = {
-  menu: "assets/bg-menu.webp",
   day: "assets/bg-day.webp",
   night: "assets/bg-night.webp",
   cnas: "assets/bg-cnas.webp",
@@ -159,7 +166,6 @@ const DIFFICULTIES = {
   },
 }
 let selectedDifficultyKey = "normal"
-const LANGUAGE_STORAGE_KEY = "arcade_lang"
 const I18N = {
   ro: {
     gameTitle: "Farmacia Diana",
@@ -242,7 +248,7 @@ const I18N = {
         description:
           "Noapte cu surprize: felinarul urmărește cutia, iar lumina se schimbă pe parcursul turei.",
         pace: "Lejer",
-        tip: "Bonusuri de gardă: Ceai de tei (+30) pentru o cutie mai mare. Esspresso dublu (+20) pentru vedere clară. Melatonina (+35) - prinde 3 pentru badge Bufnița farmaciei. Termină cu 3 vieți și prinde 2 Rețete de Urgență (+45) pentru badge Îngerul de Gardă.",
+        tip: "Bonusuri de gardă: Ceai de tei (+30) pentru o cutie mai mare. Espresso dublu (+20) pentru vedere clară. Melatonina (+35) - prinde 3 pentru badge Bufnița farmaciei. Termină cu 3 vieți și prinde 2 Rețete de Urgență (+45) pentru badge Îngerul de Gardă.",
       },
       normal: {
         label: "Tura de Zi",
@@ -499,12 +505,8 @@ const I18N = {
   },
 }
 function loadSavedLanguage() {
-  try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem("farmaciaDianaLanguage")
-    return saved && I18N[saved] ? saved : "en"
-  } catch {
-    return "en"
-  }
+  const saved = storage.getLang(["farmaciaDianaLanguage"])
+  return I18N[saved] ? saved : "en"
 }
 let currentLanguage = loadSavedLanguage()
 function getStrings() {
@@ -517,21 +519,19 @@ function getDifficultyText(key) {
   return getStrings().difficulties[key] || I18N.en.difficulties[key]
 }
 function updatePauseButtonLabel() {
+  const pauseBtn = document.getElementById("pauseButton")
+  if (!pauseBtn) return
   const strings = getStrings()
   const label = game.paused
     ? strings.pauseButtonPaused
     : strings.pauseButtonActive
-  document.getElementById("pauseButton").innerHTML =
+  pauseBtn.innerHTML =
     `${label} <span class="key-hint">(P)</span>`
 }
 function setLanguage(lang) {
   if (!I18N[lang]) return
   currentLanguage = lang
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, lang)
-  } catch {
-    // Storage is optional in restricted browsing contexts.
-  }
+  storage.setLang(lang)
   applyLanguage()
 }
 function applyLanguage() {
@@ -544,10 +544,7 @@ function applyLanguage() {
       button.classList.toggle("is-active", active)
       button.setAttribute("aria-pressed", String(active))
     })
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const value = strings[el.dataset.i18n]
-    if (typeof value === "string") el.textContent = value
-  })
+  utils.applyDataI18n(strings)
   document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
     const value = strings[el.dataset.i18nAriaLabel]
     if (typeof value === "string") el.setAttribute("aria-label", value)
@@ -556,7 +553,7 @@ function applyLanguage() {
   updatePauseButtonLabel()
   updateDifficultyMenu(selectedDifficultyKey)
 }
-//
+
 function createNightDropTimers(difficulty) {
   const schedule = difficulty.nightDrops
   if (!schedule) return null
@@ -572,51 +569,47 @@ function createNightDropTimers(difficulty) {
 
 let audioCtx = null,
   audioUnavailable = false,
-  isMuted = localStorage.getItem("arcade_bgm") === "off" && localStorage.getItem("arcade_sfx") === "off"
+  isMuted = !storage.getBgmEnabled(true) && !storage.getSfxEnabled(true)
 let masterGain = null,
   delayNode = null,
   feedbackGain = null,
   delayWet = null,
   noiseBuffer = null
-let backgroundMusicTimer = null,
-  backgroundMusicActive = false,
-  backgroundMusicStep = 0
-let backgroundMusicKey = null,
-  backgroundMusicForRound = false
+let bgMusicTimer = null,
+  bgMusicActive = false,
+  bgMusicStep = 0
+let bgMusicKey = null,
+  bgMusicForRound = false
 
-const MAIN_BGM_SRC = "assets/bgm-pharmacy.mp3"
-const XMAS_BGM_SRC = "assets/bgm-xmas.mp3"
-const BGM_VOLUME = 0.28
+const MAIN_BG_MUSIC_SRC = "assets/bgm-pharmacy.mp3"
+const XMAS_BG_MUSIC_SRC = "../shared/assets/bgm-xmas.mp3"
+const BG_MUSIC_VOLUME = 0.28
 
-let bgmMode = "none" // "none" | "mp3" | "synth"
+let bgMusicMode = "none" // "none" | "mp3" | "xmas" | "synth"
 let mainMp3Available = true
 let xmasMp3Available = true
 
-function createBgmElement(src, onUnavailable) {
-  const audio = new Audio()
-  audio.loop = true
-  audio.preload = "auto"
-  audio.volume = isMuted ? 0 : BGM_VOLUME
+function createBgMusicElement(src, onUnavailable) {
+  const audio = audioShared.createBgmElement(src, isMuted ? 0 : BG_MUSIC_VOLUME)
   audio.addEventListener("error", () => {
     onUnavailable()
-    if (bgmMode === "mp3") {
-      bgmMode = "none"
+    if (bgMusicMode === "mp3") {
+      bgMusicMode = "none"
       startBackgroundMusic()
     }
   })
-  audio.src = src
   return audio
 }
 
-const mainBgmAudio = createBgmElement(MAIN_BGM_SRC, () => {
+const mainBgMusicAudio = createBgMusicElement(MAIN_BG_MUSIC_SRC, () => {
   mainMp3Available = false
-  console.warn(`Could not load background music from ${MAIN_BGM_SRC}.`)
+  console.warn(`Could not load background music from ${MAIN_BG_MUSIC_SRC}.`)
 })
 
-const xmasBgmAudio = createBgmElement(XMAS_BGM_SRC, () => {
+const xmasBgMusicAudio = createBgMusicElement(XMAS_BG_MUSIC_SRC, () => {
   xmasMp3Available = false
   console.warn(
-    `Could not load Christmas song from ${XMAS_BGM_SRC}; falling back to synth.`,
+    `Could not load Christmas song from ${XMAS_BG_MUSIC_SRC}; falling back to synth.`,
   )
 })
 
@@ -671,8 +664,7 @@ function getAudioContext() {
   if (audioUnavailable) return null
   try {
     if (!audioCtx) {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext
+      const AudioContextClass = audioShared.getAudioContextConstructor()
       if (!AudioContextClass)
         throw new Error("Web Audio is not supported in this browser.")
       audioCtx = new AudioContextClass()
@@ -689,14 +681,7 @@ function getAudioContext() {
       feedbackGain.connect(delayNode)
       delayNode.connect(delayWet)
       delayWet.connect(masterGain)
-      noiseBuffer = audioCtx.createBuffer(
-        1,
-        audioCtx.sampleRate * 0.2,
-        audioCtx.sampleRate,
-      )
-      const noise = noiseBuffer.getChannelData(0)
-      for (let i = 0; i < noise.length; i++)
-        noise[i] = Math.random() * 2 - 1
+      noiseBuffer = audioShared.createNoiseBuffer(audioCtx, 0.2)
     }
     if (audioCtx.state === "suspended")
       audioCtx
@@ -744,7 +729,7 @@ function playPad(
 }
 
 function midiHz(note) {
-  return 440 * 2 ** ((note - 69) / 12)
+  return audioShared.midiHz(note)
 }
 
 function beep(frequency, duration = 0.12, type = "sine", volume = 0.1) {
@@ -800,13 +785,13 @@ function playHat() {
 }
 
 function scheduleBackgroundMusicStep() {
-  if (!backgroundMusicActive || isMuted || game.paused || document.hidden)
+  if (!bgMusicActive || isMuted || game.paused || document.hidden)
     return
-  const style = SOUNDTRACKS[backgroundMusicKey]
+  const style = SOUNDTRACKS[bgMusicKey]
   if (!style)
-    throw new Error(`Unknown soundtrack: ${backgroundMusicKey}`)
-  const step = backgroundMusicStep % 8,
-    bar = Math.floor(backgroundMusicStep / 8) % style.roots.length,
+    throw new Error(`Unknown soundtrack: ${bgMusicKey}`)
+  const step = bgMusicStep % 8,
+    bar = Math.floor(bgMusicStep / 8) % style.roots.length,
     beat = 60 / style.tempo,
     root = style.roots[bar]
   const note = root + 12 + style.scale[style.pattern[step]]
@@ -815,7 +800,7 @@ function scheduleBackgroundMusicStep() {
     beat * 0.95,
     style.cutoff,
     style.gain,
-    Math.sin(backgroundMusicStep * 0.4) * 0.28,
+    Math.sin(bgMusicStep * 0.4) * 0.28,
   )
   if (step === 0)
     for (const interval of style.chord)
@@ -828,31 +813,31 @@ function scheduleBackgroundMusicStep() {
       )
   if (style.kick & (1 << step)) playKick()
   if (style.hat & (1 << step)) playHat()
-  backgroundMusicStep++
-  backgroundMusicTimer = setTimeout(
+  bgMusicStep++
+  bgMusicTimer = setTimeout(
     scheduleBackgroundMusicStep,
     beat * 500,
   )
 }
 
 function stopSynthMusic() {
-  if (backgroundMusicTimer !== null) {
-    clearTimeout(backgroundMusicTimer)
-    backgroundMusicTimer = null
+  if (bgMusicTimer !== null) {
+    clearTimeout(bgMusicTimer)
+    bgMusicTimer = null
   }
-  backgroundMusicActive = false
-  backgroundMusicStep = 0
-  backgroundMusicKey = null
+  bgMusicActive = false
+  bgMusicStep = 0
+  bgMusicKey = null
 }
 
 function stopBackgroundMusic() {
   stopSynthMusic()
-  bgmMode = "none"
-  mainBgmAudio.pause()
-  xmasBgmAudio.pause()
+  bgMusicMode = "none"
+  mainBgMusicAudio.pause()
+  xmasBgMusicAudio.pause()
 }
 
-function getDesiredBgmMode() {
+function getDesiredBgMusicMode() {
   if (isMuted || document.hidden) return "none"
   if (game.running && game.paused) return "none"
   if (game.running && selectedDifficultyKey === "christmas") {
@@ -862,7 +847,7 @@ function getDesiredBgmMode() {
 }
 
 function startSynthMusicForCurrentMode() {
-  if (isMuted || document.hidden || !backgroundMusicForRound) return
+  if (isMuted || document.hidden || !bgMusicForRound) return
   if (game.running && game.paused) return
   const trackKey =
     game.running && selectedDifficultyKey === "christmas"
@@ -870,19 +855,19 @@ function startSynthMusicForCurrentMode() {
       : SOUNDTRACKS[selectedDifficultyKey]
         ? selectedDifficultyKey
         : "normal"
-  if (bgmMode === "synth" && backgroundMusicActive && backgroundMusicKey === trackKey)
+  if (bgMusicMode === "synth" && bgMusicActive && bgMusicKey === trackKey)
     return
   stopSynthMusic()
   if (!getAudioContext()) return
-  bgmMode = "synth"
-  backgroundMusicKey = trackKey
-  backgroundMusicActive = true
+  bgMusicMode = "synth"
+  bgMusicKey = trackKey
+  bgMusicActive = true
   scheduleBackgroundMusicStep()
 }
 
 function tryPlayMp3Audio(audio) {
-  audio.volume = isMuted ? 0 : BGM_VOLUME
-  if (!audio.paused && bgmMode === "mp3") return Promise.resolve(true)
+  audio.volume = isMuted ? 0 : BG_MUSIC_VOLUME
+  if (!audio.paused && bgMusicMode === "mp3") return Promise.resolve(true)
 
   let playPromise
   try {
@@ -897,24 +882,24 @@ function tryPlayMp3Audio(audio) {
 
   return playPromise
     .then(() => {
-      if (getDesiredBgmMode() === "none" || audio.paused) return false
+      if (getDesiredBgMusicMode() === "none" || audio.paused) return false
       stopSynthMusic()
-      bgmMode = "mp3"
+      bgMusicMode = "mp3"
       return true
     })
     .catch(() => false)
 }
 
 function startBackgroundMusic() {
-  const desired = getDesiredBgmMode()
+  const desired = getDesiredBgMusicMode()
   if (desired === "none") {
     stopBackgroundMusic()
     return
   }
 
   const isXmas = desired === "xmas"
-  const activeAudio = isXmas ? xmasBgmAudio : mainBgmAudio
-  const inactiveAudio = isXmas ? mainBgmAudio : xmasBgmAudio
+  const activeAudio = isXmas ? xmasBgMusicAudio : mainBgMusicAudio
+  const inactiveAudio = isXmas ? mainBgMusicAudio : xmasBgMusicAudio
   const mp3Available = isXmas ? xmasMp3Available : mainMp3Available
 
   inactiveAudio.pause()
@@ -924,7 +909,7 @@ function startBackgroundMusic() {
       // Only fall back to 8-bit synth if the MP3 actually broke/errored out,
       // NOT when the browser is simply waiting for the user's first click.
       const stillAvailable = isXmas ? xmasMp3Available : mainMp3Available
-      if (!played && !stillAvailable && getDesiredBgmMode() === desired) {
+      if (!played && !stillAvailable && getDesiredBgMusicMode() === desired) {
         startSynthMusicForCurrentMode()
       }
     })
@@ -964,12 +949,12 @@ function playCatchSound() {
 
 function playPowerUpSound() {
   // Warm ascending major-9th arpeggio chime for Coffee / Mulled Wine / Bonus Rx
-  const notes = new Array(
-    new Array(587.33, 0.09, 0.085, 0),
-    new Array(739.99, 0.09, 0.085, 65),
-    new Array(880.0, 0.11, 0.09, 130),
-    new Array(1174.66, 0.18, 0.08, 195),
-  )
+  const notes = [
+    [587.33, 0.09, 0.085, 0],
+    [739.99, 0.09, 0.085, 65],
+    [880.0, 0.11, 0.09, 130],
+    [1174.66, 0.18, 0.08, 195],
+  ]
   playChime(notes)
 }
 
@@ -978,7 +963,7 @@ function playAntibioticAlert() {
   const c = getAudioContext()
   if (!c || isMuted) return
   const now = c.currentTime
-  const tones = new Array(330, 235)
+  const tones = [330, 235]
 
   tones.forEach((freq, idx) => {
     const start = now + idx * 0.11
@@ -1004,116 +989,98 @@ function playAntibioticAlert() {
 }
 function playScheduledBonusCue() {
   // Gentle pharmacy counter bell ping (E5 -> B5)
-  playChime(
-    new Array(
-      new Array(659.25, 0.12, 0.05, 0),
-      new Array(987.77, 0.18, 0.045, 90),
-    ),
-  )
+  playChime([
+    [659.25, 0.12, 0.05, 0],
+    [987.77, 0.18, 0.045, 90],
+  ])
 }
 
 function playClosingRushCue() {
   // Urgent three-pulse register rush fanfare (C5 -> E5 -> G5 -> C6)
-  playChime(
-    new Array(
-      new Array(523.25, 0.1, 0.065, 0),
-      new Array(659.25, 0.1, 0.065, 85),
-      new Array(783.99, 0.1, 0.065, 170),
-      new Array(1046.5, 0.22, 0.075, 255),
-    ),
-  )
+  playChime([
+    [523.25, 0.1, 0.065, 0],
+    [659.25, 0.1, 0.065, 85],
+    [783.99, 0.1, 0.065, 170],
+    [1046.5, 0.22, 0.075, 255],
+  ])
 }
 
 function playLindenTeaChime() {
   // Soothing, warm chamomile/linden harp chord (C5 -> G5 -> B5 -> D6)
-  playChime(
-    new Array(
-      new Array(523.25, 0.28, 0.045, 0),
-      new Array(783.99, 0.3, 0.04, 110),
-      new Array(987.77, 0.32, 0.04, 220),
-      new Array(1174.66, 0.38, 0.035, 330),
-    ),
-  )
+  playChime([
+    [523.25, 0.28, 0.045, 0],
+    [783.99, 0.3, 0.04, 110],
+    [987.77, 0.32, 0.04, 220],
+    [1174.66, 0.38, 0.035, 330],
+  ])
 }
 
 function playNightWindowBell() {
   // Crisp brass night-service window ding-dong (E6 -> B5)
-  playChime(
-    new Array(
-      new Array(1318.51, 0.16, 0.07, 0),
-      new Array(987.77, 0.28, 0.06, 130),
-    ),
-  )
+  playChime([
+    [1318.51, 0.16, 0.07, 0],
+    [987.77, 0.28, 0.06, 130],
+  ])
 }
 
 function playEmergencyCatchChime() {
   // Bright hero-rescue two-tone triad (G5 -> B5 -> D6 -> G6)
-  playChime(
-    new Array(
-      new Array(783.99, 0.09, 0.065, 0),
-      new Array(987.77, 0.09, 0.065, 65),
-      new Array(1174.66, 0.09, 0.065, 130),
-      new Array(1567.98, 0.2, 0.07, 195),
-    ),
-  )
+  playChime([
+    [783.99, 0.09, 0.065, 0],
+    [987.77, 0.09, 0.065, 65],
+    [1174.66, 0.09, 0.065, 130],
+    [1567.98, 0.2, 0.07, 195],
+  ])
 }
 
 function playDoubleEspressoArpeggio() {
   // Super-fast caffeinated 5-note zipper arpeggio (G4 -> B4 -> D5 -> G5 -> B5)
-  playChime(
-    new Array(
-      new Array(392.0, 0.07, 0.06, 0),
-      new Array(493.88, 0.07, 0.06, 50),
-      new Array(587.33, 0.07, 0.065, 100),
-      new Array(783.99, 0.08, 0.07, 150),
-      new Array(987.77, 0.16, 0.075, 200),
-    ),
-  )
+  playChime([
+    [392.0, 0.07, 0.06, 0],
+    [493.88, 0.07, 0.06, 50],
+    [587.33, 0.07, 0.065, 100],
+    [783.99, 0.08, 0.07, 150],
+    [987.77, 0.16, 0.075, 200],
+  ])
 }
 
 function playHolidayChime() {
   // Sparkling sleigh-bell holiday chord (E5 -> G#5 -> B5 -> E6)
-  playChime(
-    new Array(
-      new Array(659.25, 0.12, 0.085, 0),
-      new Array(830.61, 0.12, 0.085, 75),
-      new Array(987.77, 0.14, 0.09, 150),
-      new Array(1318.51, 0.26, 0.09, 225),
-    ),
-  )
+  playChime([
+    [659.25, 0.12, 0.085, 0],
+    [830.61, 0.12, 0.085, 75],
+    [987.77, 0.14, 0.09, 150],
+    [1318.51, 0.26, 0.09, 225],
+  ])
 }
 
 function playGameOverSound() {
   // Classic retro "shift closed" descending cadence (G4 -> F4 -> E4 -> D4 -> C4)
-  playChime(
-    new Array(
-      new Array(392.0, 0.14, 0.075, 0),
-      new Array(349.23, 0.14, 0.075, 130),
-      new Array(329.63, 0.14, 0.075, 260),
-      new Array(293.66, 0.16, 0.075, 390),
-      new Array(261.63, 0.36, 0.085, 520),
-    ),
-  )
+  playChime([
+    [392.0, 0.14, 0.075, 0],
+    [349.23, 0.14, 0.075, 130],
+    [329.63, 0.14, 0.075, 260],
+    [293.66, 0.16, 0.075, 390],
+    [261.63, 0.36, 0.085, 520],
+  ])
 }
 
 function primeAudioContext() {
   if (!isMuted && !document.hidden) {
     getAudioContext()
   }
-  const desired = getDesiredBgmMode()
+  const desired = getDesiredBgMusicMode()
   if (desired === "none") return
-  if (bgmMode === "none" || (bgmMode === "synth" && !backgroundMusicActive)) {
+  if (bgMusicMode === "none" || (bgMusicMode === "synth" && !bgMusicActive)) {
     startBackgroundMusic()
-  } else if (desired === "mp3" && mainMp3Available && mainBgmAudio.paused) {
+  } else if (desired === "mp3" && mainMp3Available && mainBgMusicAudio.paused) {
     startBackgroundMusic()
-  } else if (desired === "xmas" && xmasMp3Available && xmasBgmAudio.paused) {
+  } else if (desired === "xmas" && xmasMp3Available && xmasBgMusicAudio.paused) {
     startBackgroundMusic()
   }
 }
 
-document.addEventListener("pointerdown", primeAudioContext)
-document.addEventListener("touchstart", primeAudioContext, { passive: true })
-document.addEventListener("keydown", primeAudioContext)
+audioShared.bindUnlockOnFirstGesture(primeAudioContext)
 window.addEventListener("pageshow", () => {
   startBackgroundMusic()
 })
@@ -1138,11 +1105,11 @@ function updateMuteButtons() {
 
 function toggleMute() {
   isMuted = !isMuted
-  localStorage.setItem("arcade_bgm", isMuted ? "off" : "on")
-  localStorage.setItem("arcade_sfx", isMuted ? "off" : "on")
-  const bgmVolume = isMuted ? 0 : 0.28
-  mainBgmAudio.volume = bgmVolume
-  xmasBgmAudio.volume = bgmVolume
+  storage.setBgmEnabled(!isMuted)
+  storage.setSfxEnabled(!isMuted)
+  const bgMusicVolume = isMuted ? 0 : BG_MUSIC_VOLUME
+  mainBgMusicAudio.volume = bgMusicVolume
+  xmasBgMusicAudio.volume = bgMusicVolume
   if (!isMuted) getAudioContext()
   if (masterGain && audioCtx) {
     masterGain.gain.setTargetAtTime(
@@ -1160,28 +1127,8 @@ function toggleMute() {
   updateMuteButtons()
 }
 
-function isTouchDevice() {
-  return navigator.maxTouchPoints > 0 || "ontouchstart" in window
-}
-function requestGameFullscreen() {
-  try {
-    if (document.fullscreenElement) {
-      if (typeof document.exitFullscreen === "function") {
-        const exitReq = document.exitFullscreen()
-        if (exitReq && typeof exitReq.catch === "function")
-          exitReq.catch(() => { })
-      }
-      return
-    }
-    if (typeof document.documentElement.requestFullscreen !== "function")
-      return
-    const request = document.documentElement.requestFullscreen()
-    if (request && typeof request.catch === "function")
-      request.catch(() => { })
-  } catch {
-    // Fullscreen is optional and browsers may deny the request.
-  }
-}
+const isTouchDevice = utils.isTouchDevice
+const requestGameFullscreen = () => utils.requestGameFullscreen(document.documentElement)
 
 const canvas = document.getElementById("canvas")
 const ctx = canvas.getContext("2d")
@@ -1284,14 +1231,10 @@ for (let i = 0; i < 75; i++) {
     vx: (-0.2 + Math.random() * 0.4) * depth,
     vy: (0.4 + Math.random() * 0.65) * depth,
     alpha: Math.min(0.9, (0.3 + Math.random() * 0.45) * depth),
-    swayPhase: Math.random() * Math.PI * 2,
-    swaySpeed: 0.015 + Math.random() * 0.02,
   })
 }
 
-const prefersReducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)",
-).matches
+const prefersReducedMotion = utils.prefersReducedMotion()
 let fogOffset = 0
 const CHRISTMAS_LIGHT_COLORS = [
   "#ff4d5a",
@@ -1514,6 +1457,8 @@ function drawBackground() {
 // Game state
 let game = {
   running: false,
+  paused: false,
+  difficultyKey: "normal",
   score: 0,
   lives: 3,
   timeLeft: CONFIG.gameDuration,
@@ -1547,6 +1492,7 @@ let game = {
   spawnRate: DIFFICULTIES.normal.spawnInterval,
 }
 let rafId = null
+let bgRafId = null
 let pausedForVisibility = false
 // ===== Shapes =====
 function makePillPath(r, height) {
@@ -2111,17 +2057,19 @@ function collectObject(o) {
 }
 
 function showFloatingText(x, y, text, color) {
+  if (!gameElement) return
   const label = document.createElement("span")
   label.className = "floating-text"
   label.textContent = text
   label.style.left = `${x}px`
   label.style.top = `${y}px`
   label.style.color = color
-  document.getElementById("game").appendChild(label)
+  gameElement.appendChild(label)
   setTimeout(() => label.remove(), 800)
 }
 
 function collectBurst(x, y, color) {
+  if (!gameElement) return
   for (let i = 0; i < 8; i++) {
     const p = document.createElement("div")
     const angle = (i / 8) * Math.PI * 2
@@ -2134,7 +2082,7 @@ function collectBurst(x, y, color) {
       transition: transform 0.4s ease-out, opacity 0.4s;
     `
     p.className = "burst"
-    document.getElementById("game").appendChild(p)
+    gameElement.appendChild(p)
     requestAnimationFrame(() => {
       p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`
       p.style.opacity = "0"
@@ -2471,7 +2419,8 @@ function startGame() {
     lastTime: performance.now(),
     spawnRate: difficulty.spawnInterval,
   }
-  backgroundMusicForRound = true
+  bgMusicForRound = true
+  stopBgLoop()
   cursorX = W / 2
   cursorY = H * (isMobilePortraitViewport() ? 0.88 : 0.8)
   prevCursorX = cursorX
@@ -2541,7 +2490,7 @@ document.addEventListener("visibilitychange", () => {
 })
 
 function endGame(hazardKind = null) {
-  backgroundMusicForRound = false
+  bgMusicForRound = false
   stopBackgroundMusic()
   game.running = false
   game.paused = false
@@ -2567,8 +2516,7 @@ function endGame(hazardKind = null) {
     `<span class="speaker">${strings.shiftReportSpeaker}</span> "${gameOverMessage}"`
   document.getElementById("gameOver").classList.remove("hidden")
   document.getElementById("hud").classList.add("hidden")
-  lastBgTime = 0
-  requestAnimationFrame(bgLoop)
+  startBgLoop()
 }
 
 function renderAchievements() {
@@ -2601,7 +2549,7 @@ function renderAchievements() {
 function showMenu() {
   document.querySelectorAll("#game .burst, #game .floating-text").forEach((el) => el.remove())
   clearPendingAudio()
-  backgroundMusicForRound = false
+  bgMusicForRound = false
   stopBackgroundMusic()
   pausedForVisibility = false
   if (rafId) {
@@ -2616,8 +2564,7 @@ function showMenu() {
   document.getElementById("hud").classList.add("hidden")
   canvas.classList.add("hidden")
   document.getElementById("titleScreen").classList.remove("hidden")
-  lastBgTime = 0
-  requestAnimationFrame(bgLoop)
+  startBgLoop()
 }
 
 function loop(now) {
@@ -2712,16 +2659,28 @@ function loop(now) {
 
 // Start background animation immediately so the menu has a live scene
 let lastBgTime = performance.now()
+function stopBgLoop() {
+  if (bgRafId !== null) {
+    cancelAnimationFrame(bgRafId)
+    bgRafId = null
+  }
+}
+function startBgLoop() {
+  stopBgLoop()
+  lastBgTime = 0
+  bgRafId = requestAnimationFrame(bgLoop)
+}
 function bgLoop(now) {
+  bgRafId = null
   if (!game.running) {
     if (now - lastBgTime >= 1000 / 30 - 1) {
       lastBgTime = now
       drawBackground()
     }
-    requestAnimationFrame(bgLoop)
+    bgRafId = requestAnimationFrame(bgLoop)
   }
 }
-requestAnimationFrame(bgLoop)
+bgRafId = requestAnimationFrame(bgLoop)
 
 function traceCursorBox(width, height) {
   const radius = 12
@@ -3974,3 +3933,14 @@ document.addEventListener("click", (event) => {
       break
   }
 })
+
+window.onBeforeReturnToArcade = () => {
+  clearPendingAudio()
+  stopBackgroundMusic()
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+  stopBgLoop()
+}
+})()

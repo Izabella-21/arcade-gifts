@@ -1,6 +1,14 @@
 (() => {
+    "use strict"
+
+    const shared = window.ArcadeShared || {}
+    const storage = shared.storage
+    const utils = shared.utils
+    const audio = shared.audio
+
     const I18N = window.CIPHER_I18N || {}
-    let currentLang = localStorage.getItem("arcade_lang") === "ro" ? "ro" : "en"
+    const MAX_MISTAKES = 3
+    let currentLang = storage.getLang()
 
     function getPack() {
         return I18N[currentLang] || I18N.en || {}
@@ -9,17 +17,18 @@
     const DIFFICULTY_CLUES = {
         easy: 42,
         medium: 34,
-        hard: 27,
+        hard: 27
     }
 
     const boardEl = document.getElementById("sudokuBoard")
-    const archiveBackdrop = document.getElementById("archiveBackdrop")
+    const archiveBackdropEl = document.getElementById("archiveBackdrop")
     const clearanceEl = document.getElementById("clearanceVal")
     const mistakesEl = document.getElementById("mistakesVal")
     const timerEl = document.getElementById("timerVal")
     const archiveNoteEl = document.getElementById("archiveStatusNote")
     const caseEyebrowEl = document.getElementById("caseEyebrow")
     const frameCaseCodeEl = document.getElementById("frameCaseCode")
+    const frameCoordEl = document.getElementById("frameCoord")
     const caseLogTagEl = document.getElementById("caseLogTag")
     const dossierStampEl = document.getElementById("dossierStamp")
     const boardWrapEl = document.querySelector(".board-wrap")
@@ -28,23 +37,23 @@
     const undoBtn = document.getElementById("undoBtn")
     const eraseBtn = document.getElementById("eraseBtn")
     const notesBtn = document.getElementById("notesBtn")
-    const notesLabel = document.getElementById("notesLabel")
+    const notesLabelEl = document.getElementById("notesLabel")
     const hintBtn = document.getElementById("hintBtn")
-    const hintLabel = document.getElementById("hintLabel")
+    const hintLabelEl = document.getElementById("hintLabel")
     const langBtn = document.getElementById("langToggleBtn")
-    const bgmAudio = document.getElementById("bgmAudio")
-    const bgmBtn = document.getElementById("bgmToggleBtn")
+    const bgMusicEl = document.getElementById("bgmAudio")
+    const bgMusicBtn = document.getElementById("bgmToggleBtn")
     const sfxBtn = document.getElementById("sfxToggleBtn")
     const numpadEl = document.getElementById("numpad")
     const diffBtns = Array.from(document.querySelectorAll(".diff-btn"))
     const numBtns = Array.from(document.querySelectorAll(".num-btn"))
 
     // LIVE SURVEILLANCE INDICATOR
-    const surveillanceBar = document.querySelector(".topbar")
+    const surveillanceBarEl = document.querySelector(".topbar")
 
-    const surveillance = document.createElement("div")
-    surveillance.className = "surveillance"
-    surveillance.innerHTML = `
+    const surveillanceEl = document.createElement("div")
+    surveillanceEl.className = "surveillance"
+    surveillanceEl.innerHTML = `
     <span class="surveillance-dot"></span>
     <div class="surveillance-info">
         <span class="surveillance-title">LIVE SURVEILLANCE</span>
@@ -58,37 +67,42 @@
     <span class="surveillance-camera">CAM-07</span>
 `
 
-    if (surveillanceBar) {
-        surveillanceBar.appendChild(surveillance)
+    if (surveillanceBarEl) {
+        surveillanceBarEl.appendChild(surveillanceEl)
     }
 
-    const surveillanceStatus = surveillance.querySelector("#surveillanceStatus")
+    const surveillanceStatusEl = surveillanceEl.querySelector("#surveillanceStatus")
 
     let surveillancePulseTimer = null
+    let surveillanceRestoreTimer = null
+    let spikeBoardTimer = null
+    let spikeFooterTimer = null
+    let winOverlayTimer = null
+    let fanfareTimers = []
 
     function pulseSurveillanceWave(statusText) {
-        if (!surveillance || !surveillanceStatus || gameOver) return
+        if (!surveillanceEl || !surveillanceStatusEl || gameOver) return
         clearTimeout(surveillancePulseTimer)
-        surveillance.classList.add("is-pulse")
-        surveillanceStatus.textContent =
+        surveillanceEl.classList.add("is-pulse")
+        surveillanceStatusEl.textContent =
             statusText || (currentLang === "ro" ? "CIFRU VERIFICAT" : "CIPHER VERIFIED")
         surveillancePulseTimer = setTimeout(() => {
-            surveillance.classList.remove("is-pulse")
+            surveillanceEl.classList.remove("is-pulse")
             if (!gameOver) setSurveillanceState("stable")
         }, 900)
     }
 
     function setSurveillanceState(state) {
-        if (!surveillanceStatus) return
+        if (!surveillanceStatusEl) return
 
-        surveillance.classList.remove(
+        surveillanceEl.classList.remove(
             "is-stable",
             "is-scanning",
             "is-interference",
             "is-lost"
         )
 
-        surveillance.classList.add(`is-${state}`)
+        surveillanceEl.classList.add(`is-${state}`)
 
         const labels = currentLang === "ro"
             ? {
@@ -104,13 +118,13 @@
                 lost: "SIGNAL LOST"
             }
 
-        surveillanceStatus.textContent = labels[state] || labels.stable
+        surveillanceStatusEl.textContent = labels[state] || labels.stable
     }
 
     // Cycle between normal monitoring states
     let surveillanceCycle = 0
 
-    setInterval(() => {
+    const surveillanceIntervalId = setInterval(() => {
         if (gameOver || document.hidden) return
 
         surveillanceCycle++
@@ -155,10 +169,10 @@
         })
     }
 
-    const statusOverlay = document.getElementById("statusOverlay")
-    const overlayBadge = document.getElementById("overlayBadge")
-    const overlayTitle = document.getElementById("overlayTitle")
-    const overlayText = document.getElementById("overlayText")
+    const statusOverlayEl = document.getElementById("statusOverlay")
+    const overlayBadgeEl = document.getElementById("overlayBadge")
+    const overlayTitleEl = document.getElementById("overlayTitle")
+    const overlayTextEl = document.getElementById("overlayText")
     const overlayActionBtn = document.getElementById("overlayActionBtn")
 
     let difficulty = "easy"
@@ -176,16 +190,16 @@
     let seconds = 0
     let timerId = null
     let gameOver = false
-    let sfxEnabled = localStorage.getItem("arcade_sfx") !== "off"
-    let bgmPlaying = false
-    let bgmTimer = null
-    let bgmStep = 0
+    let sfxEnabled = storage.getSfxEnabled(true)
+    let bgMusicPlaying = false
+    let bgMusicTimer = null
+    let bgMusicStep = 0
     let audioCtx = null
 
     const WALLPAPER_BY_LEVEL = {
         easy: "./assets/lvl1-woods.webp",
         medium: "./assets/lvl2-archive.webp",
-        hard: "./assets/lvl3-radar.webp",
+        hard: "./assets/lvl3-radar.webp"
     }
 
     // Preload and decode all level wallpapers into memory immediately
@@ -197,11 +211,12 @@
         }
     })
 
-    function syncLevelWallpaper(level = difficulty) {
-        if (!archiveBackdrop) return
+    function syncLevelWallpaper(level) {
+        if (!archiveBackdropEl) return
         const src = WALLPAPER_BY_LEVEL[level] || WALLPAPER_BY_LEVEL.easy
-        archiveBackdrop.style.backgroundImage = `url("${src}")`
+        archiveBackdropEl.style.backgroundImage = `url("${src}")`
     }
+
     function getClearanceName(level) {
         const pack = getPack()
         const labels = pack.diffLabels || {}
@@ -209,7 +224,7 @@
     }
 
     function ensureAudio() {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext
+        const AudioCtor = audio.getAudioContextConstructor()
         if (!AudioCtor) return null
         if (!audioCtx) audioCtx = new AudioCtor()
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => { })
@@ -219,18 +234,7 @@
     function playRawTone(freq, duration = 0.09, type = "triangle", gainVal = 0.03) {
         const ctx = ensureAudio()
         if (!ctx) return
-
-        const now = ctx.currentTime
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        osc.type = type
-        osc.frequency.setValueAtTime(freq, now)
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012)
-        gain.gain.exponentialRampToValueAtTime(0.0005, now + duration)
-        osc.connect(gain).connect(ctx.destination)
-        osc.start(now)
-        osc.stop(now + duration + 0.015)
+        audio.playTone(ctx, { freq, duration, type, gain: gainVal, attack: 0.012 })
     }
 
     function playSfx(freq, duration = 0.09, type = "triangle", gainVal = 0.03) {
@@ -238,10 +242,18 @@
         playRawTone(freq, duration, type, gainVal)
     }
 
+    function clearPendingFanfare() {
+        fanfareTimers.forEach((id) => clearTimeout(id))
+        fanfareTimers = []
+    }
+
     function playWinFanfare() {
-        if (!sfxEnabled) return;
-        [329.63, 440.0, 523.25, 659.25].forEach((f, idx) => {
-            setTimeout(() => playRawTone(f, 0.2, "sine", 0.032), idx * 120)
+        if (!sfxEnabled) return
+        clearPendingFanfare()
+        const notesSeq = [329.63, 440.0, 523.25, 659.25]
+        notesSeq.forEach((freq, idx) => {
+            const id = setTimeout(() => playRawTone(freq, 0.2, "sine", 0.032), idx * 120)
+            fanfareTimers.push(id)
         })
     }
 
@@ -250,38 +262,38 @@
         329.63, 0, 440.0, 493.88, 523.25, 0, 493.88, 440.0,
         392.0, 0, 440.0, 493.88, 440.0, 0, 329.63, 0,
         329.63, 0, 440.0, 523.25, 659.25, 0, 587.33, 523.25,
-        493.88, 440.0, 392.0, 0, 329.63, 0, 293.66, 0,
+        493.88, 440.0, 392.0, 0, 329.63, 0, 293.66, 0
     ]
 
     const CIPHER_BASS = [
         110.0, 0, 0, 0, 130.81, 0, 0, 0,
         98.0, 0, 0, 0, 82.41, 0, 0, 0,
         110.0, 0, 0, 0, 130.81, 0, 0, 0,
-        98.0, 0, 82.41, 0, 73.42, 0, 82.41, 0,
+        98.0, 0, 82.41, 0, 73.42, 0, 82.41, 0
     ]
 
-    function tickCipherBgm() {
-        if (!bgmPlaying) return
-        const idx = bgmStep % CIPHER_MELODY.length
+    function tickCipherBgMusic() {
+        if (!bgMusicPlaying) return
+        const idx = bgMusicStep % CIPHER_MELODY.length
         const lead = CIPHER_MELODY[idx]
         const bass = CIPHER_BASS[idx]
 
         if (lead) playRawTone(lead, 0.28, "sine", 0.025)
         if (bass) playRawTone(bass, 0.36, "triangle", 0.03)
-        bgmStep += 1
+        bgMusicStep += 1
     }
 
-    function stopSynthBgm() {
-        clearInterval(bgmTimer)
-        bgmTimer = null
+    function stopSynthBgMusic() {
+        clearInterval(bgMusicTimer)
+        bgMusicTimer = null
     }
 
     function syncAudioButtons() {
         const pack = getPack()
-        if (bgmBtn) {
-            bgmBtn.classList.toggle("is-playing", bgmPlaying)
-            bgmBtn.setAttribute("aria-pressed", String(bgmPlaying))
-            bgmBtn.textContent = bgmPlaying ? (pack.bgmOn || "BGM: ON") : (pack.bgmOff || "BGM: OFF")
+        if (bgMusicBtn) {
+            bgMusicBtn.classList.toggle("is-playing", bgMusicPlaying)
+            bgMusicBtn.setAttribute("aria-pressed", String(bgMusicPlaying))
+            bgMusicBtn.textContent = bgMusicPlaying ? (pack.bgmOn || "BGM: ON") : (pack.bgmOff || "BGM: OFF")
         }
         if (sfxBtn) {
             sfxBtn.classList.toggle("is-on", sfxEnabled)
@@ -290,27 +302,27 @@
         }
     }
 
-    function setCipherBgm(play) {
-        bgmPlaying = play
-        stopSynthBgm()
+    function setCipherBgMusic(play) {
+        bgMusicPlaying = play
+        stopSynthBgMusic()
         syncAudioButtons()
 
-        if (!bgmPlaying) {
-            if (bgmAudio) {
-                bgmAudio.pause()
+        if (!bgMusicPlaying) {
+            if (bgMusicEl) {
+                bgMusicEl.pause()
             }
             return
         }
 
         const startSynthFallback = () => {
-            if (!bgmPlaying || bgmTimer) return
-            tickCipherBgm()
-            bgmTimer = setInterval(tickCipherBgm, 255)
+            if (!bgMusicPlaying || bgMusicTimer) return
+            tickCipherBgMusic()
+            bgMusicTimer = setInterval(tickCipherBgMusic, 255)
         }
 
-        if (bgmAudio && bgmAudio.getAttribute("src")) {
-            bgmAudio.volume = 0.24
-            bgmAudio.play().catch(() => {
+        if (bgMusicEl && bgMusicEl.getAttribute("src")) {
+            bgMusicEl.volume = 0.24
+            bgMusicEl.play().catch(() => {
                 startSynthFallback()
             })
         } else {
@@ -318,19 +330,12 @@
         }
     }
 
-    let userUnlockedAudio = false
-
-    function unlockBgmOnFirstGesture() {
-        if (userUnlockedAudio) return
-        userUnlockedAudio = true
+    audio.bindUnlockOnFirstGesture(() => {
         ensureAudio()
-        if (bgmPlaying) {
-            setCipherBgm(true)
+        if (bgMusicPlaying) {
+            setCipherBgMusic(true)
         }
-    }
-
-    document.addEventListener("pointerdown", unlockBgmOnFirstGesture, { once: true })
-    document.addEventListener("keydown", unlockBgmOnFirstGesture, { once: true })
+    })
 
     function applyCaseDossier(level, rotate = false) {
         const pack = getPack()
@@ -361,23 +366,20 @@
 
     function triggerSignalSpike() {
         setSurveillanceState("interference")
-
-        setTimeout(() => {
+        clearTimeout(surveillanceRestoreTimer)
+        surveillanceRestoreTimer = setTimeout(() => {
             if (!gameOver) setSurveillanceState("stable")
         }, 1800)
+
         const pack = getPack()
         if (boardWrapEl) {
-            boardWrapEl.classList.remove("is-signal-spike")
-            void boardWrapEl.offsetWidth
-            boardWrapEl.classList.add("is-signal-spike")
-            setTimeout(() => boardWrapEl.classList.remove("is-signal-spike"), 580)
+            clearTimeout(spikeBoardTimer)
+            spikeBoardTimer = utils.restartCssAnimation(boardWrapEl, "is-signal-spike", 580)
         }
 
         if (dossierFooterEl) {
-            dossierFooterEl.classList.remove("is-signal-spike")
-            void dossierFooterEl.offsetWidth
-            dossierFooterEl.classList.add("is-signal-spike")
-            setTimeout(() => dossierFooterEl.classList.remove("is-signal-spike"), 300)
+            clearTimeout(spikeFooterTimer)
+            spikeFooterTimer = utils.restartCssAnimation(dossierFooterEl, "is-signal-spike", 300)
         }
 
         if (caseLogTagEl) {
@@ -388,7 +390,7 @@
     /* Level & Mistake Theme Hooks */
     function syncThemeState() {
         const pack = getPack()
-        const clampedMistakes = Math.min(mistakes, 3)
+        const clampedMistakes = Math.min(mistakes, MAX_MISTAKES)
         document.body.dataset.level = difficulty
         document.body.dataset.mistakes = String(clampedMistakes)
         syncLevelWallpaper(difficulty)
@@ -399,9 +401,7 @@
         if (archiveNoteEl) {
             const quotes = pack.quotes || {}
             archiveNoteEl.textContent = quotes[clampedMistakes] || quotes[0] || ""
-            archiveNoteEl.classList.remove("is-transmitting")
-            void archiveNoteEl.offsetWidth
-            archiveNoteEl.classList.add("is-transmitting")
+            utils.restartCssAnimation(archiveNoteEl, "is-transmitting")
         }
         if (caseLogTagEl && !gameOver && clampedMistakes === 0) {
             caseLogTagEl.textContent = pack.logIntercept || "CASE LOG // MISTAKE INTERCEPT"
@@ -416,7 +416,6 @@
         const metaDesc = document.querySelector('meta[name="description"]')
         if (metaDesc && pack.metaDesc) metaDesc.setAttribute("content", pack.metaDesc)
 
-        const backLink = document.getElementById("backLink")
         const gameTitle = document.getElementById("gameTitle")
         const gameSubtitle = document.getElementById("gameSubtitle")
         const hudBar = document.getElementById("hudBar")
@@ -425,9 +424,7 @@
         const mistakesLabel = document.getElementById("mistakesLabel")
         const timerLabel = document.getElementById("timerLabel")
         const frameClearance = document.getElementById("frameClearance")
-        const frameCoord = document.getElementById("frameCoord")
         const controlsPanel = document.getElementById("controlsPanel")
-        const sigilCaption = document.getElementById("sigilCaption")
         const undoLabel = document.getElementById("undoLabel")
         const eraseLabel = document.getElementById("eraseLabel")
         const keyHint = document.getElementById("keyHint")
@@ -445,7 +442,6 @@
         if (boardEl && pack.boardAria) boardEl.setAttribute("aria-label", pack.boardAria)
         updateCoordReadout()
         if (controlsPanel && pack.controlsAria) controlsPanel.setAttribute("aria-label", pack.controlsAria)
-        if (sigilCaption && pack.sigilCaption) sigilCaption.textContent = pack.sigilCaption
         if (undoLabel && pack.undoLabel) undoLabel.textContent = pack.undoLabel
         if (eraseLabel && pack.eraseLabel) eraseLabel.textContent = pack.eraseLabel
         if (numpadEl && pack.numpadAria) numpadEl.setAttribute("aria-label", pack.numpadAria)
@@ -457,12 +453,12 @@
             if (lvl) btn.textContent = getClearanceName(lvl)
         })
 
-        const survTitleEl = surveillance.querySelector(".surveillance-title")
+        const survTitleEl = surveillanceEl.querySelector(".surveillance-title")
         if (survTitleEl) {
             survTitleEl.textContent =
                 currentLang === "ro" ? "SUPRAVEGHERE LIVE" : "LIVE SURVEILLANCE"
         }
-        setSurveillanceState(gameOver && mistakes >= 3 ? "lost" : "stable")
+        setSurveillanceState(gameOver && mistakes >= MAX_MISTAKES ? "lost" : "stable")
 
         syncAudioButtons()
         applyCaseDossier(difficulty, false)
@@ -472,16 +468,16 @@
         if (lastEndState === "win") {
             showCaseSummary({
                 won: true,
-                elapsedText: formatTime(seconds),
+                elapsedText: utils.formatTime(seconds),
                 mistakesCount: mistakes,
-                maxMistakes: 3,
+                maxMistakes: MAX_MISTAKES
             })
         } else if (lastEndState === "loss") {
             showCaseSummary({
                 won: false,
-                elapsedText: formatTime(seconds),
+                elapsedText: utils.formatTime(seconds),
                 mistakesCount: mistakes,
-                maxMistakes: 3,
+                maxMistakes: MAX_MISTAKES
             })
         }
     }
@@ -492,12 +488,7 @@
     }
 
     function shuffle(arr) {
-        const copy = arr.slice()
-        for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]]
-        }
-        return copy
+        return utils.shuffleArray(arr.slice())
     }
 
     function isSafe(board, r, c, num) {
@@ -597,18 +588,12 @@
     }
 
     /* Game State & Rendering */
-    function formatTime(totalSec) {
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, "0")
-        const secs = String(totalSec % 60).padStart(2, "0")
-        return `${mins}:${secs}`
-    }
-
     function startTimer() {
         clearInterval(timerId)
         timerId = setInterval(() => {
             if (gameOver || document.hidden) return
             seconds += 1
-            timerEl.textContent = formatTime(seconds)
+            if (timerEl) timerEl.textContent = utils.formatTime(seconds)
         }, 1000)
     }
 
@@ -616,7 +601,7 @@
         history.push({
             grid: grid.map((row) => row.slice()),
             given: given.map((row) => row.slice()),
-            notes: notes.map((row) => row.map((set) => new Set(set))),
+            notes: notes.map((row) => row.map((set) => new Set(set)))
         })
         if (history.length > 60) history.shift()
     }
@@ -633,12 +618,17 @@
     }
 
     function startNewGame({ rotateCase = false } = {}) {
+        clearTimeout(winOverlayTimer)
+        winOverlayTimer = null
+        clearTimeout(surveillanceRestoreTimer)
+        clearPendingFanfare()
+
         const { solved, puzzle } = generatePuzzle(DIFFICULTY_CLUES[difficulty])
         solution = solved
         grid = puzzle.map((row) => row.slice())
         given = puzzle.map((row) => row.map((val) => val !== 0))
         notes = Array.from({ length: 9 }, () =>
-            Array.from({ length: 9 }, () => new Set()),
+            Array.from({ length: 9 }, () => new Set())
         )
         history = []
         mistakes = 0
@@ -650,9 +640,11 @@
         lastEndState = null
         selected = { r: 0, c: 0 }
 
-        statusOverlay.classList.add("is-hidden")
-        statusOverlay.classList.remove("is-loss")
-        timerEl.textContent = "00:00"
+        if (statusOverlayEl) {
+            statusOverlayEl.classList.add("is-hidden")
+            statusOverlayEl.classList.remove("is-loss")
+        }
+        if (timerEl) timerEl.textContent = "00:00"
         applyCaseDossier(difficulty, rotateCase)
         syncThemeState()
         updateHud()
@@ -671,15 +663,20 @@
             })
         }
     }
+
     function updateHud() {
         const pack = getPack()
-        mistakesEl.textContent = `${mistakes} / 3`
-        hintLabel.textContent = `${pack.hintPrefix || "REVEAL"} (${hintsLeft})`
-        notesBtn.classList.toggle("is-active", notesMode)
-        notesBtn.setAttribute("aria-pressed", String(notesMode))
-        notesLabel.textContent = notesMode
-            ? (pack.notesOn || "NOTES: ON")
-            : (pack.notesOff || "NOTES: OFF")
+        if (mistakesEl) mistakesEl.textContent = `${mistakes} / ${MAX_MISTAKES}`
+        if (hintLabelEl) hintLabelEl.textContent = `${pack.hintPrefix || "REVEAL"} (${hintsLeft})`
+        if (notesBtn) {
+            notesBtn.classList.toggle("is-active", notesMode)
+            notesBtn.setAttribute("aria-pressed", String(notesMode))
+        }
+        if (notesLabelEl) {
+            notesLabelEl.textContent = notesMode
+                ? (pack.notesOn || "NOTES: ON")
+                : (pack.notesOff || "NOTES: OFF")
+        }
 
         const counts = Array(10).fill(0)
         if (Array.isArray(grid) && grid.length === 9 && Array.isArray(solution) && solution.length === 9) {
@@ -705,12 +702,11 @@
     }
 
     function updateCoordReadout() {
-        const frameCoord = document.getElementById("frameCoord")
-        if (!frameCoord) return
+        if (!frameCoordEl) return
         const row = String(selected.r + 1).padStart(2, "0")
         const col = String(selected.c + 1).padStart(2, "0")
         const sector = Math.floor(selected.r / 3) * 3 + Math.floor(selected.c / 3) + 1
-        frameCoord.textContent = `SEC-0${sector} · R${row}:C${col}`
+        frameCoordEl.textContent = `SEC-0${sector} · R${row}:C${col}`
     }
 
     function renderBoard() {
@@ -761,12 +757,6 @@
                     cell.appendChild(nGrid)
                 }
 
-                cell.addEventListener("click", () => {
-                    selected = { r, c }
-                    playSfx(392, 0.04, "triangle", 0.018)
-                    renderBoard()
-                })
-
                 boardEl.appendChild(cell)
             }
         }
@@ -786,42 +776,42 @@
         }
     }
 
-    function showCaseSummary({ won, elapsedText, mistakesCount, maxMistakes = 3 }) {
-        if (!statusOverlay) return
+    function showCaseSummary({ won, elapsedText, mistakesCount, maxMistakes = MAX_MISTAKES }) {
+        if (!statusOverlayEl) return
         const pack = getPack()
         lastEndState = won ? "win" : "loss"
-        statusOverlay.classList.remove("is-hidden")
-        statusOverlay.classList.toggle("is-loss", !won)
+        statusOverlayEl.classList.remove("is-hidden")
+        statusOverlayEl.classList.toggle("is-loss", !won)
 
-        if (overlayBadge) {
-            overlayBadge.textContent = won
+        if (overlayBadgeEl) {
+            overlayBadgeEl.textContent = won
                 ? (pack.winBadge || "FILE DECLASSIFIED")
                 : (pack.lossBadge || "COVER BLOWN")
         }
-        if (overlayTitle) {
-            overlayTitle.textContent = won
+        if (overlayTitleEl) {
+            overlayTitleEl.textContent = won
                 ? (pack.winTitle || "TRUTH VERIFIED!")
                 : (pack.lossTitle || "FILE BURNED")
         }
-        if (overlayText) {
+        if (overlayTextEl) {
             if (won && typeof pack.winText === "function") {
                 const word = mistakesCount === 1
                     ? (pack.mistakeSingular || "mistake")
                     : (pack.mistakePlural || "mistakes")
-                overlayText.textContent = pack.winText({
+                overlayTextEl.textContent = pack.winText({
                     clearance: getClearanceName(difficulty),
                     time: elapsedText,
                     mistakes: mistakesCount,
-                    word,
+                    word
                 })
             } else if (!won && typeof pack.lossText === "function") {
-                overlayText.textContent = pack.lossText({
+                overlayTextEl.textContent = pack.lossText({
                     mistakes: mistakesCount,
                     maxMistakes,
-                    time: elapsedText,
+                    time: elapsedText
                 })
             } else {
-                overlayText.textContent = won
+                overlayTextEl.textContent = won
                     ? `Solved ${getClearanceName(difficulty)} in ${elapsedText} with ${mistakesCount} mistakes.`
                     : `${mistakesCount}/${maxMistakes} anomalies compromised the case file in ${elapsedText}.`
             }
@@ -840,15 +830,15 @@
     }
 
     function checkEndState() {
-        if (mistakes >= 3) {
+        if (mistakes >= MAX_MISTAKES) {
             gameOver = true
             setSurveillanceState("lost")
             clearInterval(timerId)
             showCaseSummary({
                 won: false,
-                elapsedText: formatTime(seconds),
+                elapsedText: utils.formatTime(seconds),
                 mistakesCount: mistakes,
-                maxMistakes: 3,
+                maxMistakes: MAX_MISTAKES
             })
             playSfx(146.83, 0.32, "sawtooth", 0.03)
             return
@@ -865,11 +855,7 @@
         clearInterval(timerId)
         playWinFanfare()
 
-        const prefersReducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches
-
-        if (boardEl && !prefersReducedMotion) {
+        if (boardEl && !utils.prefersReducedMotion()) {
             boardEl.querySelectorAll(".cell").forEach((cellEl) => {
                 const r = Number(cellEl.dataset.row)
                 const c = Number(cellEl.dataset.col)
@@ -879,21 +865,21 @@
                     cellEl.style.animationDelay = ""
                 }, { once: true })
             })
-            setTimeout(() => {
+            clearTimeout(winOverlayTimer)
+            winOverlayTimer = setTimeout(() => {
                 showCaseSummary({
                     won: true,
-                    elapsedText: formatTime(seconds),
+                    elapsedText: utils.formatTime(seconds),
                     mistakesCount: mistakes,
-                    maxMistakes: 3,
+                    maxMistakes: MAX_MISTAKES
                 })
             }, 950)
-        }
-        else {
+        } else {
             showCaseSummary({
                 won: true,
-                elapsedText: formatTime(seconds),
+                elapsedText: utils.formatTime(seconds),
                 mistakesCount: mistakes,
-                maxMistakes: 3,
+                maxMistakes: MAX_MISTAKES
             })
         }
     }
@@ -1002,10 +988,23 @@
     }
 
     /* Event Bindings */
+    if (boardEl) {
+        boardEl.addEventListener("click", (e) => {
+            const cell = e.target.closest(".cell")
+            if (!cell) return
+            const r = Number(cell.dataset.row)
+            const c = Number(cell.dataset.col)
+            if (Number.isNaN(r) || Number.isNaN(c)) return
+            selected = { r, c }
+            playSfx(392, 0.04, "triangle", 0.018)
+            renderBoard()
+        })
+    }
+
     if (langBtn) {
         langBtn.addEventListener("click", () => {
             currentLang = currentLang === "en" ? "ro" : "en"
-            localStorage.setItem("arcade_lang", currentLang)
+            storage.setLang(currentLang)
             applyStaticLanguage()
         })
     }
@@ -1019,47 +1018,67 @@
         })
     })
 
-    numpadEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".num-btn")
-        if (!btn) return
-        handleNumberInput(Number(btn.dataset.num))
-    })
-
-    newGameBtn.addEventListener("click", () => {
-        playSfx(523.25, 0.07, "triangle", 0.024)
-        startNewGame({ rotateCase: true })
-    })
-
-    overlayActionBtn.addEventListener("click", () => {
-        playSfx(523.25, 0.07, "triangle", 0.024)
-        startNewGame({ rotateCase: true })
-    })
-
-    undoBtn.addEventListener("click", handleUndo)
-    eraseBtn.addEventListener("click", handleErase)
-    hintBtn.addEventListener("click", handleHint)
-
-    notesBtn.addEventListener("click", () => {
-        notesMode = !notesMode
-        playSfx(notesMode ? 659.25 : 440, 0.06, "triangle", 0.022)
-        updateHud()
-    })
-
-    if (bgmBtn) {
-        bgmBtn.addEventListener("click", () => {
-            setCipherBgm(!bgmPlaying)
-            localStorage.setItem("arcade_bgm", bgmPlaying ? "on" : "off")
+    if (numpadEl) {
+        numpadEl.addEventListener("click", (e) => {
+            const btn = e.target.closest(".num-btn")
+            if (!btn) return
+            handleNumberInput(Number(btn.dataset.num))
         })
     }
 
-    sfxBtn.addEventListener("click", () => {
-        sfxEnabled = !sfxEnabled
-        localStorage.setItem("arcade_sfx", sfxEnabled ? "on" : "off")
-        syncAudioButtons()
-        if (sfxEnabled) playRawTone(659.25, 0.07, "triangle", 0.024)
-    })
+    if (newGameBtn) {
+        newGameBtn.addEventListener("click", () => {
+            playSfx(523.25, 0.07, "triangle", 0.024)
+            startNewGame({ rotateCase: true })
+        })
+    }
+
+    if (overlayActionBtn) {
+        overlayActionBtn.addEventListener("click", () => {
+            playSfx(523.25, 0.07, "triangle", 0.024)
+            startNewGame({ rotateCase: true })
+        })
+    }
+
+    if (undoBtn) undoBtn.addEventListener("click", handleUndo)
+    if (eraseBtn) eraseBtn.addEventListener("click", handleErase)
+    if (hintBtn) hintBtn.addEventListener("click", handleHint)
+
+    if (notesBtn) {
+        notesBtn.addEventListener("click", () => {
+            notesMode = !notesMode
+            playSfx(notesMode ? 659.25 : 440, 0.06, "triangle", 0.022)
+            updateHud()
+        })
+    }
+
+    if (bgMusicBtn) {
+        bgMusicBtn.addEventListener("click", () => {
+            setCipherBgMusic(!bgMusicPlaying)
+            storage.setBgmEnabled(bgMusicPlaying)
+        })
+    }
+
+    if (sfxBtn) {
+        sfxBtn.addEventListener("click", () => {
+            sfxEnabled = !sfxEnabled
+            storage.setSfxEnabled(sfxEnabled)
+            syncAudioButtons()
+            if (sfxEnabled) playRawTone(659.25, 0.07, "triangle", 0.024)
+        })
+    }
 
     document.addEventListener("keydown", (e) => {
+        const hasModifier = e.ctrlKey || e.metaKey || e.altKey
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+            e.preventDefault()
+            handleUndo()
+            return
+        }
+
+        if (hasModifier) return
+
         if (e.key >= "1" && e.key <= "9") {
             e.preventDefault()
             handleNumberInput(Number(e.key))
@@ -1073,29 +1092,38 @@
         } else if (e.key.toLowerCase() === "h") {
             e.preventDefault()
             handleHint()
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-            e.preventDefault()
-            handleUndo()
-        } else if (e.key === "ArrowUp") {
+        } else if (!gameOver && e.key === "ArrowUp") {
             e.preventDefault()
             selected.r = (selected.r + 8) % 9
             renderBoard()
-        } else if (e.key === "ArrowDown") {
+        } else if (!gameOver && e.key === "ArrowDown") {
             e.preventDefault()
             selected.r = (selected.r + 1) % 9
             renderBoard()
-        } else if (e.key === "ArrowLeft") {
+        } else if (!gameOver && e.key === "ArrowLeft") {
             e.preventDefault()
             selected.c = (selected.c + 8) % 9
             renderBoard()
-        } else if (e.key === "ArrowRight") {
+        } else if (!gameOver && e.key === "ArrowRight") {
             e.preventDefault()
             selected.c = (selected.c + 1) % 9
             renderBoard()
         }
     })
 
+    window.onBeforeReturnToArcade = () => {
+        clearInterval(timerId)
+        clearInterval(surveillanceIntervalId)
+        clearTimeout(surveillancePulseTimer)
+        clearTimeout(surveillanceRestoreTimer)
+        clearTimeout(spikeBoardTimer)
+        clearTimeout(spikeFooterTimer)
+        clearTimeout(winOverlayTimer)
+        clearPendingFanfare()
+        setCipherBgMusic(false)
+    }
+
     startNewGame({ rotateCase: false })
     applyStaticLanguage()
-    setCipherBgm(localStorage.getItem("arcade_bgm") !== "off")
+    setCipherBgMusic(storage.getBgmEnabled(true))
 })()

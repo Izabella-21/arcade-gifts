@@ -76,7 +76,7 @@
       </header>
 
       <section class="games-grid" aria-label="Select a cartridge">
-        <a class="game-card card-pharmacy" href="./apothecary-rush/">
+        <a class="game-card card-pharmacy" href="./apothecary-rush/index.html">
           <div class="card-top">
             <span class="slot-label">CART 01</span>
             <span class="lang-tag">RO / EN</span>
@@ -94,7 +94,7 @@
             </span>
             <h2>Apothecary Rush</h2>
           </div>
-          <p>
+          <p data-i18n="c1Desc">
             "Late-night prescriptions, bitter side effects, and a shift that
             never quite sleeps."
           </p>
@@ -103,10 +103,10 @@
             <span>Potions</span>
             <span>Hazards</span>
           </div>
-          <span class="play-btn">▶ PRESS START</span>
+          <span class="play-btn" data-i18n="playBtn">▶ PRESS START</span>
         </a>
 
-        <a class="game-card card-grill" href="./grillops/">
+        <a class="game-card card-grill" href="./grillops/index.html">
           <div class="card-top">
             <span class="slot-label">CART 02</span>
             <span class="lang-tag">RO / EN</span>
@@ -130,7 +130,7 @@
             </span>
             <h2>GRILLOPS</h2>
           </div>
-          <p>
+          <p data-i18n="c2Desc">
             "Hot coals, cold coffee, and a pipeline that only stays green if you
             catch fast."
           </p>
@@ -139,10 +139,10 @@
             <span>Prod Bugs</span>
             <span>Sarmale</span>
           </div>
-          <span class="play-btn">▶ PRESS START</span>
+          <span class="play-btn" data-i18n="playBtn">▶ PRESS START</span>
         </a>
 
-        <a class="game-card card-sudoku" href="./midnight-cipher/">
+        <a class="game-card card-sudoku" href="./midnight-cipher/index.html">
           <div class="card-top">
             <span class="slot-label">CART 03</span>
             <span class="lang-tag">RO / EN</span>
@@ -167,7 +167,7 @@
             </span>
             <h2>MIDNIGHT CIPHER</h2>
           </div>
-          <p>
+          <p data-i18n="c3Desc">
             "You see a pattern emerging here, Scully? Trust no one—especially
             the numbers."
           </p>
@@ -176,7 +176,7 @@
             <span>Numbers</span>
             <span>Anomalies</span>
           </div>
-          <span class="play-btn">▶ PRESS START</span>
+          <span class="play-btn" data-i18n="playBtn">▶ PRESS START</span>
         </a>
 
         <!-- CART 04: Feast Mahjong -->
@@ -204,16 +204,16 @@
 
       <section class="perks-strip" aria-label="Arcade specs">
         <div class="perk-item">
-          <strong>CONTROLS</strong>
-          <span>Mouse, touch, or keyboard</span>
+          <strong data-i18n="perk1Title">CONTROLS</strong>
+          <span data-i18n="perk1Sub">Mouse, touch, or keyboard</span>
         </div>
         <div class="perk-item">
-          <strong>PLAYSTYLE</strong>
-          <span>Arcade rush or logic puzzle</span>
+          <strong data-i18n="perk2Title">PLAYSTYLE</strong>
+          <span data-i18n="perk2Sub">Arcade rush or logic puzzle</span>
         </div>
         <div class="perk-item">
-          <strong>NO INSTALL</strong>
-          <span>Instant play in any browser</span>
+          <strong data-i18n="perk3Title">NO INSTALL</strong>
+          <span data-i18n="perk3Sub">Instant play in any browser</span>
         </div>
       </section>
 
@@ -228,243 +228,9 @@
       </footer>
     </main>
 
-    <script>
-      (() => {
-        /* 1. Two-Mood Original 90s Synth Sequencer */
-        const bgmBtn = document.getElementById("bgmToggleBtn");
-        const bgmLabel = document.getElementById("bgmLabel");
-        const moodBtn = document.getElementById("moodToggleBtn");
-        const moodLabel = document.getElementById("moodLabel");
-
-        let audioCtx = null;
-        const BGM_KEY = "arcade_bgm";
-        let bgmPlaying = localStorage.getItem(BGM_KEY) !== "off";
-
-        let moodIndex = 0; // 0 = TURBO CART, 1 = PALACE NIGHT
-        let stepTimer = null;
-        let step = 0;
-
-        const TRACKS = [
-          {
-            name: "TURBO CART",
-            tempoMs: 145,
-            lead: [
-              659.25, 0, 783.99, 659.25, 0, 880.0, 0, 783.99, 659.25, 523.25,
-              587.33, 659.25, 0, 493.88, 587.33, 0, 659.25, 0, 783.99, 987.77,
-              0, 880.0, 783.99, 659.25, 587.33, 659.25, 783.99, 659.25, 523.25,
-              0, 523.25, 0,
-            ],
-            bass: [
-              130.81, 261.63, 130.81, 261.63, 174.61, 349.23, 174.61, 349.23,
-              130.81, 261.63, 130.81, 261.63, 196.0, 392.0, 196.0, 392.0,
-              130.81, 261.63, 130.81, 261.63, 174.61, 349.23, 174.61, 349.23,
-              196.0, 392.0, 174.61, 349.23, 130.81, 261.63, 196.0, 130.81,
-            ],
-            leadType: "square",
-            leadGain: 0.025,
-            bassGain: 0.042,
-            withHat: true,
-          },
-          {
-            name: "PALACE NIGHT",
-            tempoMs: 210,
-            lead: [
-              440.0, 0, 523.25, 659.25, 587.33, 0, 523.25, 493.88, 440.0, 0,
-              392.0, 493.88, 587.33, 0, 523.25, 0, 440.0, 0, 523.25, 659.25,
-              783.99, 0, 659.25, 587.33, 523.25, 493.88, 440.0, 0, 329.63, 0,
-              392.0, 0,
-            ],
-            bass: [
-              110.0, 0, 110.0, 0, 130.81, 0, 146.83, 0, 110.0, 0, 98.0, 0,
-              123.47, 0, 130.81, 0, 110.0, 0, 110.0, 0, 130.81, 0, 164.81, 0,
-              146.83, 0, 110.0, 0, 82.41, 0, 98.0, 0,
-            ],
-            leadType: "triangle",
-            leadGain: 0.034,
-            bassGain: 0.045,
-            withHat: false,
-          },
-        ];
-
-        function ensureAudio() {
-          const AudioCtor = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtor) return null;
-          if (!audioCtx) audioCtx = new AudioCtor();
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          return audioCtx;
-        }
-
-        function playSynthVoice(
-          ctx,
-          freq,
-          type,
-          duration,
-          peakGain,
-          slideTo = 0,
-        ) {
-          if (!freq) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (slideTo > 0) {
-            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-          }
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
-          osc.connect(gain).connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.015);
-        }
-
-        function playHat(ctx, accent) {
-          const now = ctx.currentTime;
-          const length = Math.floor(ctx.sampleRate * 0.032);
-          const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < length; i++) {
-            data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buffer;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "highpass";
-          filter.frequency.setValueAtTime(6500, now);
-
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(accent ? 0.022 : 0.011, now);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.032);
-
-          src.connect(filter).connect(gain).connect(ctx.destination);
-          src.start(now);
-        }
-
-        function tickSequencer() {
-          if (!bgmPlaying) return;
-          const ctx = ensureAudio();
-          if (!ctx) return;
-
-          const track = TRACKS[moodIndex % TRACKS.length];
-          const idx = step % track.lead.length;
-          const leadFreq = track.lead[idx];
-          const bassFreq = track.bass[idx];
-
-          if (leadFreq) {
-            playSynthVoice(
-              ctx,
-              leadFreq,
-              track.leadType,
-              0.14,
-              track.leadGain,
-              track.leadType === "square" ? leadFreq * 1.012 : 0,
-            );
-          }
-          if (bassFreq) {
-            playSynthVoice(ctx, bassFreq, "triangle", 0.16, track.bassGain);
-          }
-          if (track.withHat && (idx % 2 === 1 || idx % 4 === 0)) {
-            playHat(ctx, idx % 4 === 2);
-          }
-
-          step += 1;
-        }
-
-        function restartLoopIfPlaying() {
-          clearInterval(stepTimer);
-          stepTimer = null;
-          if (bgmPlaying) {
-            const track = TRACKS[moodIndex % TRACKS.length];
-            tickSequencer();
-            stepTimer = setInterval(tickSequencer, track.tempoMs);
-          }
-        }
-
-        function setBgmState(play) {
-          bgmPlaying = play;
-          bgmBtn.classList.toggle("is-playing", bgmPlaying);
-          bgmBtn.setAttribute("aria-pressed", String(bgmPlaying));
-          bgmLabel.textContent = bgmPlaying ? "MUSIC: ON" : "MUSIC: OFF";
-          restartLoopIfPlaying();
-        }
-
-        bgmBtn.addEventListener("click", () => {
-          setBgmState(!bgmPlaying);
-          localStorage.setItem(BGM_KEY, bgmPlaying ? "on" : "off");
-        });
-
-        // Sync initial button UI & start synth on first tap/keypress if ON
-        setBgmState(bgmPlaying);
-
-        if (bgmPlaying) {
-          const startOnFirstTap = () => {
-            if (bgmPlaying) {
-              ensureAudio();
-              restartLoopIfPlaying();
-            }
-            window.removeEventListener("pointerdown", startOnFirstTap);
-            window.removeEventListener("keydown", startOnFirstTap);
-          };
-          window.addEventListener("pointerdown", startOnFirstTap);
-          window.addEventListener("keydown", startOnFirstTap);
-        }
-
-        moodBtn.addEventListener("click", () => {
-          moodIndex = (moodIndex + 1) % TRACKS.length;
-          step = 0;
-          moodLabel.textContent = `MOOD: ${TRACKS[moodIndex].name}`;
-          restartLoopIfPlaying();
-        });
-
-        /* 2. Pointer Spark Trail on Desktop */
-        const reducedMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
-        const finePointer = window.matchMedia("(pointer: fine)").matches;
-        if (!finePointer || reducedMotion) return;
-
-        let lastSparkTime = 0;
-
-        function spawnSpark(x, y, color = "#facc15", dx = 0, dy = -12) {
-          const spark = document.createElement("span");
-          spark.className = "arcade-spark";
-          spark.style.left = `${x}px`;
-          spark.style.top = `${y}px`;
-          spark.style.background = color;
-          spark.style.boxShadow = `0 0 8px ${color}`;
-          document.body.appendChild(spark);
-
-          requestAnimationFrame(() => {
-            spark.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`;
-            spark.style.opacity = "0";
-          });
-
-          setTimeout(() => spark.remove(), 380);
-        }
-
-        document.addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse") return;
-          const now = performance.now();
-          if (now - lastSparkTime < 50) return;
-          lastSparkTime = now;
-
-          let color = "#facc15";
-          if (e.target?.closest?.(".card-pharmacy")) color = "#34d399";
-          else if (e.target?.closest?.(".card-grill")) color = "#fb923c";
-          else if (e.target?.closest?.(".card-sudoku")) color = "#c084fc";
-
-          spawnSpark(
-            e.clientX,
-            e.clientY,
-            color,
-            (Math.random() - 0.5) * 10,
-            -10 - Math.random() * 10,
-          );
-        });
-      })();
-    </script>
-    <script src="./arcade-shared.js"></script>
+    <script src="./shared/storage.js" defer></script>
+    <script src="./shared/utils.js" defer></script>
+    <script src="./shared/audio.js" defer></script>
+    <script src="./landing.js" defer></script>
   </body>
 </html>

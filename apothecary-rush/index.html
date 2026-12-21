@@ -11,24 +11,12 @@
     <link
       rel="preload"
       as="image"
-      href="assets/bg-day.jpg"
+      href="assets/bg-day.webp"
       fetchpriority="high"
     />
-    <link
-      rel="preload"
-      as="image"
-      href="assets/bg-day.jpg"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="assets/bg-day.jpg"
-      fetchpriority="high"
-    />
-    <link rel="prefetch" as="image" href="assets/bg-night.jpg" />
-    <link rel="prefetch" as="image" href="assets/bg-cnas.jpg" />
-    <link rel="prefetch" as="image" href="assets/bg-menu.jpg" />
+    <link rel="prefetch" as="image" href="assets/bg-night.webp" />
+    <link rel="prefetch" as="image" href="assets/bg-cnas.webp" />
+    <link rel="prefetch" as="image" href="assets/bg-menu.webp" />
   </head>
   <body>
     <div id="game">
@@ -968,7 +956,10 @@
         </div>
       </div>
     </div>
-    <script src="../arcade-nav.js" defer></script>
+    <script src="../shared/storage.js" defer></script>
+    <script src="../shared/utils.js" defer></script>
+    <script src="../shared/audio.js" defer></script>
+    <script src="../shared/nav.js" defer></script>
     <script src="game.js" defer></script>
   </body>
 </html>

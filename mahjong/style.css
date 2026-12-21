@@ -1,7 +1,6 @@
 :root {
   --bg: #2a180e;
   --wood: #7c4a2b;
-  --panel: #382013;
   --panel-alt: #4d2c1a;
   --text: #f4e8d1;
   --muted: #e3cfb2;
@@ -10,7 +9,6 @@
   --violet: #b55239;
   --amber: #f2b857;
   --emerald: #34d399;
-  --crimson: #b55239;
   --font-display: "Cinzel", Georgia, serif;
   --font-sans: "Space Grotesk", system-ui, sans-serif;
 }
@@ -543,7 +541,6 @@ h1 {
   z-index: 480 !important;
 }
 
-/* Hint Highlighted Pair */
 /* Blocking Tile Highlight (when Hint reveals what's trapping a buried pair) */
 .mj-tile.is-blocker {
   border-color: #fda4af;

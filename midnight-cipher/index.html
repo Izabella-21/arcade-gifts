@@ -20,13 +20,13 @@
     <link
       rel="preload"
       as="image"
-      href="./assets/lvl1-woods.jpg"
+      href="./assets/lvl1-woods.webp"
       fetchpriority="high"
     />
 
     <!-- Optional: Preload Medium and Hard wallpapers in the background -->
-    <link rel="prefetch" as="image" href="./assets/lvl2-archive.jpg" />
-    <link rel="prefetch" as="image" href="./assets/lvl3-radar.jpg" />
+    <link rel="prefetch" as="image" href="./assets/lvl2-archive.webp" />
+    <link rel="prefetch" as="image" href="./assets/lvl3-radar.webp" />
   </head>
   <body data-level="easy" data-mistakes="0">
     <div class="archive-backdrop" id="archiveBackdrop" aria-hidden="true"></div>
@@ -467,7 +467,10 @@
         },
       };
     </script>
-    <script src="../arcade-nav.js" defer></script>
-    <script src="./game.js"></script>
+    <script src="../shared/storage.js" defer></script>
+    <script src="../shared/utils.js" defer></script>
+    <script src="../shared/audio.js" defer></script>
+    <script src="../shared/nav.js" defer></script>
+    <script src="./game.js" defer></script>
   </body>
 </html>

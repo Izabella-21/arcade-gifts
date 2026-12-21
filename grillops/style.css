@@ -503,8 +503,7 @@ button:hover {
   position: relative;
 }
 
-#titleScreen .top-controls-bar,
-#titleScreen .top-left-controls {
+#titleScreen .top-controls-bar {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1564,16 +1563,12 @@ button:hover {
     padding-right: 14px;
     padding-left: 14px;
   }
-  #titleScreen .top-controls-bar,
-  #titleScreen .top-left-controls {
+  #titleScreen .top-controls-bar {
     gap: 6px;
   }
   #titleScreen .arcade-return-btn,
   #titleScreen #fullscreenButton,
-  #fullscreenButton,
-  #titleScreen .top-controls-bar .quick-mute,
-  #titleScreen .top-left-controls .quick-mute,
-  .top-right-controls .quick-mute {
+  #fullscreenButton {
     padding: 4px 9px;
     font-size: 10px;
     min-height: 28px;
@@ -1678,7 +1673,6 @@ button:hover {
 }
 
 #pauseScreen h1,
-.pause-panel,
 .endgame-panel {
   animation: panelPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }

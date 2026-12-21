@@ -1,4 +1,6 @@
-(function () {
+(() => {
+    "use strict"
+
     function getLandingUrl(btn) {
         return (btn && btn.dataset.arcadeUrl) || "../index.html"
     }

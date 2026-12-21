@@ -1,9 +1,7 @@
 :root {
   --bg: #080d0c;
-  --panel: #0f1816;
   --panel-alt: #15221f;
   --vellum: #e2ebe1;
-  --ink: #09100e;
   --cell-bg: #0b1311;
   --cell-given: #14221e;
   --cell-peer: rgba(110, 231, 183, 0.14);
@@ -138,11 +136,6 @@ body[data-mistakes="3"] .sanctum-vignette {
   gap: 8px;
 }
 
-.audio-controls {
-  display: contents;
-}
-
-.back-link,
 .arcade-return-btn,
 .bgm-btn,
 .sfx-btn {
@@ -182,7 +175,6 @@ body[data-mistakes="3"] .sanctum-vignette {
     gap: 6px;
   }
 
-  .back-link,
   .arcade-return-btn,
   .bgm-btn,
   .sfx-btn {
@@ -195,8 +187,6 @@ body[data-mistakes="3"] .sanctum-vignette {
   }
 }
 
-.back-link:hover,
-.back-link:focus-visible,
 .arcade-return-btn:hover,
 .arcade-return-btn:focus-visible,
 .bgm-btn:hover,
@@ -619,12 +609,6 @@ body[data-mistakes="3"] #mistakesVal {
   color: #fda4af;
 }
 
-.sigil-eye {
-  color: var(--brass-bright);
-  font-size: 15px;
-  animation: eyePulse 3.2s ease-in-out infinite;
-}
-
 @keyframes eyePulse {
   0%,
   100% {
@@ -869,7 +853,6 @@ body[data-mistakes="3"] .archive-note {
     width: 100%;
   }
 
-  .back-link,
   .arcade-return-btn,
   .bgm-btn,
   .sfx-btn {

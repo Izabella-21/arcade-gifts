@@ -488,8 +488,7 @@ button:hover {
 }
 
 /* Top Bar: All 3 controls side-by-side above the game title */
-#titleScreen .top-controls-bar,
-#titleScreen .top-left-controls {
+#titleScreen .top-controls-bar {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -501,8 +500,7 @@ button:hover {
   z-index: 6;
 }
 
-#titleScreen .top-controls-bar > *,
-#titleScreen .top-left-controls > * {
+#titleScreen .top-controls-bar > * {
   flex: 0 0 auto;
   width: auto !important;
 }
@@ -1694,10 +1692,6 @@ button:hover {
   #titleScreen {
     padding-right: 14px;
     padding-left: 14px;
-  }
-
-  .top-left-controls {
-    gap: 5px;
   }
 
   .arcade-return-btn,

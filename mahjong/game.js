@@ -1,30 +1,18 @@
 (() => {
     "use strict"
 
+    const shared = window.ArcadeShared || {}
+    const storage = shared.storage
+    const utils = shared.utils
+    const audioShared = shared.audio
+
     const I18N = window.MAHJONG_I18N
     const DIFFICULTIES = ["easy", "medium", "hard"]
     const INITIAL_HINTS = 3
     const INITIAL_SHUFFLES = 3
     const SOLVER_BUDGET_MS = 80
-    const REDUCED_MOTION_QUERY = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const MATCH_CLEAR_MS = REDUCED_MOTION_QUERY.matches ? 0 : 200
-
-    function readStorage(key, fallback = null) {
-        try {
-            const val = localStorage.getItem(key)
-            return val !== null ? val : fallback
-        } catch {
-            return fallback
-        }
-    }
-
-    function writeStorage(key, value) {
-        try {
-            localStorage.setItem(key, value)
-        } catch {
-            // Storage may be blocked in restricted contexts
-        }
-    }
+    const BG_MUSIC_VOLUME = 0.08
+    const MATCH_CLEAR_MS = utils.prefersReducedMotion() ? 0 : 200
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
@@ -309,61 +297,51 @@
 
     }
 
-    // --- Shared Arcade Web Audio Synth + MP3 BGM ---
+    // --- Shared Arcade Web Audio Synth + MP3 Background Music ---
     class ArcadeAudio {
         constructor() {
             this.ctx = null
-            this.bgmEnabled = readStorage("arcade_bgm") !== "off"
-            this.sfxEnabled = readStorage("arcade_sfx") !== "off"
+            this.bgMusicEnabled = storage.getBgmEnabled(true)
+            this.sfxEnabled = storage.getSfxEnabled(true)
 
-            this.bgmTimer = null
+            this.bgMusicTimer = null
             this.step = 0
             this.unlocked = false
 
             this.mp3Available = true
-            this.bgmAudio = new Audio("./assets/bgm-feast.mp3")
-            this.bgmAudio.loop = true
-            this.bgmAudio.preload = "auto"
-            this.bgmAudio.volume = 0.08
-            this.bgmAudio.addEventListener("error", () => {
+            this.bgMusicAudio = audioShared.createBgmElement("./assets/bgm-feast.mp3", BG_MUSIC_VOLUME)
+            this.bgMusicAudio.addEventListener("error", () => {
                 this.mp3Available = false
-                if (this.bgmEnabled && this.unlocked && !document.hidden) {
-                    this.startSynthBgm()
+                if (this.bgMusicEnabled && this.unlocked && !document.hidden) {
+                    this.startSynthBgMusic()
                 }
             })
         }
 
         init() {
             if (!this.ctx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext
+                const AudioCtx = audioShared.getAudioContextConstructor()
                 if (AudioCtx) this.ctx = new AudioCtx()
             }
             if (this.ctx && this.ctx.state === "suspended") {
                 this.ctx.resume().catch(() => { })
             }
             this.unlocked = true
-            if (this.bgmEnabled && !document.hidden) {
-                this.startBgm()
+            if (this.bgMusicEnabled && !document.hidden) {
+                this.startBgMusic()
             }
         }
 
-        playTone(freq, duration = 0.08, type = "sine", gainVal = 0.035, delay = 0, slideTo = null) {
+        playTone(freq, duration = 0.08, type = "sine", gainVal = 0.035, delay = 0) {
             if (!this.sfxEnabled || !this.ctx) return
-            const now = this.ctx.currentTime + delay
-            const osc = this.ctx.createOscillator()
-            const gain = this.ctx.createGain()
-            osc.type = type
-            osc.frequency.setValueAtTime(freq, now)
-            if (slideTo) {
-                osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration)
-            }
-            gain.gain.setValueAtTime(0.0001, now)
-            gain.gain.linearRampToValueAtTime(gainVal, now + 0.012)
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-            osc.connect(gain)
-            gain.connect(this.ctx.destination)
-            osc.start(now)
-            osc.stop(now + duration + 0.01)
+            audioShared.playTone(this.ctx, {
+                freq,
+                duration,
+                type,
+                gain: gainVal,
+                attack: 0.012,
+                delay
+            })
         }
 
         // Cute Stardew / Animal Crossing style marimba pop (C6 -> G6)
@@ -400,16 +378,16 @@
             })
         }
 
-        startSynthBgm() {
-            if (this.bgmTimer || !this.bgmEnabled || document.hidden) return
+        startSynthBgMusic() {
+            if (this.bgMusicTimer || !this.bgMusicEnabled || document.hidden) return
             const seq = [
                 261.63, 329.63, 392.00, 493.88,
                 220.00, 261.63, 329.63, 392.00,
                 174.61, 220.00, 261.63, 349.23,
                 196.00, 246.94, 293.66, 392.00
             ]
-            this.bgmTimer = setInterval(() => {
-                if (!this.bgmEnabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return
+            this.bgMusicTimer = setInterval(() => {
+                if (!this.bgMusicEnabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return
                 const freq = seq[this.step % seq.length]
                 this.step++
                 const now = this.ctx.currentTime
@@ -426,48 +404,47 @@
             }, 280)
         }
 
-        stopSynthBgm() {
-            if (this.bgmTimer) {
-                clearInterval(this.bgmTimer)
-                this.bgmTimer = null
+        stopSynthBgMusic() {
+            if (this.bgMusicTimer) {
+                clearInterval(this.bgMusicTimer)
+                this.bgMusicTimer = null
             }
         }
 
-        startBgm() {
-            if (!this.bgmEnabled || document.hidden) return
+        startBgMusic() {
+            if (!this.bgMusicEnabled || document.hidden) return
             if (this.mp3Available) {
-                this.bgmAudio.volume = 0.08
-                const p = this.bgmAudio.play()
+                const p = this.bgMusicAudio.play()
                 if (p && typeof p.then === "function") {
-                    p.then(() => this.stopSynthBgm()).catch(() => {
-                        if (!this.mp3Available) this.startSynthBgm()
+                    p.then(() => this.stopSynthBgMusic()).catch(() => {
+                        if (!this.mp3Available) this.startSynthBgMusic()
                     })
-                } else if (!this.bgmAudio.paused) {
-                    this.stopSynthBgm()
+                } else if (!this.bgMusicAudio.paused) {
+                    this.stopSynthBgMusic()
                 }
             } else {
-                this.startSynthBgm()
+                this.startSynthBgMusic()
             }
         }
 
-        stopBgm() {
-            this.stopSynthBgm()
-            this.bgmAudio.pause()
+        stopBgMusic() {
+            this.stopSynthBgMusic()
+            this.bgMusicAudio.pause()
         }
 
-        toggleBgm() {
+        toggleBgMusic() {
             this.init()
-            this.bgmEnabled = !this.bgmEnabled
-            writeStorage("arcade_bgm", this.bgmEnabled ? "on" : "off")
-            if (this.bgmEnabled) this.startBgm()
-            else this.stopBgm()
-            return this.bgmEnabled
+            this.bgMusicEnabled = !this.bgMusicEnabled
+            storage.setBgmEnabled(this.bgMusicEnabled)
+            if (this.bgMusicEnabled) this.startBgMusic()
+            else this.stopBgMusic()
+            return this.bgMusicEnabled
         }
 
         toggleSfx() {
             this.init()
             this.sfxEnabled = !this.sfxEnabled
-            writeStorage("arcade_sfx", this.sfxEnabled ? "on" : "off")
+            storage.setSfxEnabled(this.sfxEnabled)
             if (this.sfxEnabled) this.sfxSelect()
             return this.sfxEnabled
         }
@@ -502,11 +479,7 @@
     }
 
     function shuffleArray(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1))
-                ;[arr[i], arr[j]] = [arr[j], arr[i]]
-        }
-        return arr
+        return utils.shuffleArray(arr)
     }
 
     function buildPairPool(pairCount) {
@@ -665,7 +638,7 @@
     // --- Game State & DOM References ---
     const audio = new ArcadeAudio()
     const state = {
-        lang: readStorage("arcade_lang") === "ro" ? "ro" : "en",
+        lang: storage.getLang(),
         diff: "easy",
         tiles: [],
         selectedId: null,
@@ -701,7 +674,7 @@
     const caseLogTagEl = document.getElementById("caseLogTag")
     const quoteNoteEl = document.getElementById("archiveStatusNote")
     const langToggleBtn = document.getElementById("langToggleBtn")
-    const bgmToggleBtn = document.getElementById("bgmToggleBtn")
+    const bgMusicToggleBtn = document.getElementById("bgmToggleBtn")
     const sfxToggleBtn = document.getElementById("sfxToggleBtn")
     const newGameBtn = document.getElementById("newGameBtn")
     const undoBtn = document.getElementById("undoBtn")
@@ -722,11 +695,7 @@
     function dict() {
         return I18N[state.lang] || I18N.en
     }
-    function formatTime(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, "0")
-        const s = String(sec % 60).padStart(2, "0")
-        return m + ":" + s
-    }
+
     function clearPendingMatchTimer() {
         if (state.clearTimerId !== null) {
             window.clearTimeout(state.clearTimerId)
@@ -737,9 +706,9 @@
 
     function updateToolLabels() {
         const d = dict()
-        hintLabelEl.textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
-        shuffleLabelEl.textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
-        shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
+        if (hintLabelEl) hintLabelEl.textContent = d.hintPrefix + " (" + state.hintsLeft + ")"
+        if (shuffleLabelEl) shuffleLabelEl.textContent = d.shufflePrefix + " (" + state.shufflesLeft + ")"
+        if (shufflesReadoutEl) shufflesReadoutEl.textContent = d.shufflesReadout(state.shufflesLeft)
     }
 
     function updateTileLabelsInPlace() {
@@ -772,10 +741,10 @@
             langToggleBtn.setAttribute("aria-pressed", String(state.lang === "ro"))
         }
         setText("backLink", d.backLink)
-        if (bgmToggleBtn) {
-            bgmToggleBtn.textContent = audio.bgmEnabled ? d.bgmOn : d.bgmOff
-            bgmToggleBtn.classList.toggle("is-playing", audio.bgmEnabled)
-            bgmToggleBtn.setAttribute("aria-pressed", String(audio.bgmEnabled))
+        if (bgMusicToggleBtn) {
+            bgMusicToggleBtn.textContent = audio.bgMusicEnabled ? d.bgmOn : d.bgmOff
+            bgMusicToggleBtn.classList.toggle("is-playing", audio.bgMusicEnabled)
+            bgMusicToggleBtn.setAttribute("aria-pressed", String(audio.bgMusicEnabled))
         }
         if (sfxToggleBtn) {
             sfxToggleBtn.textContent = audio.sfxEnabled ? d.sfxOn : d.sfxOff
@@ -817,16 +786,16 @@
         const d = dict()
         const selTile = state.tiles.find((t) => t.id === state.selectedId && !t.removed)
         if (!selTile) {
-            frameCoordEl.textContent = d.selectedNone
-            selectedNameEl.textContent = d.noTileLocked
-            selectedSubEl.textContent = d.selectPrompt
+            if (frameCoordEl) frameCoordEl.textContent = d.selectedNone
+            if (selectedNameEl) selectedNameEl.textContent = d.noTileLocked
+            if (selectedSubEl) selectedSubEl.textContent = d.selectPrompt
         } else {
             const tileTitle = d.tiles[selTile.def.id] || selTile.def.id.toUpperCase()
             const origin = (d.origins && d.origins[selTile.def.id]) || ""
             const actionHint = selTile.def.bonus ? d.bonusReadySub : d.tileReadySub
-            frameCoordEl.textContent = d.selectedPrefix + " " + tileTitle
-            selectedNameEl.textContent = tileTitle
-            selectedSubEl.textContent = origin ? `${origin} · ${actionHint}` : actionHint
+            if (frameCoordEl) frameCoordEl.textContent = d.selectedPrefix + " " + tileTitle
+            if (selectedNameEl) selectedNameEl.textContent = tileTitle
+            if (selectedSubEl) selectedSubEl.textContent = origin ? `${origin} · ${actionHint}` : actionHint
         }
     }
 
@@ -847,13 +816,13 @@
         state.timerHandle = setInterval(() => {
             if (!state.overlayMode && !document.hidden) {
                 state.seconds++
-                timerValEl.textContent = formatTime(state.seconds)
+                if (timerValEl) timerValEl.textContent = utils.formatTime(state.seconds)
             }
         }, 1000)
     }
     function updateHudAndTools(active, openMatches) {
-        pairsValEl.textContent = String(active.length / 2)
-        openMatchesValEl.textContent = String(openMatches.length)
+        if (pairsValEl) pairsValEl.textContent = String(active.length / 2)
+        if (openMatchesValEl) openMatchesValEl.textContent = String(openMatches.length)
         if (openBoxEl) {
             openBoxEl.classList.toggle("is-alert", active.length > 0 && openMatches.length === 0)
         }
@@ -1214,12 +1183,14 @@
         overlayEl.classList.add("is-win")
         overlayBadgeEl.textContent = d.winBadge
         overlayTitleEl.textContent = d.winTitle
-        overlayTextEl.textContent = d.winText({
-            layout: d.diffLabels[state.diff],
-            time: formatTime(state.seconds),
-            shuffles: state.shufflesUsed,
-            rank: getRankTitle()
-        })
+        if (overlayTextEl) {
+            overlayTextEl.textContent = d.winText({
+                layout: d.diffLabels[state.diff],
+                time: utils.formatTime(state.seconds),
+                shuffles: state.shufflesUsed,
+                rank: getRankTitle()
+            })
+        }
         overlayBtnEl.textContent = d.nextRackBtn
         caseLogTagEl.textContent = d.logWin
         if (overlayBtnEl) overlayBtnEl.focus()
@@ -1295,45 +1266,58 @@
             startNewGame(btn.dataset.diff)
         })
     })
-    newGameBtn.addEventListener("click", () => {
-        audio.init()
-        audio.sfxSelect()
-        startNewGame()
-    })
-    overlayBtnEl.addEventListener("click", () => {
-        audio.init()
-        audio.sfxSelect()
-        if (state.overlayMode === "win") {
-            const nextIdx = (DIFFICULTIES.indexOf(state.diff) + 1) % DIFFICULTIES.length
-            startNewGame(DIFFICULTIES[nextIdx])
-        } else {
+    if (newGameBtn) {
+        newGameBtn.addEventListener("click", () => {
+            audio.init()
+            audio.sfxSelect()
             startNewGame()
-        }
-    })
-    undoBtn.addEventListener("click", handleUndo)
-    hintBtn.addEventListener("click", handleHint)
-    shuffleBtn.addEventListener("click", handleShuffle)
-    deselectBtn.addEventListener("click", handleClearSelection)
-    bgmToggleBtn.addEventListener("click", () => {
-        audio.toggleBgm()
-        applyLocalization()
-    })
-    sfxToggleBtn.addEventListener("click", () => {
-        audio.toggleSfx()
-        applyLocalization()
-    })
-    langToggleBtn.addEventListener("click", () => {
-        state.lang = state.lang === "ro" ? "en" : "ro"
-        writeStorage("arcade_lang", state.lang)
-        applyLocalization()
-        updateTileLabelsInPlace()
-    })
+        })
+    }
+    if (overlayBtnEl) {
+        overlayBtnEl.addEventListener("click", () => {
+            audio.init()
+            audio.sfxSelect()
+            if (state.overlayMode === "win") {
+                const nextIdx = (DIFFICULTIES.indexOf(state.diff) + 1) % DIFFICULTIES.length
+                startNewGame(DIFFICULTIES[nextIdx])
+            } else {
+                startNewGame()
+            }
+        })
+    }
+    if (undoBtn) undoBtn.addEventListener("click", handleUndo)
+    if (hintBtn) hintBtn.addEventListener("click", handleHint)
+    if (shuffleBtn) shuffleBtn.addEventListener("click", handleShuffle)
+    if (deselectBtn) deselectBtn.addEventListener("click", handleClearSelection)
+    if (bgMusicToggleBtn) {
+        bgMusicToggleBtn.addEventListener("click", () => {
+            audio.toggleBgMusic()
+            applyLocalization()
+        })
+    }
+    if (sfxToggleBtn) {
+        sfxToggleBtn.addEventListener("click", () => {
+            audio.toggleSfx()
+            applyLocalization()
+        })
+    }
+    if (langToggleBtn) {
+        langToggleBtn.addEventListener("click", () => {
+            state.lang = state.lang === "ro" ? "en" : "ro"
+            storage.setLang(state.lang)
+            applyLocalization()
+            updateTileLabelsInPlace()
+        })
+    }
     window.addEventListener("keydown", (e) => {
         if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
             e.preventDefault()
             handleUndo()
-        } else if (e.key.toLowerCase() === "h") {
+            return
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return
+        if (e.key.toLowerCase() === "h") {
             handleHint()
         } else if (e.key.toLowerCase() === "s") {
             handleShuffle()
@@ -1341,17 +1325,23 @@
             handleClearSelection()
         }
     })
-    window.addEventListener("pointerdown", () => {
+    audioShared.bindUnlockOnFirstGesture(() => {
         if (!audio.unlocked) audio.init()
-    }, { once: true })
+    })
     document.addEventListener("visibilitychange", () => {
-        if (!audio.unlocked || !audio.bgmEnabled) return
+        if (!audio.unlocked || !audio.bgMusicEnabled) return
         if (document.hidden) {
-            audio.stopBgm()
+            audio.stopBgMusic()
         } else {
-            audio.startBgm()
+            audio.startBgMusic()
         }
     })
+
+    window.onBeforeReturnToArcade = () => {
+        clearInterval(state.timerHandle)
+        clearPendingMatchTimer()
+        audio.stopBgMusic()
+    }
 
     // --- Initialize ---
     applyLocalization()
