@@ -1390,3 +1390,446 @@ h1 {
     transform: none;
   }
 }
+
+/* ==========================================================
+   RESPONSIVE TILE PASS
+   Keeps the full tile face legible, gives artwork a consistent
+   presentation area, and allows small screens to pan the board
+   instead of shrinking every tile to an unreadable size.
+   ========================================================== */
+
+.mahjong-viewport {
+  --tile-face-gap: clamp(2px, 0.35vw, 5px);
+  width: 100%;
+  max-width: 100%;
+  max-height: min(76dvh, 820px);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(242, 184, 87, 0.7) rgba(28, 16, 9, 0.7);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+.mahjong-board {
+  min-width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+}
+
+.mj-tile {
+  gap: var(--tile-face-gap);
+  padding: clamp(3px, 0.42vw, 6px);
+  border-width: 1.25px;
+  border-radius: clamp(5px, 0.62vw, 9px);
+  background:
+    radial-gradient(
+      ellipse at 24% 12%,
+      rgba(255, 255, 255, 0.98),
+      transparent 58%
+    ),
+    linear-gradient(155deg, #fffef9 0%, #f8efdf 52%, #e8d2b2 100%);
+  box-shadow:
+    1px 2px 0 #d6a06b,
+    2.8px 4px 0 #a96a39,
+    4.2px 6px 0 #75421f,
+    5px 8px 10px rgba(12, 5, 2, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    inset -1px -1px 2px rgba(130, 82, 42, 0.22);
+}
+
+.mj-tile-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 68%;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-height: 72%;
+  overflow: hidden;
+  border: 1px solid rgba(125, 78, 39, 0.13);
+  border-radius: 42% 42% 36% 36% / 34% 34% 28% 28%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(255, 255, 255, 0.96),
+    rgba(255, 249, 232, 0.62) 58%,
+    rgba(219, 190, 151, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 8px rgba(116, 73, 36, 0.08);
+}
+
+.mj-tile-art::after {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border: 1px solid rgba(156, 103, 53, 0.12);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mj-tile svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 88%;
+  height: 88%;
+  max-width: 100%;
+  max-height: 100%;
+  flex: 0 1 auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 2px 1px rgba(76, 43, 20, 0.14));
+}
+
+.mj-tile-tag {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 1.1em;
+  padding: 1px 2px 0;
+  overflow: hidden;
+  color: #382012;
+  font-size: clamp(8px, min(0.82vw, 1.45vh), 12px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.mj-tile.is-bonus .mj-tile-art {
+  background: radial-gradient(
+    circle at 50% 35%,
+    #fffef7,
+    #f8e9bd 64%,
+    #e6ca8c 100%
+  );
+  border-color: rgba(150, 103, 39, 0.22);
+}
+
+.mj-tile.is-blocked {
+  background: linear-gradient(155deg, #e0d9ce 0%, #c5bbae 58%, #a99f92 100%);
+}
+
+.mj-tile.is-blocked .mj-tile-art {
+  background: radial-gradient(circle at 50% 35%, #eee9df, #c8c0b4 78%);
+  border-color: rgba(63, 54, 44, 0.18);
+}
+
+.mj-tile.is-blocked svg {
+  filter: grayscale(0.48) saturate(0.72) brightness(0.9);
+  opacity: 0.9;
+}
+
+.mj-tile.is-blocked .mj-tile-tag {
+  color: #30271f;
+  opacity: 1;
+}
+
+.mj-tile:focus-visible {
+  outline: 3px solid #fff0a8;
+  outline-offset: 2px;
+  z-index: 950 !important;
+}
+
+@media (max-width: 768px) {
+  .mahjong-viewport {
+    max-height: min(72dvh, 680px);
+    border-radius: 7px;
+  }
+
+  .mj-tile {
+    padding: 3px 2px;
+    gap: 2px;
+  }
+
+  .mj-tile-art {
+    flex-basis: 66%;
+    max-height: 70%;
+  }
+
+  .mj-tile-tag {
+    font-size: clamp(8px, min(1.05vw, 1.45vh), 11px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* On narrow phones preserve a useful tile size; swipe the board horizontally
+   rather than compressing the artwork and labels beyond recognition. */
+@media (max-width: 520px) {
+  .mahjong-viewport {
+    max-height: min(68dvh, 600px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .mahjong-board {
+    min-width: 560px;
+  }
+
+  .mj-tile {
+    padding: 3px 2px;
+  }
+
+  .mj-tile-art {
+    flex-basis: 64%;
+  }
+
+  .mj-tile-tag {
+    font-size: clamp(8px, 1.55vw, 10px);
+  }
+}
+
+/* Short landscape screens keep the board scrollable and the tile faces legible. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mahjong-viewport {
+    max-height: min(68dvh, 420px);
+    overflow: auto;
+  }
+
+  .mahjong-board {
+    min-width: 100%;
+  }
+
+  .mj-tile-art {
+    flex-basis: 62%;
+  }
+
+  .mj-tile-tag {
+    font-size: clamp(8px, 1.05vh, 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-tile,
+  .mj-tile svg,
+  .mj-tile-art {
+    transition: none !important;
+  }
+}
+
+/* PREMIUM BOTANICAL POLISH — illustration framing and motion */
+.mj-tile {
+  isolation: isolate;
+  transform-origin: 50% 62%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fine inner rim and a moving highlight, kept behind the artwork. */
+.mj-tile::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  border: 1px solid rgba(151, 105, 57, 0.15);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mj-tile-art {
+  z-index: 1;
+  border-radius: 38% 38% 32% 32% / 30% 30% 25% 25%;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.22s ease;
+}
+
+.mj-tile-art::before {
+  content: "";
+  position: absolute;
+  inset: -35% 48% -35% -55%;
+  z-index: 2;
+  transform: rotate(22deg) translateX(-160%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.mj-tile.is-free:hover .mj-tile-art,
+.mj-tile.is-free:focus-visible .mj-tile-art {
+  transform: translateY(-2px) scale(1.045);
+  filter: saturate(1.08);
+}
+
+.mj-tile.is-free:hover .mj-tile-art::before,
+.mj-tile.is-free:focus-visible .mj-tile-art::before {
+  animation: tileSheen 0.65s ease-out both;
+}
+
+.mj-tile svg {
+  transform-origin: 50% 60%;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.22s ease;
+}
+
+.mj-tile.is-selected .mj-tile-art {
+  transform: scale(1.045);
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, 0.98),
+    0 0 0 1px rgba(186, 128, 42, 0.22),
+    0 0 13px rgba(255, 205, 105, 0.24);
+}
+
+.mj-tile.is-selected svg {
+  animation: tileSelectedBreathe 1.15s ease-in-out infinite alternate;
+}
+
+.mj-tile.is-clearing .mj-tile-art {
+  animation: tileMatchBurst 0.22s ease-out both;
+}
+
+.mj-tile.is-hint .mj-tile-art {
+  animation: tileHintGlow 0.75s ease-in-out infinite alternate;
+}
+
+/* Category accents unify related SVGs without recoloring their food details. */
+.suit-ro-savory {
+  --tile-accent: #78965a;
+}
+.suit-ro-sweet {
+  --tile-accent: #c77b83;
+}
+.suit-eu-savory {
+  --tile-accent: #d29a4e;
+}
+.suit-eu-sweet {
+  --tile-accent: #a77cbd;
+}
+.suit-bonus-cutlery {
+  --tile-accent: #8ca8b5;
+}
+.suit-bonus-dishes {
+  --tile-accent: #c39b54;
+}
+
+.mj-tile[class*="suit-"] .mj-tile-art {
+  border-color: color-mix(
+    in srgb,
+    var(--tile-accent, #b98a55) 34%,
+    transparent
+  );
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(255, 255, 255, 0.98),
+    rgba(255, 250, 237, 0.78) 58%,
+    color-mix(in srgb, var(--tile-accent, #b98a55) 14%, #f5ead7) 100%
+  );
+}
+
+.mj-tile.is-bonus .mj-tile-art {
+  border-color: rgba(165, 119, 43, 0.36);
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, 0.98),
+    0 0 0 1px rgba(255, 221, 145, 0.24);
+}
+
+@keyframes tileSheen {
+  to {
+    transform: rotate(22deg) translateX(360%);
+  }
+}
+
+@keyframes tileSelectedBreathe {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-1px) scale(1.035);
+  }
+}
+
+@keyframes tileMatchBurst {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  55% {
+    transform: scale(1.16);
+    filter: brightness(1.22) saturate(1.12);
+  }
+  100% {
+    transform: scale(0.82);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes tileHintGlow {
+  from {
+    box-shadow:
+      inset 0 1px 5px rgba(255, 255, 255, 0.9),
+      0 0 0 0 rgba(255, 210, 115, 0);
+  }
+  to {
+    box-shadow:
+      inset 0 1px 5px rgba(255, 255, 255, 1),
+      0 0 15px 3px rgba(255, 210, 115, 0.38);
+  }
+}
+
+/* Fix: Mahjong tiles cut off in portrait mobile */
+@media (max-width: 520px) and (orientation: portrait) {
+  .board-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .mahjong-viewport {
+    width: 100%;
+    height: min(78dvh, 700px);
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+
+  .mahjong-board {
+    position: relative;
+    width: max(100%, 560px);
+    min-width: 560px;
+    height: auto;
+    aspect-ratio: var(--board-aspect);
+  }
+
+  .mj-tile {
+    max-width: none;
+  }
+}
+
+@media (hover: none) {
+  .mj-tile.is-free:hover {
+    transform: none;
+  }
+  .mj-tile.is-free:hover .mj-tile-art {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-tile-art,
+  .mj-tile svg,
+  .mj-tile.is-selected svg,
+  .mj-tile.is-hint .mj-tile-art,
+  .mj-tile.is-clearing .mj-tile-art {
+    animation: none !important;
+    transition: none !important;
+  }
+  .mj-tile.is-free:hover .mj-tile-art::before {
+    animation: none !important;
+  }
+}

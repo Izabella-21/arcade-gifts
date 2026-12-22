@@ -930,7 +930,7 @@
         for (const tile of sorted) {
             const el = document.createElement("button")
             el.type = "button"
-            el.className = "mj-tile" + (tile.def.bonus ? " is-bonus" : "")
+            el.className = "mj-tile" + (tile.def.bonus ? " is-bonus" : "") + (tile.def.suit ? ` suit-${tile.def.suit}` : "")
 
             const leftPct = padX + (tile.x / 2) * cellW - tile.z * liftX
             const topPct = padY + (tile.y / 2) * cellH - tile.z * liftY
@@ -952,7 +952,9 @@
             el.title = fullTitle
 
             el.innerHTML =
-                `<svg viewBox="0 0 48 48" aria-hidden="true">${tile.def.refinedSvg}</svg>` +
+                `<span class="mj-tile-art" aria-hidden="true">` +
+                `<svg viewBox="0 0 48 48" role="presentation" focusable="false">${tile.def.refinedSvg}</svg>` +
+                `</span>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
 
             el.addEventListener("click", () => handleTileClick(tile, el))
