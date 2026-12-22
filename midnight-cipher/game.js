@@ -27,10 +27,6 @@
     const timerEl = document.getElementById("timerVal")
     const archiveNoteEl = document.getElementById("archiveStatusNote")
     const caseEyebrowEl = document.getElementById("caseEyebrow")
-    const frameCaseCodeEl = document.getElementById("frameCaseCode")
-    const frameCoordEl = document.getElementById("frameCoord")
-    const caseLogTagEl = document.getElementById("caseLogTag")
-    const dossierStampEl = document.getElementById("dossierStamp")
     const boardWrapEl = document.querySelector(".board-wrap")
     const dossierFooterEl = document.querySelector(".dossier-footer")
     const newGameBtn = document.getElementById("newGameBtn")
@@ -62,9 +58,8 @@
         </span>
     </div>
     <div class="surveillance-wave">
-        ${Array.from({ length: 18 }, () => "<i></i>").join("")}
+        ${Array.from({ length: 8 }, () => "<i></i>").join("")}
     </div>
-    <span class="surveillance-camera">CAM-07</span>
 `
 
     if (surveillanceBarEl) {
@@ -79,6 +74,7 @@
     let spikeFooterTimer = null
     let winOverlayTimer = null
     let fanfareTimers = []
+    let typewriterTimer = null
 
     function pulseSurveillanceWave(statusText) {
         if (!surveillanceEl || !surveillanceStatusEl || gameOver) return
@@ -158,15 +154,18 @@
         boardEl.addEventListener("pointerenter", () => {
             ufoCursor.classList.add("is-visible")
         })
-
         boardEl.addEventListener("pointermove", (event) => {
             ufoCursor.style.left = `${event.clientX}px`
             ufoCursor.style.top = `${event.clientY}px`
+            const hoveredCell = event.target.closest(".cell")
+            const canEdit = hoveredCell && !hoveredCell.classList.contains("is-given")
+            ufoCursor.classList.toggle("is-locked", Boolean(canEdit))
         })
 
         boardEl.addEventListener("pointerleave", () => {
-            ufoCursor.classList.remove("is-visible")
+            ufoCursor.classList.remove("is-visible", "is-locked")
         })
+
     }
 
     const statusOverlayEl = document.getElementById("statusOverlay")
@@ -351,17 +350,9 @@
         const entry = pool[activeCaseIndex]
 
         if (caseEyebrowEl) {
-            caseEyebrowEl.textContent = ` ${entry.code} · ${entry.subtitle} `
+            caseEyebrowEl.textContent = `CASE ${entry.code} · ${entry.subtitle}`
         }
-        if (frameCaseCodeEl) {
-            frameCaseCodeEl.textContent = entry.code
-        }
-        if (dossierStampEl) {
-            dossierStampEl.textContent =
-                level === "hard"
-                    ? (pack.stampHard || "TOP SECRET // MAJESTIC")
-                    : (pack.stampNormal || "CLASSIFIED // EYES ONLY")
-        }
+
     }
 
     function triggerSignalSpike() {
@@ -381,10 +372,11 @@
             clearTimeout(spikeFooterTimer)
             spikeFooterTimer = utils.restartCssAnimation(dossierFooterEl, "is-signal-spike", 300)
         }
-
-        if (caseLogTagEl) {
-            caseLogTagEl.textContent = pack.logSpike || "CASE LOG // ANOMALY SPIKE DETECTED"
+        if (ufoCursor) {
+            ufoCursor.classList.add("is-error-flash")
+            setTimeout(() => ufoCursor.classList.remove("is-error-flash"), 420)
         }
+
     }
 
     /* Level & Mistake Theme Hooks */
@@ -400,12 +392,27 @@
         }
         if (archiveNoteEl) {
             const quotes = pack.quotes || {}
-            archiveNoteEl.textContent = quotes[clampedMistakes] || quotes[0] || ""
-            utils.restartCssAnimation(archiveNoteEl, "is-transmitting")
+            const fullText = quotes[clampedMistakes] || quotes[0] || ""
+            clearInterval(typewriterTimer)
+            archiveNoteEl.textContent = ""
+            archiveNoteEl.classList.add("is-typing")
+
+            if (utils.prefersReducedMotion() || !fullText) {
+                archiveNoteEl.textContent = fullText
+                archiveNoteEl.classList.remove("is-typing")
+            } else {
+                let idx = 0
+                typewriterTimer = setInterval(() => {
+                    idx += 1
+                    archiveNoteEl.textContent = fullText.slice(0, idx)
+                    if (idx >= fullText.length) {
+                        clearInterval(typewriterTimer)
+                        archiveNoteEl.classList.remove("is-typing")
+                    }
+                }, 22)
+            }
         }
-        if (caseLogTagEl && !gameOver && clampedMistakes === 0) {
-            caseLogTagEl.textContent = pack.logIntercept || "CASE LOG // MISTAKE INTERCEPT"
-        }
+
     }
 
     function applyStaticLanguage() {
@@ -440,7 +447,6 @@
         if (newGameBtn && pack.newGameBtn) newGameBtn.textContent = pack.newGameBtn
         if (frameClearance && pack.frameClearance) frameClearance.textContent = pack.frameClearance
         if (boardEl && pack.boardAria) boardEl.setAttribute("aria-label", pack.boardAria)
-        updateCoordReadout()
         if (controlsPanel && pack.controlsAria) controlsPanel.setAttribute("aria-label", pack.controlsAria)
         if (undoLabel && pack.undoLabel) undoLabel.textContent = pack.undoLabel
         if (eraseLabel && pack.eraseLabel) eraseLabel.textContent = pack.eraseLabel
@@ -692,8 +698,10 @@
         }
         numBtns.forEach((btn) => {
             const n = Number(btn.dataset.num)
-            const isDone = counts[n] >= 9
+            const remaining = Math.max(0, 9 - counts[n])
+            const isDone = remaining === 0
             btn.classList.toggle("is-complete", isDone)
+            btn.dataset.left = String(remaining)
             const labelFn = isDone ? pack.digitVerified : pack.digitEnter
             if (typeof labelFn === "function") {
                 btn.setAttribute("aria-label", labelFn(n))
@@ -701,17 +709,8 @@
         })
     }
 
-    function updateCoordReadout() {
-        if (!frameCoordEl) return
-        const row = String(selected.r + 1).padStart(2, "0")
-        const col = String(selected.c + 1).padStart(2, "0")
-        const sector = Math.floor(selected.r / 3) * 3 + Math.floor(selected.c / 3) + 1
-        frameCoordEl.textContent = `SEC-0${sector} · R${row}:C${col}`
-    }
-
     function renderBoard() {
         if (!boardEl || !Array.isArray(grid) || grid.length !== 9 || !Array.isArray(solution) || solution.length !== 9) return
-        updateCoordReadout()
         boardEl.innerHTML = ""
         const selVal = grid[selected.r][selected.c]
         const selBoxR = Math.floor(selected.r / 3)
@@ -822,11 +821,6 @@
                 : (pack.retryBtn || "↻ RETRY DOSSIER")
             overlayActionBtn.focus()
         }
-        if (caseLogTagEl) {
-            caseLogTagEl.textContent = won
-                ? (pack.logWin || "CASE LOG // TRANSMISSION VERIFIED")
-                : (pack.logLoss || "CASE LOG // CONTAINMENT BREACHED")
-        }
     }
 
     function checkEndState() {
@@ -925,19 +919,71 @@
         updateHud()
         renderBoard()
 
-        // Trigger emerald confirmation ONLY for correct permanent entries
+        // Trigger emerald confirmation & check for completed row/col/box
         if (num === solution[r][c]) {
             const correctCell = boardEl.querySelector(
                 `.cell[data-row="${r}"][data-col="${c}"]`
             )
-
             if (correctCell) {
                 correctCell.classList.add("is-correct-hit")
             }
+            celebrateCompletedUnits(r, c)
         }
 
         checkEndState()
 
+    }
+
+    function celebrateCompletedUnits(r, c) {
+        if (!boardEl || utils.prefersReducedMotion()) return
+        const toFlash = new Set()
+
+        // Check row
+        if (grid[r].every((val, col) => val === solution[r][col])) {
+            for (let col = 0; col < 9; col++) toFlash.add(`${r},${col}`)
+        }
+
+        // Check column
+        let colComplete = true
+        for (let row = 0; row < 9; row++) {
+            if (grid[row][c] !== solution[row][c]) {
+                colComplete = false
+                break
+            }
+        }
+        if (colComplete) {
+            for (let row = 0; row < 9; row++) toFlash.add(`${row},${c}`)
+        }
+
+        // Check 3x3 box
+        const br = Math.floor(r / 3) * 3
+        const bc = Math.floor(c / 3) * 3
+        let boxComplete = true
+        for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) {
+                if (grid[br + dr][bc + dc] !== solution[br + dr][bc + dc]) {
+                    boxComplete = false
+                }
+            }
+        }
+        if (boxComplete) {
+            for (let dr = 0; dr < 3; dr++) {
+                for (let dc = 0; dc < 3; dc++) {
+                    toFlash.add(`${br + dr},${bc + dc}`)
+                }
+            }
+        }
+
+        if (toFlash.size > 0) {
+            playSfx(880, 0.14, "sine", 0.025)
+            toFlash.forEach((coord) => {
+                const [rr, cc] = coord.split(",")
+                const el = boardEl.querySelector(`.cell[data-row="${rr}"][data-col="${cc}"]`)
+                if (el && !(Number(rr) === r && Number(cc) === c)) {
+                    el.classList.add("is-line-clear")
+                }
+            })
+        }
     }
 
     function handleErase() {

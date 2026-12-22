@@ -80,10 +80,6 @@
           CASE FILE #909 · THE TRUTH IS OUT THERE · TRUST NO ONE
         </p>
         <h1 id="gameTitle">MIDNIGHT CIPHER</h1>
-        <p class="subtitle" id="gameSubtitle">
-          Decode each 9×9 anomaly grid so every row, column, and 3×3 sector
-          holds digits 1–9. Trust no one.
-        </p>
       </section>
 
       <section
@@ -129,26 +125,12 @@
 
       <section class="play-area">
         <div class="board-wrap">
-          <div class="board-frame-header" aria-hidden="true">
-            <span class="frame-code" id="frameCaseCode">909</span>
-            <span class="frame-line"></span>
-            <span class="frame-clearance" id="frameClearance">EYES ONLY</span>
-          </div>
-
           <div
             class="sudoku-board"
             id="sudokuBoard"
             role="grid"
             aria-label="9 by 9 anomaly grid"
           ></div>
-
-          <div class="board-frame-footer" aria-hidden="true">
-            <span class="frame-tick"></span>
-            <span class="frame-coord" id="frameCoord"
-              >SECTOR 09 · GRID LOCK</span
-            >
-            <span class="frame-tick"></span>
-          </div>
 
           <div
             class="overlay-card is-hidden"
@@ -172,14 +154,6 @@
           id="controlsPanel"
           aria-label="Keypad and field tools"
         >
-          <div class="sigil-header">
-            <div class="sigil-caption">
-              <span class="sigil-caption-label">ARCHIVE DIVISION</span>
-              <span class="sigil-caption-title">BASEMENT TAPE</span>
-              <span class="sigil-caption-subtitle">TRUST NO ONE</span>
-            </div>
-          </div>
-
           <div class="tools-row">
             <button type="button" class="tool-btn" id="undoBtn">
               <span class="tool-icon">↶</span>
@@ -229,15 +203,6 @@
         id="dossierFooter"
         aria-label="Case file transmission"
       >
-        <div class="dossier-meta">
-          <div class="dossier-tag">
-            <span class="dossier-pulse" aria-hidden="true">◉</span>
-            <span id="caseLogTag">CASE LOG // MISTAKE INTERCEPT</span>
-          </div>
-          <span class="dossier-stamp" id="dossierStamp"
-            >CLASSIFIED // EYES ONLY</span
-          >
-        </div>
         <div class="archive-note" id="archiveStatusNote">
           'You see a pattern emerging here, Scully?' — Fox Mulder (The X-Files)
         </div>
@@ -374,7 +339,7 @@
           diffLabels: {
             easy: "NOVICE",
             medium: "INIȚIAT",
-            hard: "MARE MAESTRU",
+            hard: "MAESTRU",
           },
           clearanceLabel: "ACCES",
           mistakesLabel: "GREȘELI",
