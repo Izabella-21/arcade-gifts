@@ -651,6 +651,7 @@
             statusOverlayEl.classList.remove("is-loss")
         }
         if (timerEl) timerEl.textContent = "00:00"
+        startTimer()
         applyCaseDossier(difficulty, rotateCase)
         syncThemeState()
         updateHud()
