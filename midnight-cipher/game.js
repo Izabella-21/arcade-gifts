@@ -751,7 +751,12 @@
                     nGrid.className = "notes-grid"
                     for (let n = 1; n <= 9; n++) {
                         const slot = document.createElement("span")
-                        slot.textContent = notes[r][c].has(n) ? String(n) : ""
+                        if (notes[r][c].has(n)) {
+                            slot.textContent = String(n)
+                            if (selVal !== 0 && n === selVal) {
+                                slot.classList.add("is-note-match")
+                            }
+                        }
                         nGrid.appendChild(slot)
                     }
                     cell.appendChild(nGrid)

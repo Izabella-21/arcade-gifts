@@ -15,6 +15,8 @@
   --emerald: #34d399;
   --font-display: "Cinzel", Georgia, serif;
   --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-hand: "Kalam", cursive;
+  --font-typewriter: "Courier Prime", Georgia, serif;
 }
 
 * {
@@ -329,9 +331,11 @@ h1 {
 }
 
 .stat-box strong {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(13px, 1.2vw, 15px);
   font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--text);
 }
 
@@ -351,7 +355,6 @@ body[data-mistakes="3"] #mistakesVal {
   align-items: stretch;
 }
 
-/* Refined Classified Archive Frame for the Board */
 .board-wrap {
   position: relative;
   width: 100%;
@@ -369,6 +372,27 @@ body[data-mistakes="3"] #mistakesVal {
   box-shadow:
     0 20px 44px rgba(0, 0, 0, 0.68),
     inset 0 1px 0 rgba(167, 243, 208, 0.16);
+}
+
+.board-wrap::before,
+.board-wrap::after {
+  content: "+";
+  position: absolute;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(110, 231, 183, 0.45);
+  pointer-events: none;
+}
+
+.board-wrap::before {
+  top: 2px;
+  left: 4px;
+}
+
+.board-wrap::after {
+  bottom: 2px;
+  right: 4px;
 }
 
 .board-frame-header,
@@ -424,7 +448,8 @@ body[data-mistakes="3"] #mistakesVal {
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
   width: 100%;
-  height: auto;
+  height: 100%;
+  aspect-ratio: 1 / 1;
   border: 2px solid rgba(110, 231, 183, 0.65);
   border-radius: 4px;
   overflow: hidden;
@@ -440,10 +465,12 @@ body[data-mistakes="3"] #mistakesVal {
   border-right: 1px solid rgba(110, 231, 183, 0.14);
   border-bottom: 1px solid rgba(110, 231, 183, 0.14);
   background: transparent;
-  color: var(--brass-bright);
-  font-family: var(--font-display);
-  font-size: clamp(23px, 3.9vw, 38px);
-  font-weight: 800;
+  color: #6ee7b7;
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 3.6vw, 34px);
+  font-weight: 400;
+  line-height: 1;
+  padding-top: 2px;
   user-select: none;
   touch-action: manipulation;
   transition:
@@ -476,9 +503,18 @@ body[data-mistakes="3"] #mistakesVal {
   border-bottom: none;
 }
 
+.cell {
+  text-shadow: 0 0 10px rgba(110, 231, 183, 0.35);
+}
+
 .cell.is-given {
   background: var(--cell-given);
-  color: var(--text);
+  color: #eef8f2;
+  font-family: var(--font-typewriter);
+  font-size: clamp(22px, 3.6vw, 34px);
+  font-weight: 700;
+  padding-top: 0;
+  text-shadow: none;
 }
 
 .cell.is-peer {
@@ -502,29 +538,71 @@ body[data-mistakes="3"] #mistakesVal {
   height: 100%;
   padding: 2px;
   place-items: center;
-  font-family: var(--font-sans);
-  font-size: clamp(11.5px, 1.65vw, 14.5px);
-  font-weight: 700;
+  font-family: var(--font-hand);
+  font-size: clamp(12px, 1.75vw, 15.5px);
+  font-weight: 400;
   line-height: 1;
-  color: var(--vellum);
+  color: rgba(226, 235, 225, 0.72);
+  text-shadow: none;
+}
+
+.notes-grid span {
+  display: grid;
+  place-items: center;
+  width: 90%;
+  height: 90%;
+  border-radius: 3px;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.notes-grid span.is-note-match {
+  background: rgba(52, 211, 153, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(167, 243, 208, 0.75);
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* Seal / Redacted Overlay */
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-6deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2.5deg);
+  }
+}
+
 .overlay-card {
   position: absolute;
-  inset: 20px;
+  inset: 12px;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 24px;
-  border: 1.5px solid rgba(110, 231, 183, 0.55);
-  border-radius: 8px;
-  background: rgba(8, 13, 12, 0.86);
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 32px rgba(52, 211, 153, 0.12);
+  padding: 24px 20px;
+  border: 2px solid rgba(110, 231, 183, 0.6);
+  border-radius: 4px;
+  background: rgba(9, 16, 14, 0.92);
+  box-shadow:
+    inset 0 0 0 4px rgba(110, 231, 183, 0.08),
+    inset 0 0 40px rgba(0, 0, 0, 0.75);
+}
+
+.overlay-card.is-loss {
+  border-color: rgba(225, 29, 72, 0.72);
+  box-shadow:
+    inset 0 0 0 4px rgba(225, 29, 72, 0.1),
+    inset 0 0 40px rgba(0, 0, 0, 0.8);
 }
 
 .overlay-card.is-hidden {
@@ -532,35 +610,46 @@ body[data-mistakes="3"] #mistakesVal {
 }
 
 .overlay-badge {
-  padding: 6px 12px;
-  margin-bottom: 14px;
-  border: 1px solid var(--brass);
-  border-radius: 4px;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+  border: 2px double var(--brass);
+  border-radius: 2px;
+  background: rgba(52, 211, 153, 0.08);
   color: var(--brass-bright);
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-family: var(--font-typewriter);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transform: rotate(-2.5deg);
+  animation: stampSlam 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.overlay-card.is-loss .overlay-badge {
+  border-color: var(--crimson);
+  background: rgba(225, 29, 72, 0.12);
+  color: #fda4af;
 }
 
 .overlay-card h2 {
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.5vw, 28px);
+  font-size: clamp(22px, 2.6vw, 30px);
   letter-spacing: 0.08em;
-  margin-bottom: 12px;
-  color: #a7f3d0;
+  margin-bottom: 10px;
+  color: #ecfdf5;
 }
 
 .overlay-card.is-loss h2 {
-  color: #fda4af;
+  color: #ffe4e6;
 }
 
 .overlay-card p {
   color: var(--muted);
-  font-size: clamp(15px, 1.4vw, 17px);
-  line-height: 1.5;
-  margin-bottom: 22px;
-  max-width: 34ch;
+  font-family: var(--font-typewriter);
+  font-size: clamp(14px, 1.35vw, 16px);
+  line-height: 1.55;
+  margin-bottom: 24px;
+  max-width: 32ch;
 }
 
 .primary-btn {
@@ -585,8 +674,9 @@ body[data-mistakes="3"] #mistakesVal {
 .controls-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
   border: 1.5px solid rgba(110, 231, 183, 0.36);
   border-radius: 12px;
   background: linear-gradient(
@@ -730,13 +820,19 @@ body[data-mistakes="3"] #mistakesVal {
 }
 
 .key-hint {
+  padding: 10px 12px;
+  border: 1px solid rgba(110, 231, 183, 0.16);
+  border-radius: 6px;
+  background: rgba(6, 11, 9, 0.65);
   color: var(--muted);
-  font-size: clamp(13.5px, 1.25vw, 15px);
-  line-height: 1.55;
+  font-size: clamp(12.5px, 1.15vw, 14px);
+  line-height: 1.5;
 }
 
 .key-hint strong {
   color: var(--brass-bright);
+  font-family: monospace;
+  font-size: 0.95em;
 }
 
 /* Decorative Dossier Footer Under the Game */
@@ -803,10 +899,10 @@ body[data-mistakes="3"] #mistakesVal {
 
 .archive-note {
   color: var(--text);
-  font-size: clamp(16px, 1.7vw, 20px);
-  line-height: 1.55;
+  font-family: var(--font-typewriter);
+  font-size: clamp(14.5px, 1.55vw, 18px);
+  line-height: 1.5;
   font-style: italic;
-  text-shadow: 0 0 16px rgba(110, 231, 183, 0.16);
 }
 
 .archive-note.is-typing::after {
@@ -1011,14 +1107,13 @@ body[data-mistakes="3"] .archive-note {
     width: 100%;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
-    padding: 6px 7px;
-    gap: 4px;
+    aspect-ratio: auto;
+    padding: 7px;
     border-radius: 9px;
   }
 
   .overlay-card {
-    inset: 6px;
+    inset: 7px;
     padding: 12px;
   }
 
@@ -1032,8 +1127,9 @@ body[data-mistakes="3"] .archive-note {
     width: 14px;
   }
 
-  .cell {
-    font-size: clamp(19px, 5.4vw, 26px);
+  .cell,
+  .cell.is-given {
+    font-size: clamp(20px, 5.4vw, 26px);
   }
 
   .notes-grid {
