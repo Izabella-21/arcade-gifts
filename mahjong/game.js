@@ -17,192 +17,193 @@
 
     // --- 42 Detailed Feast Mahjong Faces (34 Standard x4 + 4 Cutlery + 4 Dishes = 144 Tiles) ---
     const TILE_DEFS = [
-        // Romanian Savory (9)
+        // Romanian Savory (9) — Layered Culinary Vector Art
         {
             id: "sarmale", suit: "ro-savory",
-            svg: '<ellipse cx="24" cy="34" rx="18" ry="6.5" fill="#e2e8f0" stroke="#2a1810" stroke-width="2.2"/><rect x="10" y="19" width="15" height="8.5" rx="4.2" transform="rotate(-18 17 23)" fill="#d97706" stroke="#2a1810" stroke-width="2.2"/><path d="M13 21l6-2" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/><rect x="21" y="20" width="15" height="8.5" rx="4.2" transform="rotate(-14 28 24)" fill="#b45309" stroke="#2a1810" stroke-width="2.2"/><ellipse cx="27" cy="29" rx="5.5" ry="3" fill="#ffffff" stroke="#2a1810" stroke-width="1.8"/><circle cx="27" cy="28.5" r="1.4" fill="#16a34a"/>'
+            svg: '<ellipse cx="24" cy="35.5" rx="18.5" ry="6" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="34.5" rx="15" ry="4.2" fill="#f8fafc"/><g transform="rotate(-16 17 24)"><rect x="9" y="19.5" width="16" height="9" rx="4.5" fill="#9a3412" stroke="#3d2110" stroke-width="1.2"/><path d="M11 22c3.5-1.5 8.5-1.5 12 0" stroke="#fbbf24" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M14 20v8M19 20v8" stroke="#7c2d12" stroke-width="0.9" opacity="0.7"/></g><g transform="rotate(-11 28 25)"><rect x="20" y="20.5" width="16" height="9" rx="4.5" fill="#b45309" stroke="#3d2110" stroke-width="1.2"/><path d="M22 23c3.5-1.5 8.5-1.5 12 0" stroke="#fde68a" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M25 21v8M30 21v8" stroke="#78350f" stroke-width="0.9" opacity="0.7"/></g><ellipse cx="26" cy="30.5" rx="6.5" ry="3.2" fill="#fffbeb" stroke="#3d2110" stroke-width="1.1"/><path d="M24 29.5c1.5-1 3-1 4.5 0" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 29l-2-2.5M26 29l2.2-2.2" stroke="#15803d" stroke-width="1.3" stroke-linecap="round"/><path d="M16 14c0-2 1.5-2.5 1.5-4.5M24 13c0-2 1.5-2.5 1.5-4.5" stroke="#94a3b8" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.75"/>'
         },
         {
             id: "mici", suit: "ro-savory",
-            svg: '<rect x="7" y="13" width="25" height="8.5" rx="4.2" transform="rotate(-8 19 17)" fill="#7c2d12" stroke="#2a1810" stroke-width="2.2"/><path d="M13 14l1 7M19 13l1 7M25 13l1 7" stroke="#2a1810" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="25" width="25" height="8.5" rx="4.2" transform="rotate(6 20 29)" fill="#9a3412" stroke="#2a1810" stroke-width="2.2"/><path d="M14 25l-1 7M20 26l-1 7M26 26l-1 7" stroke="#2a1810" stroke-width="1.8" stroke-linecap="round"/><circle cx="38" cy="24" r="5.5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><circle cx="36.5" cy="22.5" r="1.5" fill="#fef9c3"/>'
+            svg: '<ellipse cx="24" cy="36" rx="18" ry="5" fill="#e2e8f0" stroke="#3d2110" stroke-width="1.2"/><g transform="rotate(-9 19 17)"><rect x="7" y="13" width="25" height="8.5" rx="4.2" fill="#7c2d12" stroke="#3d2110" stroke-width="1.2"/><rect x="9" y="14.2" width="20" height="2.2" rx="1" fill="#b45309" opacity="0.75"/><path d="M13 13.5l1 7.5M18.5 13.5l1 7.5M24 13.5l1 7.5" stroke="#291208" stroke-width="1.4" stroke-linecap="round"/></g><g transform="rotate(6 20 28)"><rect x="8" y="24" width="25" height="8.5" rx="4.2" fill="#9a3412" stroke="#3d2110" stroke-width="1.2"/><rect x="10" y="25.2" width="20" height="2.2" rx="1" fill="#d97706" opacity="0.7"/><path d="M14 24.5l-1 7.5M19.5 24.5l-1 7.5M25 24.5l-1 7.5" stroke="#291208" stroke-width="1.4" stroke-linecap="round"/></g><circle cx="37.5" cy="24.5" r="5.5" fill="#eab308" stroke="#3d2110" stroke-width="1.2"/><path d="M35 23.5c1.5-1.5 3.5-1.5 5 0" stroke="#fef9c3" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
         },
         {
             id: "ciorba", suit: "ro-savory",
-            svg: '<path d="M8 21h32c0 11-6.5 17-16 17S8 32 8 21z" fill="#dc2626" stroke="#2a1810" stroke-width="2.3"/><path d="M13 33h22" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="16" ry="5" fill="#fef3c7" stroke="#2a1810" stroke-width="2.2"/><ellipse cx="24" cy="21" rx="11" ry="2.8" fill="#fde68a"/><circle cx="19" cy="21" r="2.2" fill="#ea580c"/><circle cx="28" cy="20" r="2" fill="#16a34a"/><circle cx="24" cy="22" r="1.6" fill="#dc2626"/>'
+            svg: '<ellipse cx="24" cy="36.5" rx="13" ry="3.5" fill="#991b1b" stroke="#3d2110" stroke-width="1.2"/><path d="M8 20.5h32c0 10.5-6.5 16.5-16 16.5S8 31 8 20.5z" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><path d="M10 24c4 7 24 7 28 0" fill="none" stroke="#f87171" stroke-width="1.2" opacity="0.65"/><ellipse cx="24" cy="20.5" rx="16" ry="4.8" fill="#fef3c7" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="20.8" rx="13.5" ry="3.5" fill="#f59e0b"/><ellipse cx="22" cy="20.5" rx="6" ry="2" fill="#fffbeb" opacity="0.9"/><circle cx="18" cy="21" r="2" fill="#ea580c"/><circle cx="29" cy="20.5" r="1.8" fill="#16a34a"/><circle cx="25" cy="22" r="1.5" fill="#dc2626"/><path d="M18 13c0-2 1.5-2.5 1.5-4.5M24 12c0-2 1.5-2.5 1.5-4.5M30 13c0-2 1.5-2.5 1.5-4.5" stroke="#94a3b8" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.75"/>'
         },
         {
             id: "tochitura", suit: "ro-savory",
-            svg: '<ellipse cx="24" cy="28" rx="18" ry="10" fill="#7c2d12" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="27" rx="14" ry="7" fill="#b45309"/><circle cx="17" cy="26" r="5.5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><circle cx="29" cy="25" r="5.5" fill="#ffffff" stroke="#2a1810" stroke-width="2"/><circle cx="29" cy="25" r="2.4" fill="#f59e0b"/><circle cx="22" cy="31" r="2.2" fill="#dc2626"/>'
+            svg: '<ellipse cx="24" cy="28.5" rx="18" ry="9.5" fill="#7c2d12" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.5" rx="14.5" ry="7" fill="#b45309"/><circle cx="16.5" cy="26.5" r="5.5" fill="#facc15" stroke="#3d2110" stroke-width="1.2"/><path d="M14 25c1.5-1 3.5-1 5 0" stroke="#fef9c3" stroke-width="1.2" fill="none"/><path d="M24 23c2-3 8-3 10 1 1.5 3-1 6-5 6-4 0-6.5-3.5-5-7z" fill="#ffffff" stroke="#3d2110" stroke-width="1.2"/><circle cx="29" cy="26" r="2.6" fill="#f59e0b"/><circle cx="27.8" cy="25" r="0.9" fill="#fef08a"/><circle cx="21" cy="31" r="2.2" fill="#dc2626"/>'
         },
         {
             id: "mamaliga", suit: "ro-savory",
-            svg: '<ellipse cx="24" cy="35" rx="17" ry="4.5" fill="#cbd5e1" stroke="#2a1810" stroke-width="2"/><polygon points="10,34 38,34 24,11" fill="#facc15" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,11 38,34 29,34" fill="#eab308"/><path d="M18 26h12M20 20h8" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="35.5" rx="17.5" ry="4.8" fill="#94a3b8" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="34.5" rx="15" ry="3.6" fill="#f1f5f9"/><path d="M10 34C12 24 19 12 24 11c5 1 12 13 14 23z" fill="#facc15" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 11c5 1 12 13 14 23h-9c-1-9-3-17-5-23z" fill="#eab308"/><path d="M16 25c4 1.2 12 1.2 16 0M18 19.5c3 1 9 1 12 0" stroke="#fef9c3" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="11.5" rx="3.2" ry="1.6" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2"/>'
         },
         {
             id: "zacusca", suit: "ro-savory",
-            svg: '<rect x="13" y="16" width="22" height="23" rx="4.5" fill="#ea580c" stroke="#2a1810" stroke-width="2.3"/><rect x="12" y="10" width="24" height="6" rx="2.5" fill="#facc15" stroke="#2a1810" stroke-width="2.2"/><path d="M15 10v6M21 10v6M27 10v6M33 10v6" stroke="#ca8a04" stroke-width="1.5"/><rect x="16" y="21" width="16" height="12" rx="2" fill="#fffbeb" stroke="#2a1810" stroke-width="1.6"/><circle cx="24" cy="27" r="3" fill="#dc2626"/>'
+            svg: '<rect x="13" y="16" width="22" height="23" rx="5" fill="#c2410c" stroke="#3d2110" stroke-width="1.2"/><rect x="15" y="18" width="4" height="19" rx="2" fill="#fb923c" opacity="0.55"/><rect x="11.5" y="10" width="25" height="6" rx="2.5" fill="#facc15" stroke="#3d2110" stroke-width="1.2"/><path d="M15 10.5v5M20 10.5v5M25 10.5v5M30 10.5v5M33.5 10.5v5" stroke="#a16207" stroke-width="1.1"/><rect x="16.5" y="21.5" width="15" height="12" rx="2" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2"/><path d="M24 24c-2.5 0-4 2-4 4.2 0 1.8 1.8 3 4 3s4-1.2 4-3c0-2.2-1.5-4.2-4-4.2z" fill="#dc2626"/><path d="M24 23.5l2-1.8" stroke="#16a34a" stroke-width="1.3" stroke-linecap="round"/>'
         },
         {
             id: "placintaBranza", suit: "ro-savory",
-            svg: '<path d="M9 32A15 15 0 0 1 39 32Z" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 30A13 13 0 0 1 37 30" fill="none" stroke="#fef3c7" stroke-width="2" stroke-dasharray="3 3"/><path d="M17 26l3.5-4 3.5 4 3.5-4 3.5 4" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="29.5" rx="20.5" ry="9.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="28.7" rx="17.8" ry="7.6" fill="#f8fafc"/><path d="M9.5 26.5c1-9.5 28-9.5 29 0-4 4.5-25 4.5-29 0z" fill="#b45309" stroke="#3d2110" stroke-width="1.2"/><path d="M10.5 25c1.2-8.5 25.8-8.5 27 0-3.8 3.8-23.2 3.8-27 0z" fill="#f59e0b"/><path d="M12 24.5c2-6 22-6 24 0" fill="none" stroke="#fef3c7" stroke-width="1.3" stroke-dasharray="2.2 2.2"/><path d="M16.5 22l3.8-3.2 3.7 3.2 3.7-3.2 3.8 3.2" fill="none" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>'
         },
         {
             id: "vinete", suit: "ro-savory",
-            svg: '<path d="M9 23h30c0 9.5-6.5 15-15 15S9 32.5 9 23z" fill="#6d28d9" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="23" rx="15" ry="4.5" fill="#fef08a" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="22" r="3.4" fill="#dc2626" stroke="#2a1810" stroke-width="1.5"/><path d="M24 18l3-3" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>'
+            svg: '<path d="M9 22.5h30c0 10-6.5 15.5-15 15.5S9 32.5 9 22.5z" fill="#581c87" stroke="#3d2110" stroke-width="1.2"/><path d="M12 26c3 6 21 6 24 0" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.65"/><ellipse cx="24" cy="22.5" rx="15" ry="4.6" fill="#fef08a" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="22.8" rx="12" ry="3.2" fill="#fde047"/><circle cx="24" cy="21.5" r="3.4" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="22.8" cy="20.3" r="1" fill="#fca5a5"/><path d="M24 18l3.2-3.2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round"/>'
         },
         {
             id: "icre", suit: "ro-savory",
-            svg: '<rect x="9" y="23" width="30" height="12" rx="5.5" fill="#b45309" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="21" rx="13" ry="5" fill="#fb923c" stroke="#2a1810" stroke-width="2"/><circle cx="19" cy="21" r="1.4" fill="#fef3c7"/><circle cx="24" cy="20" r="1.4" fill="#fef3c7"/><circle cx="29" cy="21" r="1.4" fill="#fef3c7"/><path d="M21 15c2-2 4-2 6 0" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>'
+            svg: '<rect x="9" y="23.5" width="30" height="12" rx="5.5" fill="#92400e" stroke="#3d2110" stroke-width="1.2"/><rect x="11" y="24.5" width="26" height="9.5" rx="4.2" fill="#d97706"/><ellipse cx="24" cy="21.5" rx="13.5" ry="5.2" fill="#fb923c" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="21" rx="10" ry="3.2" fill="#fdba74"/><circle cx="18.5" cy="21" r="1.2" fill="#fffbeb"/><circle cx="23.5" cy="20" r="1.2" fill="#fffbeb"/><circle cx="28.5" cy="21" r="1.2" fill="#fffbeb"/><path d="M20 15.5c2.5-2.2 5.5-2.2 8 0" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round"/>'
         },
 
-        // Romanian Desserts (9)
+        // Romanian Desserts (9) — Layered Culinary Vector Art
         {
             id: "papanasi", suit: "ro-sweet",
-            svg: '<ellipse cx="24" cy="32" rx="14" ry="6.5" fill="#d97706" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="24" rx="11" ry="5.5" fill="#ffffff" stroke="#2a1810" stroke-width="2.1"/><path d="M16 26c3 2 13 2 16 0" fill="none" stroke="#be123c" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15.5" r="5.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="11" r="2.8" fill="#be123c"/>'
+            svg: '<ellipse cx="24" cy="36" rx="16.5" ry="4.2" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="31.5" rx="13.5" ry="6" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="30" rx="11" ry="4" fill="#f59e0b"/><ellipse cx="24" cy="23.5" rx="10.5" ry="5" fill="#fffdf9" stroke="#3d2110" stroke-width="1.2"/><path d="M15.5 25c3.5 3 13.5 3 17 0 1 2.5-2 4.5-4.5 3-2 2-6 2-8 0-2.5 1.5-5.5-0.5-4.5-3z" fill="#be123c"/><circle cx="24" cy="15.5" r="5.2" fill="#f59e0b" stroke="#3d2110" stroke-width="1.2"/><circle cx="22.5" cy="14" r="1.6" fill="#fef3c7" opacity="0.8"/><circle cx="24" cy="10.2" r="2.6" fill="#be123c" stroke="#3d2110" stroke-width="1.2"/>'
         },
         {
             id: "cozonac", suit: "ro-sweet",
-            svg: '<path d="M12 36V22a12 12 0 0 1 24 0v14z" fill="#fde68a" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 22a12 12 0 0 1 24 0" fill="none" stroke="#92400e" stroke-width="4.5"/><path d="M18 30c0-6 12-6 12 0" fill="none" stroke="#5c2d16" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="29" r="2" fill="#5c2d16"/>'
+            svg: '<path d="M11.5 36.5V22a12.5 12.5 0 0 1 25 0v14.5z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11.5 22a12.5 12.5 0 0 1 25 0" fill="none" stroke="#92400e" stroke-width="4.2"/><path d="M13.5 20.5a11 11 0 0 1 21 0" fill="none" stroke="#d97706" stroke-width="1.6"/><path d="M17.5 30.5c0-6.5 13-6.5 13 0" fill="none" stroke="#451a03" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 31.5c0-3.5 7-3.5 7 0" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>'
         },
         {
             id: "coltunasi", suit: "ro-sweet",
-            svg: '<path d="M9 28c2-11 28-11 30 0-6.5 6-23.5 6-30 0z" fill="#fef3c7" stroke="#2a1810" stroke-width="2.3"/><path d="M12 24c4-3 20-3 24 0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><ellipse cx="24" cy="26" rx="5" ry="3" fill="#9f1239"/>'
+            svg: '<ellipse cx="24" cy="29.5" rx="20.5" ry="9.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="28.7" rx="17.8" ry="7.6" fill="#f8fafc"/><path d="M9.5 26.2c2-10.5 27-10.5 29 0-6 5.5-23 5.5-29 0z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2"/><path d="M11 25.2c2-9 24-9 26 0-5.5 4.5-20.5 4.5-26 0z" fill="#fef3c7"/><path d="M12 22.2c4.5-3 19.5-3 24 0" fill="none" stroke="#d97706" stroke-width="1.3" stroke-dasharray="2.2 2"/><ellipse cx="24" cy="25.5" rx="6.2" ry="3.2" fill="#fffdf9" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="24.5" r="2.2" fill="#be123c"/>'
         },
         {
             id: "placintaMere", suit: "ro-sweet",
-            svg: '<rect x="9" y="18" width="30" height="16" rx="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.3"/><path d="M15 18v16M24 18v16M33 18v16M9 26h30" stroke="#fef3c7" stroke-width="2"/><circle cx="24" cy="14" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.6"/>'
+            svg: '<ellipse cx="24" cy="28" rx="20.5" ry="10.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.2" rx="17.8" ry="8.6" fill="#f8fafc"/><polygon points="24,21.2 37.8,27.6 24,34 10.2,27.6" fill="#cbd5e1" opacity="0.75"/><path d="M11 27.2L24 33.2l13-6v-3.5L24 29.7l-13-6z" fill="#f59e0b" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 23.7L24 29.7l13-6v-4.5L24 25.2l-13-6z" fill="#b45309" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,13.2 37,19.2 24,25.2 11,19.2" fill="#fbbf24" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 17.2l11 5.2M19.5 15.2l11 5.2M16 21.2l11-5.2M19.5 23l11-5.2" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/><circle cx="24" cy="14.5" r="2.5" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><path d="M24 12l2.2-1.6" stroke="#16a34a" stroke-width="1.3" stroke-linecap="round"/>'
         },
         {
             id: "kurtos", suit: "ro-sweet",
-            svg: '<rect x="14" y="10" width="20" height="28" rx="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.4"/><path d="M14 16l20 2M14 22l20 2M14 28l20 2M14 34l20 2" stroke="#78350f" stroke-width="2.4"/><path d="M17 13h14" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>'
+            svg: '<rect x="13.5" y="9.5" width="21" height="29" rx="5" fill="#b45309" stroke="#3d2110" stroke-width="1.2"/><rect x="15.5" y="11" width="5" height="26" rx="2" fill="#f59e0b" opacity="0.65"/><path d="M13.5 15.5l21 2.2M13.5 21.5l21 2.2M13.5 27.5l21 2.2M13.5 33.5l21 2.2" stroke="#78350f" stroke-width="1.8"/><path d="M15 12.5h18" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/><circle cx="19" cy="19" r="0.9" fill="#fef9c3"/><circle cx="28" cy="25" r="0.9" fill="#fef9c3"/><circle cx="21" cy="31" r="0.9" fill="#fef9c3"/>'
         },
         {
             id: "strudel", suit: "ro-sweet",
-            svg: '<ellipse cx="24" cy="25" rx="15" ry="10" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="25" rx="10" ry="6.5" fill="#fef3c7"/><path d="M24 25a4.5 4.5 0 1 1 3.5-3.5" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16l4 3M32 16l-4 3" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="35" rx="16.5" ry="4" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="25" rx="15.5" ry="10.2" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="24.5" rx="12" ry="7.8" fill="#fbbf24"/><ellipse cx="24" cy="24.5" rx="9" ry="5.5" fill="#fef3c7"/><path d="M24 24.5a4.5 4.5 0 1 1 3.5-3.5" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/><path d="M15 16.5l4.5 3.2M33 16.5l-4.5 3.2M24 14.5v3.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>'
         },
         {
             id: "visine", suit: "ro-sweet",
-            svg: '<rect x="10" y="21" width="28" height="15" rx="3.5" fill="#fde68a" stroke="#2a1810" stroke-width="2.3"/><path d="M10 27h28" stroke="#f59e0b" stroke-width="2.2"/><circle cx="18" cy="18" r="3.8" fill="#be123c" stroke="#2a1810" stroke-width="1.8"/><circle cx="30" cy="18" r="3.8" fill="#be123c" stroke="#2a1810" stroke-width="1.8"/><path d="M18 14l6-4 6 4" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="28" rx="20.5" ry="10.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.2" rx="17.8" ry="8.6" fill="#f8fafc"/><polygon points="24,21.2 37.8,27.6 24,34 10.2,27.6" fill="#cbd5e1" opacity="0.75"/><path d="M11 27.2L24 33.2l13-6v-4.5L24 28.7l-13-6z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 22.7L24 28.7l13-6v-3.5L24 25.2l-13-6z" fill="#fef3c7" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,13.2 37,19.2 24,25.2 11,19.2" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><circle cx="21" cy="18.8" r="2.6" fill="#be123c" stroke="#3d2110" stroke-width="1.2"/><circle cx="27" cy="18.8" r="2.6" fill="#be123c" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="16.5" r="2.4" fill="#9f1239" stroke="#3d2110" stroke-width="1.2"/><path d="M21 16.2l3-3.5 3 3.5" fill="none" stroke="#16a34a" stroke-width="1.2" stroke-linecap="round"/>'
         },
         {
             id: "gogosi", suit: "ro-sweet",
-            svg: '<circle cx="24" cy="24" r="14.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4"/><path d="M11 21c4-7 22-7 26 0 0 4-5 5-9 3-3-1-5-1-8 0-4 2-9 1-9-3z" fill="#f472b6" stroke="#2a1810" stroke-width="1.8"/><circle cx="24" cy="24" r="5" fill="#fffdf7" stroke="#2a1810" stroke-width="2.2"/><circle cx="18" cy="16" r="1.2" fill="#ffffff"/><circle cx="29" cy="17" r="1.2" fill="#fef08a"/>'
+            svg: '<circle cx="24" cy="24.5" r="14.5" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="23.5" r="13.5" fill="#f59e0b"/><path d="M11 21c4-7.5 22-7.5 26 0 0 4-5 5-9 3-3-1-5-1-8 0-4 2-9 1-9-3z" fill="#f472b6" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="24" r="5" fill="#fffdf7" stroke="#3d2110" stroke-width="1.2"/><circle cx="17.5" cy="15.5" r="1.1" fill="#ffffff"/><circle cx="29.5" cy="16.5" r="1.1" fill="#fef08a"/><circle cx="23.5" cy="13.5" r="1.1" fill="#ffffff"/>'
         },
         {
             id: "turtaDulce", suit: "ro-sweet",
-            svg: '<path d="M24 37S10 27.5 10 19a7.5 7.5 0 0 1 14-3.8A7.5 7.5 0 0 1 38 19c0 8.5-14 18-14 18z" fill="#b45309" stroke="#2a1810" stroke-width="2.4"/><path d="M24 33S14 25.5 14 19.5a4.5 4.5 0 0 1 10-2 4.5 4.5 0 0 1 10 2c0 6-10 13.5-10 13.5z" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="2.5 2.5"/>'
+            svg: '<path d="M24 37.5S9.5 27.5 9.5 18.8a7.8 7.8 0 0 1 14.5-4A7.8 7.8 0 0 1 38.5 18.8c0 8.7-14.5 18.7-14.5 18.7z" fill="#92400e" stroke="#3d2110" stroke-width="1.2"/><path d="M24 35.5S11.5 26.5 11.5 19a6.2 6.2 0 0 1 12.5-3 6.2 6.2 0 0 1 12.5 3c0 7.5-12.5 16.5-12.5 16.5z" fill="#b45309"/><path d="M24 33S14 25.5 14 19.5a4.5 4.5 0 0 1 10-2 4.5 4.5 0 0 1 10 2c0 6-10 13.5-10 13.5z" fill="none" stroke="#fffbeb" stroke-width="1.6" stroke-dasharray="2.2 2.2"/>'
         },
 
-        // European Savory (9)
+        // European Savory (9) — Layered Culinary Vector Art
         {
             id: "pizza", suit: "eu-savory",
-            svg: '<polygon points="24,8 39,36 9,36" fill="#facc15" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 36h30" stroke="#d97706" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="21" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="19" cy="30" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="29" cy="30" r="3" fill="#dc2626" stroke="#2a1810" stroke-width="1.4"/><circle cx="24" cy="27" r="1.6" fill="#16a34a"/>'
+            svg: '<polygon points="24,8 39,35.5 9,35.5" fill="#facc15" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,11 36.5,34 11.5,34" fill="#fde047"/><path d="M8.5 35.5h31" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/><path d="M9.5 34.8h29" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="20.5" r="2.9" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="18.5" cy="29.5" r="2.9" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="29.5" cy="29.5" r="2.9" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="27" r="1.6" fill="#16a34a"/><circle cx="21" cy="24" r="1.1" fill="#ffffff" opacity="0.85"/>'
         },
         {
             id: "risotto", suit: "eu-savory",
-            svg: '<path d="M8 24h32c0 8.5-6.5 14-16 14S8 32.5 8 24z" fill="#0284c7" stroke="#2a1810" stroke-width="2.3"/><ellipse cx="24" cy="24" rx="15" ry="5" fill="#fef08a" stroke="#2a1810" stroke-width="2.1"/><circle cx="21" cy="23" r="2.2" fill="#f59e0b"/><circle cx="27" cy="24" r="2.2" fill="#16a34a"/>'
+            svg: '<ellipse cx="24" cy="36.5" rx="12" ry="3" fill="#0369a1" stroke="#3d2110" stroke-width="1.2"/><path d="M8 23.5h32c0 9-6.5 14.5-16 14.5S8 32.5 8 23.5z" fill="#0284c7" stroke="#3d2110" stroke-width="1.2"/><path d="M10.5 26.5c4 5.5 23 5.5 27 0" fill="none" stroke="#38bdf8" stroke-width="1.3" opacity="0.75"/><ellipse cx="24" cy="23.5" rx="15.2" ry="5" fill="#fef08a" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="23.8" rx="12.5" ry="3.4" fill="#fde047"/><circle cx="20.5" cy="23" r="2" fill="#f59e0b"/><circle cx="27.5" cy="23.5" r="2" fill="#16a34a"/><circle cx="24" cy="22" r="1.4" fill="#ffffff"/>'
         },
         {
             id: "schnitzel", suit: "eu-savory",
-            svg: '<ellipse cx="24" cy="26" rx="16" ry="10.5" transform="rotate(-12 24 26)" fill="#d97706" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="23" cy="25" rx="12" ry="7" fill="#f59e0b"/><circle cx="32" cy="19" r="5" fill="#facc15" stroke="#2a1810" stroke-width="2"/><path d="M32 14v10M27 19h10" stroke="#fef9c3" stroke-width="1.4"/>'
+            svg: '<ellipse cx="24" cy="36" rx="17.5" ry="4.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><path d="M9 28.5c-1.5-4.5 2-9.5 7.5-10.5 4.5-0.8 7 1.2 11.5 0.5 5.5-0.8 10.5 2 11 6.5 0.5 4.2-3.5 7.8-8.5 8.5-4.5 0.6-7.5-1.2-12-0.5-4.5 0.7-8-1-9.5-4.5z" fill="#b45309" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11.5 27.5c-1-3.2 1.8-7 6-7.8 3.8-0.7 6 1 9.8 0.4 4.2-0.6 8.2 1.4 8.6 4.8 0.4 3.2-2.6 5.8-6.6 6.4-3.6 0.5-6.2-0.9-9.8-0.4-3.8 0.5-7-0.7-8-3.4z" fill="#f59e0b"/><circle cx="16" cy="24.5" r="1" fill="#fde68a"/><circle cx="22.5" cy="27" r="1.1" fill="#fde68a"/><circle cx="27" cy="23.5" r="1" fill="#fde68a"/><circle cx="19" cy="28.5" r="0.9" fill="#92400e"/><circle cx="25" cy="25" r="0.9" fill="#92400e"/><circle cx="33" cy="18.5" r="4.8" fill="#facc15" stroke="#3d2110" stroke-width="1.2"/><circle cx="33" cy="18.5" r="3.2" fill="#fef9c3"/><path d="M33 15.2v6.6M29.7 18.5h6.6" stroke="#eab308" stroke-width="1.1"/>'
         },
         {
             id: "bratwurst", suit: "eu-savory",
-            svg: '<rect x="9" y="17" width="30" height="14" rx="7" fill="#fde68a" stroke="#2a1810" stroke-width="2.3"/><rect x="6" y="21" width="36" height="6.5" rx="3.2" fill="#b45309" stroke="#2a1810" stroke-width="2.3"/><path d="M11 24l4.5-2.2 4.5 2.2 4.5-2.2 4.5 2.2 4.5-2.2" fill="none" stroke="#facc15" stroke-width="2.1" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="29.5" rx="20.5" ry="9.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="28.7" rx="17.8" ry="7.6" fill="#f8fafc"/><ellipse cx="24" cy="28.5" rx="14" ry="5" fill="#cbd5e1" opacity="0.75"/><g transform="rotate(-12 24 23)"><rect x="10" y="16.5" width="28" height="13.5" rx="6.8" fill="#fde68a" stroke="#3d2110" stroke-width="1.2"/><path d="M12 19.5c6-1.5 18-1.5 24 0" stroke="#fef9c3" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="7" y="20.2" width="34" height="6.8" rx="3.4" fill="#9a3412" stroke="#3d2110" stroke-width="1.2"/><path d="M11 23.6l4.3-2 4.3 2 4.3-2 4.3 2 4.3-2" fill="none" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/></g>'
         },
         {
             id: "fishChips", suit: "eu-savory",
-            svg: '<polygon points="9,22 31,14 35,24 13,32" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 24l12-4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="31" width="22" height="4.5" rx="2" fill="#facc15" stroke="#2a1810" stroke-width="2"/><rect x="16" y="34.5" width="18" height="4" rx="2" fill="#fde047" stroke="#2a1810" stroke-width="1.8"/>'
+            svg: '<ellipse cx="24" cy="29.5" rx="20.5" ry="9.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="28.7" rx="17.8" ry="7.6" fill="#f8fafc"/><rect x="13" y="25.5" width="18" height="3.8" rx="1.6" fill="#eab308" stroke="#3d2110" stroke-width="1.2"/><rect x="16" y="28.5" width="19" height="3.8" rx="1.6" fill="#facc15" stroke="#3d2110" stroke-width="1.2"/><rect x="11.5" y="28" width="16" height="3.6" rx="1.6" fill="#fde047" stroke="#3d2110" stroke-width="1.2"/><g transform="rotate(-10 23 20)"><path d="M9.5 19.5c2-4.5 15-6.5 26-3.5 2.5 0.7 2.5 4.8 0 6-9 4-23 3.5-26-2.5z" fill="#b45309" stroke="#3d2110" stroke-width="1.2"/><path d="M11 19c2-3.5 13-5.2 23-2.8 1.8 0.5 1.8 3.6 0 4.5-8 3-20 2.8-23-1.7z" fill="#f59e0b"/><path d="M14 19l15-1.5" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/></g>'
         },
         {
             id: "gyros", suit: "eu-savory",
-            svg: '<polygon points="13,14 35,14 27.5,38 20.5,38" fill="#fde68a" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><circle cx="18.5" cy="14" r="4.2" fill="#22c55e" stroke="#2a1810" stroke-width="1.9"/><circle cx="29.5" cy="14" r="4.2" fill="#dc2626" stroke="#2a1810" stroke-width="1.9"/><circle cx="24" cy="13" r="4.8" fill="#9a3412" stroke="#2a1810" stroke-width="2"/><path d="M17 24h14" stroke="#d97706" stroke-width="1.8"/>'
+            svg: '<polygon points="12.5,14.5 35.5,14.5 28,38 20,38" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="14.5,15.5 33.5,15.5 27,36.5 21,36.5" fill="#fef3c7"/><circle cx="18.5" cy="14" r="4.2" fill="#22c55e" stroke="#3d2110" stroke-width="1.2"/><circle cx="29.5" cy="14" r="4.2" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="13" r="4.8" fill="#9a3412" stroke="#3d2110" stroke-width="1.2"/><path d="M17 24h14M18.5 29h11" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/>'
         },
         {
             id: "fondue", suit: "eu-savory",
-            svg: '<path d="M11 22h26v8a8.5 8.5 0 0 1-8.5 8.5h-9A8.5 8.5 0 0 1 11 30v-8z" fill="#dc2626" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="24" cy="22" rx="13" ry="4" fill="#facc15" stroke="#2a1810" stroke-width="2.2"/><line x1="31" y1="9" x2="23" y2="21" stroke="#2a1810" stroke-width="2.4" stroke-linecap="round"/><rect x="29" y="8" width="4" height="4" rx="1" fill="#fde68a" stroke="#2a1810" stroke-width="1.5"/>'
+            svg: '<path d="M11 22h26v8a8.5 8.5 0 0 1-8.5 8.5h-9A8.5 8.5 0 0 1 11 30v-8z" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><path d="M13 25h22v4a6 6 0 0 1-6 6H19a6 6 0 0 1-6-6v-4z" fill="#ef4444" opacity="0.65"/><ellipse cx="24" cy="22" rx="13" ry="4.2" fill="#facc15" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="23" cy="21.8" rx="9" ry="2.4" fill="#fef08a"/><line x1="31.5" y1="8.5" x2="23" y2="21.5" stroke="#3d2110" stroke-width="1.6" stroke-linecap="round"/><rect x="29" y="7.5" width="4.5" height="4.5" rx="1.2" fill="#fde68a" stroke="#3d2110" stroke-width="1.2"/>'
         },
         {
             id: "goulash", suit: "eu-savory",
-            svg: '<path d="M9 21h30v7.5a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10V21z" fill="#334155" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="24" cy="21" rx="15" ry="4.5" fill="#b91c1c" stroke="#2a1810" stroke-width="2.2"/><circle cx="20" cy="21" r="2.2" fill="#f59e0b"/><circle cx="28" cy="21" r="2" fill="#fef08a"/>'
+            svg: '<path d="M9 21h30v7.5a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10V21z" fill="#334155" stroke="#3d2110" stroke-width="1.2"/><path d="M11.5 24h25v4a7.5 7.5 0 0 1-7.5 7.5H19a7.5 7.5 0 0 1-7.5-7.5v-4z" fill="#475569" opacity="0.65"/><ellipse cx="24" cy="21" rx="15" ry="4.6" fill="#b91c1c" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="21.2" rx="12" ry="3.2" fill="#dc2626"/><circle cx="20" cy="21" r="2.1" fill="#f59e0b"/><circle cx="28" cy="21" r="1.9" fill="#fef08a"/><circle cx="24" cy="20" r="1.3" fill="#ffffff"/>'
         },
         {
             id: "moussaka", suit: "eu-savory",
-            svg: '<rect x="10" y="16" width="28" height="20" rx="3.5" fill="#fde68a" stroke="#2a1810" stroke-width="2.4"/><rect x="10" y="22.5" width="28" height="6.5" fill="#7c2d12"/><rect x="10" y="29" width="28" height="6.5" fill="#581c87"/><path d="M15 19h18" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="28" rx="20.5" ry="10.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.2" rx="17.8" ry="8.6" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.2"/><polygon points="24,21.2 37.8,27.6 24,34 10.2,27.6" fill="#cbd5e1" opacity="0.75"/><path d="M11 27.2L24 33.2l13-6v-3.2L24 30l-13-6z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 24L24 30l13-6v-3.6L24 26.4l-13-6z" fill="#7c2d12" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 20.4L24 26.4l13-6v-3.2L24 23.2l-13-6z" fill="#fef3c7" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,11.2 37,17.2 24,23.2 11,17.2" fill="#f59e0b" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,12.4 34.8,17.2 24,22 13.2,17.2" fill="#fbbf24"/><path d="M24 14.5c-2.5-2-4.2-0.5-3.4 1.8 1.5 0.5 3.4-0.5 3.4-1.8zM24 14.5c2.5-2 4.2-0.5 3.4 1.8-1.5 0.5-3.4-0.5-3.4-1.8z" fill="#65a30d" stroke="#3d2110" stroke-width="1.2"/>'
         },
 
-        // European Desserts (7)
+        // European Desserts (7) — Layered Culinary Vector Art
         {
             id: "sachertorte", suit: "eu-sweet",
-            svg: '<polygon points="10,27 34,14 38,24 38,35 10,35" fill="#451a03" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><line x1="10" y1="29.5" x2="38" y2="29.5" stroke="#f59e0b" stroke-width="2.6"/><circle cx="29" cy="19" r="2.5" fill="#dc2626"/>'
+            svg: '<ellipse cx="24" cy="34.8" rx="19" ry="6.8" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="34" rx="16.5" ry="5.2" fill="#f8fafc"/><polygon points="10,22.5 34.5,17.5 34.5,31.5 10,33.5" fill="#3b1506" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="34.5,17.5 38.5,22 38.5,30.5 34.5,31.5" fill="#270d03" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="10,22.5 29.5,12.5 38.5,22 34.5,17.5" fill="#5c240c" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><line x1="10.5" y1="27.8" x2="34" y2="24.5" stroke="#f59e0b" stroke-width="2"/><circle cx="27.5" cy="17.2" r="2.6" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/><circle cx="26.6" cy="16.3" r="0.8" fill="#fca5a5"/>'
         },
         {
             id: "tiramisu", suit: "eu-sweet",
-            svg: '<rect x="10" y="17" width="28" height="19" rx="3.5" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4"/><rect x="10" y="17" width="28" height="5.5" fill="#78350f"/><rect x="10" y="27" width="28" height="3.5" fill="#92400e"/><circle cx="24" cy="14" r="2.5" fill="#f59e0b" stroke="#2a1810" stroke-width="1.5"/>'
+            svg: '<ellipse cx="24" cy="28" rx="20.5" ry="10.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.2" rx="17.8" ry="8.6" fill="#f8fafc"/><polygon points="24,21.2 37.8,27.6 24,34 10.2,27.6" fill="#cbd5e1" opacity="0.75"/><path d="M11 27.2L24 33.2l13-6v-3.2L24 30l-13-6z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 24L24 30l13-6v-3.6L24 26.4l-13-6z" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 20.4L24 26.4l13-6v-3.2L24 23.2l-13-6z" fill="#d97706" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,11.2 37,17.2 24,23.2 11,17.2" fill="#6b2f10" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><circle cx="21.5" cy="17.2" r="2.2" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2"/><circle cx="26.5" cy="17.2" r="2.2" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2"/>'
         },
         {
             id: "cremeBrulee", suit: "eu-sweet",
-            svg: '<rect x="10" y="22" width="28" height="13" rx="4.5" fill="#ffffff" stroke="#2a1810" stroke-width="2.4"/><path d="M14 25v7M20 25v7M28 25v7M34 25v7" stroke="#cbd5e1" stroke-width="1.6"/><ellipse cx="24" cy="22" rx="14" ry="4.5" fill="#d97706" stroke="#2a1810" stroke-width="2.2"/><circle cx="24" cy="19" r="2.6" fill="#dc2626"/>'
+            svg: '<rect x="10" y="22" width="28" height="13.5" rx="4.5" fill="#f8fafc" stroke="#3d2110" stroke-width="1.2"/><path d="M14.5 25.5v6.5M20.5 25.5v6.5M27.5 25.5v6.5M33.5 25.5v6.5" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="14" ry="4.5" fill="#b45309" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="21.8" rx="11.5" ry="3.2" fill="#f59e0b"/><circle cx="24" cy="19" r="2.6" fill="#dc2626" stroke="#3d2110" stroke-width="1.2"/>'
         },
         {
             id: "eclair", suit: "eu-sweet",
-            svg: '<rect x="8" y="19" width="32" height="12" rx="6" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4"/><path d="M10 22.5h28" stroke="#451a03" stroke-width="5" stroke-linecap="round"/><path d="M14 21.5h20" stroke="#92400e" stroke-width="1.6" stroke-linecap="round"/>'
+            svg: '<ellipse cx="24" cy="29.5" rx="20.5" ry="9.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="28.7" rx="17.8" ry="7.6" fill="#f8fafc"/><ellipse cx="24" cy="29" rx="14.5" ry="4.5" fill="#cbd5e1" opacity="0.75"/><g transform="rotate(-14 24 24)"><rect x="8.5" y="18.5" width="31" height="11.5" rx="5.8" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><rect x="10" y="23.5" width="28" height="4.8" rx="2.4" fill="#fef3c7"/><path d="M10 21.2c3-2.5 25-2.5 28 0 0 2.5-3 3.5-6 2.5-3-1-5 1-8 0-3-1-5 1-8 0-3 1-6 0-6-2.5z" fill="#3b1506" stroke="#3d2110" stroke-width="1.2"/><path d="M13 19.8h22" stroke="#92400e" stroke-width="1.3" stroke-linecap="round"/></g>'
         },
         {
             id: "baklava", suit: "eu-sweet",
-            svg: '<polygon points="24,9 39,24 24,39 9,24" fill="#f59e0b" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,14 34,24 24,34 14,24" fill="#fde68a"/><circle cx="24" cy="24" r="4.5" fill="#16a34a" stroke="#2a1810" stroke-width="1.6"/>'
+            svg: '<ellipse cx="24" cy="28.5" rx="20.5" ry="10.2" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="27.7" rx="17.8" ry="8.4" fill="#f8fafc"/><polygon points="24,21.5 37.5,27.8 24,34 10.5,27.8" fill="#cbd5e1" opacity="0.75"/><path d="M11 27.5L24 33.5l13-6v-3.5L24 30l-13-6z" fill="#b45309" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 24L24 30l13-6v-3.2L24 26.8l-13-6z" fill="#fde68a" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,14.2 37,20.5 24,26.8 11,20.5" fill="#f59e0b" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,15.8 33.8,20.5 24,25.2 14.2,20.5" fill="#fbbf24"/><ellipse cx="24" cy="20.5" rx="4.2" ry="2.4" fill="#16a34a" stroke="#3d2110" stroke-width="1.2"/><circle cx="22.8" cy="19.8" r="1" fill="#86efac"/>'
         },
         {
             id: "pannaCotta", suit: "eu-sweet",
-            svg: '<path d="M13 35l3.5-16h15l3.5 16z" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 19h16l-1 4.5H17z" fill="#e11d48"/><circle cx="24" cy="15.5" r="3" fill="#be123c" stroke="#2a1810" stroke-width="1.5"/>'
+            svg: '<ellipse cx="24" cy="36" rx="15" ry="3.5" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><path d="M13 35.5l3.5-16.5h15l3.5 16.5z" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.2 19h15.6l-1 4.5H17.2z" fill="#e11d48"/><circle cx="24" cy="15.5" r="3" fill="#be123c" stroke="#3d2110" stroke-width="1.2"/><circle cx="23" cy="14.5" r="0.9" fill="#fda4af"/>'
         },
         {
             id: "profiteroles", suit: "eu-sweet",
-            svg: '<circle cx="17.5" cy="29.5" r="6.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><circle cx="30.5" cy="29.5" r="6.5" fill="#f59e0b" stroke="#2a1810" stroke-width="2.3"/><circle cx="24" cy="19.5" r="6.5" fill="#451a03" stroke="#2a1810" stroke-width="2.3"/><path d="M14 27c3 2 17 2 20 0" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round"/>'
+            svg: '<circle cx="17.5" cy="29.5" r="6.5" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><circle cx="16.5" cy="28.5" r="4.5" fill="#f59e0b"/><circle cx="30.5" cy="29.5" r="6.5" fill="#d97706" stroke="#3d2110" stroke-width="1.2"/><circle cx="29.5" cy="28.5" r="4.5" fill="#f59e0b"/><circle cx="24" cy="19.5" r="6.5" fill="#3b1506" stroke="#3d2110" stroke-width="1.2"/><circle cx="22.5" cy="18" r="2" fill="#78350f"/><path d="M14 27c3 2.2 17 2.2 20 0" fill="none" stroke="#3b1506" stroke-width="2" stroke-linecap="round"/>'
         },
 
         // Special Bonus Suit 1: Cutlery (4 x 1 — any two Cutlery tiles match!)
         {
             id: "fork", suit: "bonus-cutlery", bonus: true,
-            svg: '<path d="M18.5 9v10.5a5.5 5.5 0 0 0 11 0V9M24 9v30" fill="none" stroke="#2a1810" stroke-width="2.8" stroke-linecap="round"/>'
+            svg: '<path d="M18.5 9v10.5a5.5 5.5 0 0 0 11 0V9M24 9v30" fill="none" stroke="#3d2110" stroke-width="2.2" stroke-linecap="round"/><path d="M23.3 9v30" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-linecap="round"/>'
         },
         {
             id: "knife", suit: "bonus-cutlery", bonus: true,
-            svg: '<path d="M22 9c5.5 0 7.5 6 7.5 15.5H22V9z" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4" stroke-linejoin="round"/><rect x="22" y="24.5" width="4.5" height="14.5" rx="2" fill="#78350f" stroke="#2a1810" stroke-width="2.3"/>'
+            svg: '<path d="M22 9c5.5 0 7.5 6 7.5 15.5H22V9z" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2" stroke-linejoin="round"/><path d="M23.5 11.5c3 0.5 4.2 4.5 4.2 11.5h-4.2V11.5z" fill="#f8fafc"/><rect x="22" y="24.5" width="4.5" height="14.5" rx="2" fill="#78350f" stroke="#3d2110" stroke-width="1.2"/><rect x="23" y="26" width="1.4" height="11.5" rx="0.7" fill="#b45309"/>'
         },
         {
             id: "spoon", suit: "bonus-cutlery", bonus: true,
-            svg: '<ellipse cx="24" cy="16" rx="5.8" ry="7.8" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4"/><ellipse cx="22.5" cy="14.5" rx="1.8" ry="3" fill="#ffffff"/><rect x="22" y="23.8" width="4" height="15" rx="2" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.3"/>'
+            svg: '<ellipse cx="24" cy="16" rx="5.8" ry="7.8" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><ellipse cx="24" cy="16" rx="4" ry="5.6" fill="#e2e8f0"/><ellipse cx="22.3" cy="14.2" rx="1.5" ry="2.8" fill="#ffffff"/><rect x="22" y="23.8" width="4" height="15" rx="2" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2"/><rect x="23" y="25" width="1.2" height="12.5" rx="0.6" fill="#f8fafc"/>'
         },
         {
             id: "ladle", suit: "bonus-cutlery", bonus: true,
-            svg: '<path d="M27 10v20a6.5 6.5 0 0 1-13 0h13" fill="#cbd5e1" stroke="#2a1810" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 10h4" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+            svg: '<path d="M27 10v20a6.5 6.5 0 0 1-13 0h13" fill="#cbd5e1" stroke="#3d2110" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 31.5a4.8 4.8 0 0 0 9 0h-9z" fill="#f8fafc"/><path d="M27 10h4" stroke="#3d2110" stroke-width="1.8" stroke-linecap="round"/>'
         },
 
         // Special Bonus Suit 2: Dishes (4 x 1 — any two Dishes tiles match!)
         {
             id: "plate", suit: "bonus-dishes", bonus: true,
-            svg: '<circle cx="24" cy="24" r="14.5" fill="#f8fafc" stroke="#2a1810" stroke-width="2.4"/><circle cx="24" cy="24" r="8.8" fill="none" stroke="#0284c7" stroke-width="2.1"/>'
+            svg: '<circle cx="24" cy="24" r="14.8" fill="#e2e8f0" stroke="#3d2110" stroke-width="1.2"/><circle cx="24" cy="24" r="12.5" fill="#ffffff"/><circle cx="24" cy="24" r="9" fill="none" stroke="#0284c7" stroke-width="1.4"/><circle cx="24" cy="24" r="7.2" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="2 2"/>'
         },
         {
             id: "bowl", suit: "bonus-dishes", bonus: true,
-            svg: '<path d="M9.5 21h29c0 9.5-6 15.5-14.5 15.5S9.5 30.5 9.5 21z" fill="#38bdf8" stroke="#2a1810" stroke-width="2.4"/><line x1="17.5" y1="36.5" x2="30.5" y2="36.5" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+            svg: '<path d="M9.5 21h29c0 9.5-6 15.5-14.5 15.5S9.5 30.5 9.5 21z" fill="#0284c7" stroke="#3d2110" stroke-width="1.2"/><path d="M11.5 23h25c0 7-4.8 11.5-12.5 11.5S11.5 30 11.5 23z" fill="#38bdf8"/><path d="M13 24.5h22" stroke="#bae6fd" stroke-width="1.4" stroke-linecap="round"/><line x1="17.5" y1="36.5" x2="30.5" y2="36.5" stroke="#3d2110" stroke-width="1.8" stroke-linecap="round"/>'
         },
         {
             id: "cup", suit: "bonus-dishes", bonus: true,
-            svg: '<path d="M11 17h18v11a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V17z" fill="#fffbeb" stroke="#2a1810" stroke-width="2.4"/><path d="M29 19h4.5a3.2 3.2 0 0 1 0 6.4H29" fill="none" stroke="#2a1810" stroke-width="2.4"/><line x1="9" y1="37" x2="33" y2="37" stroke="#2a1810" stroke-width="2.8" stroke-linecap="round"/>'
+            svg: '<path d="M11 17h18v11a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V17z" fill="#fffbeb" stroke="#3d2110" stroke-width="1.2"/><path d="M13 19h5v9a5 5 0 0 0 2 4h-1a6 6 0 0 1-6-6v-7z" fill="#fef3c7"/><path d="M29 19h4.5a3.2 3.2 0 0 1 0 6.4H29" fill="none" stroke="#3d2110" stroke-width="1.6"/><line x1="9" y1="37" x2="33" y2="37" stroke="#3d2110" stroke-width="1.8" stroke-linecap="round"/>'
         },
         {
             id: "pot", suit: "bonus-dishes", bonus: true,
-            svg: '<rect x="11" y="18" width="26" height="18" rx="4.5" fill="#dc2626" stroke="#2a1810" stroke-width="2.4"/><path d="M9 18h30M21 13.5h6M7 23h4M37 23h4" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>'
+            svg: '<rect x="11" y="18" width="26" height="18" rx="4.5" fill="#b91c1c" stroke="#3d2110" stroke-width="1.2"/><rect x="12.5" y="19.5" width="23" height="14" rx="3" fill="#dc2626"/><rect x="14" y="21" width="5" height="11" rx="2" fill="#f87171" opacity="0.55"/><path d="M9 18h30M21 13.5h6M7 23h4M37 23h4" stroke="#3d2110" stroke-width="1.8" stroke-linecap="round"/>'
         }
     ]
 
-    TILE_DEFS.forEach((def) => {
-        def.refinedSvg = def.svg
-            .replace(/#2a1810/g, "#6b442a")
-            .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.8"')
-    })
+    // Normalize outlines across all TILE_DEFS once at startup.
+    for (const def of TILE_DEFS) {
+        def.svg = def.svg
+            .replace(/#2a1810/g, "#3d2110")
+            .replace(/stroke-width="[12]\.[0-9]"/g, 'stroke-width="1.2"')
+    }
 
     // --- Board Layouts for Lunch (48), Dinner (72), Banquet (144) ---
     // Half-grid coordinates: 1 tile = 2 units wide x 2 units tall.
@@ -250,9 +251,7 @@
             return coords // 45 + 20 + 6 + 1 = 72 tiles
         }
 
-
         // BANQUET (hard): 144 tiles — Classic Stepped Turtle Pyramid
-        // Layer 0 (87 tiles)
         const rowSpecs0 = [
             { y: 0, startX: 2, count: 12 },
             { y: 2, startX: 6, count: 8 },
@@ -268,34 +267,28 @@
                 coords.push({ x: startX + c * 2, y, z: 0 })
             }
         })
-        // Left & Right extended wings on Layer 0 (3 tiles)
         coords.push({ x: 0, y: 7, z: 0 })
         coords.push({ x: 26, y: 7, z: 0 })
         coords.push({ x: 28, y: 7, z: 0 })
 
-        // Layer 1 (36 tiles: 6x6)
         for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 6; c++) {
                 coords.push({ x: 8 + c * 2, y: 2 + r * 2, z: 1 })
             }
         }
-        // Layer 2 (16 tiles: 4x4)
         for (let r = 0; r < 4; r++) {
             for (let c = 0; c < 4; c++) {
                 coords.push({ x: 10 + c * 2, y: 4 + r * 2, z: 2 })
             }
         }
-        // Layer 3 (4 tiles: 2x2)
         for (let r = 0; r < 2; r++) {
             for (let c = 0; c < 2; c++) {
                 coords.push({ x: 12 + c * 2, y: 6 + r * 2, z: 3 })
             }
         }
-        // Layer 4 (1 single capstone tile straddling the center!)
         coords.push({ x: 13, y: 7, z: 4 })
 
         return coords // 87 + 36 + 16 + 4 + 1 = 144 tiles
-
     }
 
     // --- Shared Arcade Web Audio Synth + MP3 Background Music ---
@@ -345,34 +338,30 @@
             })
         }
 
-        // Cute Stardew / Animal Crossing style marimba pop (C6 -> G6)
         sfxSelect() {
-            this.playTone(1046.50, 0.045, "sine", 0.036, 0)      // C6
-            this.playTone(1567.98, 0.065, "triangle", 0.028, 0.032) // G6
+            this.playTone(1046.50, 0.045, "sine", 0.036, 0)
+            this.playTone(1567.98, 0.065, "triangle", 0.028, 0.032)
         }
 
-        // Gentle double wood-tap ("tok-tok") for blocked tiles
         sfxBlocked() {
             this.playTone(320, 0.028, "triangle", 0.032, 0)
             this.playTone(260, 0.032, "triangle", 0.028, 0.055)
         }
 
-        // Warm jazz-chord bell chime (D5 -> F#5 -> A5 major triad shimmer)
-        sfxMatch() {
-            this.playTone(587.33, 0.14, "sine", 0.04, 0)
-            this.playTone(739.99, 0.16, "sine", 0.035, 0.045)
-            this.playTone(880.00, 0.22, "triangle", 0.03, 0.09)
+        sfxMatch(combo = 1) {
+            const mult = 1 + Math.min(combo - 1, 6) * 0.06
+            this.playTone(587.33 * mult, 0.14, "sine", 0.04, 0)
+            this.playTone(739.99 * mult, 0.16, "sine", 0.035, 0.045)
+            this.playTone(880.00 * mult, 0.22, "triangle", 0.03, 0.09)
         }
 
-        // Gentle descending harp-like slide for undo / shuffle
         sfxUndo() {
             this.playTone(523.25, 0.09, "sine", 0.032, 0)
             this.playTone(392.00, 0.12, "sine", 0.032, 0.055)
         }
 
-        // Cozy bistro jazz major-9th arpeggio for clearing the table
         sfxWin() {
-            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66] // C5 E5 G5 B5 D6
+            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]
             notes.forEach((f, i) => {
                 this.playTone(f, 0.26, "sine", 0.038, i * 0.085)
                 this.playTone(f * 2, 0.14, "triangle", 0.01, i * 0.085)
@@ -572,7 +561,6 @@
             shuffleArray(freeTiles)
             freeTiles.sort((a, b) => (b.z - a.z) + (Math.random() * 2.0 - 1.0))
 
-            // Try up to 4 candidate pairs at this depth before backtracking
             let tried = 0
             for (let i = 0; i < freeTiles.length - 1 && tried < 4; i++) {
                 const a = freeTiles[i]
@@ -639,8 +627,6 @@
             return finalTiles
         }
 
-        // Last resort: no seed cached and solver timed out.
-        // Retry once with a much larger budget — this only runs on first-ever load.
         const retryOrder = solveRemovalOrder(layout, performance.now() + 2000)
         if (retryOrder) {
             verifiedSeeds[diff].push(retryOrder)
@@ -661,9 +647,7 @@
             return finalTiles
         }
 
-        // Truly impossible (should never happen). Deal the layout as-is rather than
-        // silently giving the player a rigged board; the shuffle tool can rescue them.
-        const rescueTiles = layout.map((pos, idx) => ({
+        return layout.map((pos, idx) => ({
             id: idx,
             x: pos.x,
             y: pos.y,
@@ -671,7 +655,6 @@
             removed: false,
             def: pairPool[Math.min(Math.floor(idx / 2), pairPool.length - 1)][idx % 2]
         }))
-        return rescueTiles
     }
 
     // --- Game State & DOM References ---
@@ -693,8 +676,11 @@
         seconds: 0,
         timerHandle: null,
         overlayMode: null,
-        undoLockUntil: 0
+        undoLockUntil: 0,
+        comboCount: 0,
+        lastMatchAt: 0
     }
+
     const tileEls = new Map()
     const tileById = new Map()
     const boardEl = document.getElementById("mahjongBoard")
@@ -727,6 +713,29 @@
 
     if (!boardEl || !I18N) return
 
+    // Shared SVG lighting & shading definitions for all 42 dish tiles
+    const sharedSvgDefs = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    sharedSvgDefs.setAttribute("width", "0")
+    sharedSvgDefs.setAttribute("height", "0")
+    sharedSvgDefs.style.position = "absolute"
+    sharedSvgDefs.innerHTML = `
+      <defs>
+        <filter id="dishDepth" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.1" flood-color="#3b1d0e" flood-opacity="0.28"/>
+        </filter>
+        <radialGradient id="plateGloss" cx="35%" cy="25%" r="70%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="feastAmbientLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff9e9" stop-opacity="0.22"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#3d2110" stop-opacity="0.12"/>
+        </linearGradient>
+      </defs>
+    `
+    document.body.prepend(sharedSvgDefs)
+
     function setText(id, text) {
         const el = document.getElementById(id)
         if (el) el.textContent = text
@@ -742,6 +751,27 @@
             state.clearTimerId = null
         }
         state.clearingIds = []
+    }
+
+    function spawnMatchPopup(tileA, tileB, combo) {
+        const elA = tileEls.get(tileA.id)
+        const elB = tileEls.get(tileB.id)
+        if (!elA || !elB || !boardEl) return
+
+        const midX = (parseFloat(elA.style.left) + parseFloat(elB.style.left)) / 2 + parseFloat(elA.style.width) / 2
+        const midY = (parseFloat(elA.style.top) + parseFloat(elB.style.top)) / 2
+
+        const toast = document.createElement("div")
+        toast.className = "match-toast"
+        toast.style.left = `${midX}%`
+        toast.style.top = `${midY}%`
+        if (combo > 1) {
+            toast.textContent = state.lang === "ro" ? `🔥 ${combo}x OSPĂȚ!` : `🔥 ${combo}x FEAST!`
+        } else {
+            toast.textContent = state.lang === "ro" ? "✨ DELICIOS!" : "✨ DELICIOUS!"
+        }
+        boardEl.appendChild(toast)
+        toast.addEventListener("animationend", () => toast.remove(), { once: true })
     }
 
     function updateToolLabels() {
@@ -872,6 +902,7 @@
             }
         }, 1000)
     }
+
     function updateHudAndTools(active, openMatches) {
         if (pairsValEl) pairsValEl.textContent = String(active.length / 2)
         if (openMatchesValEl) openMatchesValEl.textContent = String(openMatches.length)
@@ -901,10 +932,8 @@
         const cols = maxX / 2
         const rows = maxY / 2
 
-        // True visual portrait ratio (width / height) of each tile in pixels
         const TILE_ASPECT = 0.72
 
-        // Lock the board container's own aspect ratio to match the tile grid
         const viewportEl = boardEl.closest(".mahjong-viewport")
         if (viewportEl) {
             const boardAspect = (cols * TILE_ASPECT) / rows
@@ -916,11 +945,9 @@
         const cellW = (100 - padX * 2) / cols
         const cellH = (100 - padY * 2) / rows
 
-        // 0.99 leaves a hairline seam between adjacent tiles so 3D bevels read crisply
         const tileW = cellW * 0.99
         const tileH = cellH * 0.99
 
-        // Compact 3D stack lift per z-layer (in % of a single tile)
         const liftX = cellW * 0.14
         const liftY = cellH * 0.16
 
@@ -953,7 +980,10 @@
 
             el.innerHTML =
                 `<span class="mj-tile-art" aria-hidden="true">` +
-                `<svg viewBox="0 0 48 48" role="presentation" focusable="false">${tile.def.refinedSvg}</svg>` +
+                `<svg viewBox="0 0 48 48" shape-rendering="geometricPrecision" role="presentation" focusable="false">` +
+                `<g filter="url(#dishDepth)">${tile.def.svg}</g>` +
+                `<rect x="0" y="0" width="48" height="48" rx="6" fill="url(#feastAmbientLight)" pointer-events="none"/>` +
+                `</svg>` +
                 `</span>` +
                 `<span class="mj-tile-tag">${shortLabel}</span>`
 
@@ -1048,9 +1078,14 @@
             const idA = first.id
             const idB = tile.id
             const tilesRef = state.tiles
+            const now = performance.now()
+            state.comboCount = (now - state.lastMatchAt < 4200) ? state.comboCount + 1 : 1
+            state.lastMatchAt = now
+
             state.selectedId = null
             state.clearingIds = [idA, idB]
-            audio.sfxMatch()
+            spawnMatchPopup(first, tile, state.comboCount)
+            audio.sfxMatch(state.comboCount)
             renderBoard(false)
 
             state.clearTimerId = window.setTimeout(() => {
@@ -1065,8 +1100,6 @@
                 state.undoLockUntil = performance.now() + MATCH_ANIM_MS
                 invalidateMatchCache()
                 renderBoard(false)
-                // Re-render once the animation grace period ends so any UI
-                // that depended on undoLockUntil can refresh
                 window.setTimeout(() => {
                     if (state.overlayMode) return
                     renderBoard(false)
@@ -1094,8 +1127,19 @@
         state.hintIds = []
         state.blockerIds = []
         state.hintCycleCount = 0
+        state.comboCount = 0
         audio.sfxUndo()
+        updateTileLabelsInPlace()
         renderBoard(false)
+
+        for (const id of [idA, idB]) {
+            const el = tileEls.get(id)
+            if (!el) continue
+            el.classList.remove("is-shuffling")
+            void el.offsetWidth
+            el.classList.add("is-shuffling")
+            el.addEventListener("animationend", () => el.classList.remove("is-shuffling"), { once: true })
+        }
     }
 
     function getDirectBlockers(tile, activeTiles) {
@@ -1132,7 +1176,6 @@
         if (state.hintsLeft <= 0 || state.overlayMode || state.clearingIds.length > 0) return
         const matches = findAvailableMatches()
 
-        // If no open matches exist OR player cycled through all open matches, highlight blockers
         if (matches.length === 0 || state.hintCycleCount >= matches.length) {
             const blockers = findBuriedPairBlockers()
             if (blockers.length > 0) {
@@ -1168,7 +1211,6 @@
         const active = state.tiles.filter((t) => !t.removed)
         if (active.length < 2) return
 
-        // Group remaining tiles into valid match pairs (preserving Cutlery & Dishes pairs)
         const buckets = {}
         active.forEach((tile) => {
             const key = tile.def.bonus ? tile.def.suit : tile.def.id
@@ -1269,6 +1311,7 @@
         if (state.seconds <= par * 1.6) return d.ranks.pro
         return d.ranks.rookie
     }
+
     function renderWinOverlay() {
         const d = dict()
         overlayEl.classList.remove("is-hidden", "is-stuck")
@@ -1287,6 +1330,7 @@
         caseLogTagEl.textContent = d.logWin
         if (overlayBtnEl) overlayBtnEl.focus()
     }
+
     function renderStuckOverlay() {
         const d = dict()
         overlayEl.classList.remove("is-hidden", "is-win")
@@ -1306,6 +1350,7 @@
         audio.sfxWin()
         renderWinOverlay()
     }
+
     function handleDeadlock() {
         if (state.overlayMode) return
         state.overlayMode = "stuck"
@@ -1313,6 +1358,7 @@
         audio.sfxBlocked()
         renderStuckOverlay()
     }
+
     function startNewGame(newDiff) {
         if (newDiff && DIFFICULTIES.includes(newDiff)) {
             state.diff = newDiff
@@ -1335,6 +1381,8 @@
         state.shufflesLeft = INITIAL_SHUFFLES
         state.shufflesUsed = 0
         state.seconds = 0
+        state.comboCount = 0
+        state.lastMatchAt = 0
         state.overlayMode = null
         overlayEl.classList.add("is-hidden")
         overlayEl.classList.remove("is-stuck", "is-win")

@@ -1820,16 +1820,103 @@ h1 {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mj-tile-art,
-  .mj-tile svg,
-  .mj-tile.is-selected svg,
-  .mj-tile.is-hint .mj-tile-art,
-  .mj-tile.is-clearing .mj-tile-art {
-    animation: none !important;
-    transition: none !important;
+/* ==========================================================
+   CRAFTED TABLETOP POLISH — Pips, Tactile Press, Shuffle & Popups
+   ========================================================== */
+
+/* Corner suit dot for instant visual scanning */
+.mj-tile::after {
+  content: "";
+  position: absolute;
+  top: clamp(3px, 0.38vw, 6px);
+  right: clamp(3px, 0.38vw, 6px);
+  z-index: 2;
+  width: clamp(5px, 0.48vw, 7px);
+  height: clamp(5px, 0.48vw, 7px);
+  border-radius: 50%;
+  background: var(--tile-accent, #b86835);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.mj-tile.is-blocked::after {
+  opacity: 0.35;
+}
+
+/* Remove artificial oval bubble around SVG so food sits cleanly on ivory */
+.mj-tile-art {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.mj-tile-art::after {
+  display: none;
+}
+
+/* Tactile press-down feedback */
+.mj-tile.is-free:active {
+  transform: translate(1px, 2px) scale(0.97) !important;
+  box-shadow:
+    1px 1.5px 0 #b86835,
+    2px 3px 0 #7c3b18,
+    3px 5px 8px rgba(10, 4, 1, 0.5) !important;
+}
+
+/* Physical wobble when shuffling the board */
+@keyframes tileShuffleWobble {
+  0% {
+    transform: scale(1) rotate(0deg);
   }
-  .mj-tile.is-free:hover .mj-tile-art::before {
-    animation: none !important;
+  30% {
+    transform: scale(0.9) rotate(-3deg);
+  }
+  65% {
+    transform: scale(1.03) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.mj-tile.is-shuffling {
+  animation: tileShuffleWobble 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floating combo / match toast */
+.match-toast {
+  position: absolute;
+  z-index: 980;
+  transform: translate(-50%, -50%);
+  padding: 4px 11px;
+  border: 1.5px solid #ffe09e;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3a1e0e, #221006);
+  color: #ffe09e;
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow:
+    0 3px 0 #7c3624,
+    0 8px 18px rgba(0, 0, 0, 0.65);
+  animation: toastFloat 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -15%) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -55%) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -145%) scale(0.95);
   }
 }
