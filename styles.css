@@ -356,15 +356,6 @@ h1 {
     0 16px 36px rgba(0, 0, 0, 0.52);
 }
 
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  padding: 6px 0 12px;
-  border-bottom: 2px dashed rgba(255, 255, 255, 0.12);
-}
-
 .slot-label {
   font-family: var(--font-pixel);
   font-size: 10px;
@@ -602,11 +593,6 @@ footer a {
     align-items: center;
     gap: 6px 10px;
     padding: 12px 14px;
-  }
-  .card-top {
-    grid-area: top;
-    margin-bottom: 2px;
-    padding: 2px 0 6px;
   }
   .slot-label {
     font-size: 8.5px;
